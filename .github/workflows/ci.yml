@@ -29,7 +29,7 @@ jobs:
       - name: Pub get
         run: ../.github/scripts/run-step.sh 'pub get' flutter pub get
       - name: Format
-        run: ../.github/scripts/run-step.sh 'dart format' dart format --output=show --set-exit-if-changed .
+        run: ../.github/scripts/run-step.sh 'dart format' bash -c 'dart format . && git diff --exit-code -U1 -- .'
       - name: Analyze
         run: ../.github/scripts/run-step.sh 'flutter analyze' flutter analyze
       - name: Test
