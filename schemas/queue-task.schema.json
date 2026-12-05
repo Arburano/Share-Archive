@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arburano/Share-Archive/schemas/queue-task.schema.json",
+  "title": "QueueTask",
+  "description": "Inbox/queue/<id>.json — a task handed to another device. See docs/sync.md.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "type", "runOn", "createdAt", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string" },
+    "type": { "enum": ["transcribe", "web_search", "reembed"] },
+    "itemId": { "type": "string" },
+    "params": { "type": "object", "description": "Task-specific input, e.g. {\"query\": \"...\", \"projectId\": \"...\"} for web_search" },
+    "runOn": { "enum": ["pc", "phone", "any"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "state": { "enum": ["pending", "claimed", "done", "failed"] },
+    "claimedBy": { "type": ["string", "null"], "description": "Device id that took the task" },
+    "error": { "type": "string" }
+  }
+}

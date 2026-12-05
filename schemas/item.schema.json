@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arburano/Share-Archive/schemas/item.schema.json",
+  "title": "Item",
+  "description": "Inbox/items/YYYY/MM/<id>/item.json — one saved record. See docs/data-model.md.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "createdAt", "createdOn", "kind", "status", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "UUIDv7" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "createdOn": { "enum": ["phone", "pc"] },
+    "kind": { "enum": ["text", "link", "article", "post", "video", "image", "audio", "file", "answer", "note"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "enum": ["youtube", "tiktok", "instagram", "pinterest", "reddit", "x", "telegram", "web", "ai_chat", "other"] },
+        "url": { "type": "string", "format": "uri" },
+        "canonicalUrl": { "type": "string", "format": "uri" },
+        "author": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "sourceId": { "type": "string", "description": "id from Inbox/sources/ if the item came from a known source" }
+      }
+    },
+    "userNote": { "type": "string" },
+    "status": {
+      "type": "object",
+      "description": "Per pipeline step state",
+      "additionalProperties": false,
+      "properties": {
+        "fetch": { "$ref": "#/$defs/stepState" },
+        "transcribe": { "$ref": "#/$defs/stepState" },
+        "ocr": { "$ref": "#/$defs/stepState" },
+        "enrich": { "$ref": "#/$defs/stepState" },
+        "classify": { "$ref": "#/$defs/stepState" },
+        "chunk": { "$ref": "#/$defs/stepState" },
+        "embed": { "$ref": "#/$defs/stepState" }
+      }
+    },
+    "errors": {
+      "type": "object",
+      "description": "Last error message per step",
+      "additionalProperties": { "type": "string" }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "keyPoints": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "contentType": { "enum": ["idea", "tutorial", "news", "reference", "prompt", "tool", "thought", "discussion"] },
+        "language": { "type": "string" },
+        "value": { "type": "number", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "primary", "by"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "primary": { "type": "boolean" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "by": { "enum": ["ai", "user", "rule"] }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Top classifier options kept for the review UI",
+      "items": {
+        "type": "object",
+        "required": ["id", "p"],
+        "properties": { "id": { "type": "string" }, "p": { "type": "number" } }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "description": "path relative to the item folder, e.g. media/video.mp4" },
+          "sha256": { "type": "string" },
+          "mime": { "type": "string" },
+          "bytes": { "type": "integer" },
+          "durationSec": { "type": "number" }
+        }
+      }
+    },
+    "embedding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "model": { "type": "string" }, "dim": { "type": "integer" } }
+    },
+    "answer": {
+      "type": "object",
+      "description": "Only for kind = answer: question and cited items",
+      "additionalProperties": false,
+      "properties": {
+        "question": { "type": "string" },
+        "citations": { "type": "array", "items": { "type": "object", "properties": { "itemId": { "type": "string" }, "chunk": { "type": "integer" } } } }
+      }
+    },
+    "pinned": { "type": "boolean" },
+    "fields": {
+      "type": "object",
+      "description": "Last-modified timestamp per mutable top-level field, used for sync conflict merge",
+      "additionalProperties": { "type": "string", "format": "date-time" }
+    },
+    "deletedAt": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "$defs": {
+    "stepState": { "enum": ["pending", "running", "done", "failed", "skipped", "needs_review", "waiting_quota", "waiting_pc"] }
+  }
+}

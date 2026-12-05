@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arburano/Share-Archive/schemas/project.schema.json",
+  "title": "Project",
+  "description": "Inbox/projects/<id>.json — a topic that items are sorted into. See docs/classification.md.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "description"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string" },
+    "description": { "type": "string", "description": "What belongs here. Sent to the classifier as the option description." },
+    "include": { "type": "array", "items": { "type": "string" }, "description": "Rules: what also goes here" },
+    "exclude": { "type": "array", "items": { "type": "string" }, "description": "Rules: what does NOT go here" },
+    "rules": {
+      "type": "array",
+      "description": "Hard rules applied before AI",
+      "items": {
+        "type": "object",
+        "required": ["field", "match"],
+        "additionalProperties": false,
+        "properties": {
+          "field": { "enum": ["platform", "author", "url", "sourceId", "text"] },
+          "match": { "type": "string", "description": "Exact value, or regex if it starts and ends with /" }
+        }
+      }
+    },
+    "parentId": { "type": ["string", "null"] },
+    "digest": { "type": "string" },
+    "digestUpdatedAt": { "type": "string", "format": "date-time" },
+    "localOnly": { "type": "boolean", "default": false, "description": "Never send items of this project to external AI APIs" },
+    "archived": { "type": "boolean", "default": false },
+    "fields": { "type": "object", "additionalProperties": { "type": "string", "format": "date-time" } }
+  }
+}

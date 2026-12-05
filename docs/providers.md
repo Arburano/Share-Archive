@@ -1,0 +1,50 @@
+# Провайдери і ліміти
+
+Лише безкоштовні тарифи ([ADR-0006](decisions/0006-free-tier-providers.md)). Кожен провайдер — реалізація інтерфейсу з `app/lib/providers/`, кожен виклик іде через `RateLimiter` і пише в `api_usage`.
+
+> Ліміти змінюються. Цифри нижче — орієнтир на грудень 2026; актуальні — у консолях провайдерів. У коді ліміти задаються конфігом, а не константами.
+
+## Інтерфейси
+
+| Інтерфейс | Призначення | Основна реалізація | Запасна |
+| --- | --- | --- | --- |
+| `Classifier` | вибір з варіантів з імовірностями | Gemini Decisions API (`gemini-decision-1`) | Gemini Flash + structured output |
+| `Llm` | саммарі, теги, переформулювання, відповіді | Gemini Flash (free tier) | Mistral (Experiment) |
+| `Embedder` | вектори тексту (і зображень) | Gemini Embedding | Mistral Embed |
+| `Transcriber` | аудіо → текст з таймкодами | Groq Whisper Large v3 Turbo | Mistral Voxtral → ПК faster-whisper |
+| `Ocr` | текст із зображень і PDF | Mistral OCR | Gemini Flash (vision) |
+| `SocialSearch` | пошук у соцмережах | прямі безкоштовні (Reddit JSON, RSS, t.me/s) | Trawl |
+| `WebSearch` | веб-пошук | ПК: google-ai-mode-mcp | — |
+
+## Провайдери
+
+### Gemini API (Google AI Studio, free tier)
+- Моделі: Decisions (`gemini-decision-1`), Flash (актуальна безкоштовна версія), Embedding.
+- Ліміти: RPM / TPM / RPD на проект (не на ключ); RPD скидається опівночі за тихоокеанським часом. Preview-моделі мають жорсткіші ліміти.
+- Запити free tier Google використовує для покращення продуктів → проекти з `localOnly: true` не відправляються.
+- Google Search grounding на free tier недоступний.
+
+### Groq (free)
+- `POST https://api.groq.com/openai/v1/audio/transcriptions`, моделі `whisper-large-v3-turbo` / `whisper-large-v3`.
+- Файл до 25 МБ на free tier → Opus 16 кГц моно (див. [ingestion.md](ingestion.md)).
+- Ліміти за запитами й секундами аудіо — у консолі Groq; на 429 читати заголовки `retry-after` / `x-ratelimit-*`.
+
+### Mistral (план Experiment)
+- Voxtral Mini Transcribe (таймкоди по словах, діаризація), OCR, Mistral Embed, чат-моделі.
+- Потрібна верифікація телефоном; запити можуть використовуватись для навчання моделей.
+- Низький RPS → лише запасний варіант і OCR.
+
+### Trawl (Free)
+- REST API з ключем; 1000 кредитів/міс, ≤ 250/день; ≤ 25 елементів на пошук; кеш 10 хв за 1 кредит, невдалі виклики безкоштовні.
+- Деталі використання — [discovery.md](discovery.md).
+
+## RateLimiter
+
+- Токен-бакети на провайдера/модель: RPM, RPD, TPM (оцінка токенів до виклику).
+- 429 / `RESOURCE_EXHAUSTED` → задача отримує `waiting_quota` і `not_before` (з заголовків або до скидання доби).
+- Пріоритети черги: Share-екран і ручний пошук > класифікація > ембедінги > транскрипція > фонові аудити.
+- Налаштування показують використання за день/місяць по кожному провайдеру.
+
+## Секрети
+
+Ключі вводяться в налаштуваннях, зберігаються в `flutter_secure_storage` (Android Keystore / Windows DPAPI). Ніколи не пишуться в `Inbox/`, логи чи git. Cookies для yt-dlp/gallery-dl — файл у app-private директорії, імпорт з налаштувань.

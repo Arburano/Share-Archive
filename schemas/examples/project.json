@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "container-show",
+  "name": "Шоу «Контейнери»",
+  "description": "Шоу-аукціон морських контейнерів: механіки раундів, картки, кімнати, cartoon-візуал.",
+  "include": ["ідеї раундів і ставок", "референси cartoon-візуалу"],
+  "exclude": ["загальні новини про логістику"],
+  "rules": [{ "field": "author", "match": "@containerauctions" }],
+  "parentId": null,
+  "localOnly": false,
+  "archived": false
+}

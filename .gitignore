@@ -1,0 +1,39 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.g.dart.bak
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/android/app/release/
+*.jks
+*.keystore
+
+# Windows
+**/windows/flutter/ephemeral/
+
+# Python (Chaquopy)
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets and local data — never commit
+.env
+.env.*
+secrets/
+cookies/
+*.cookies.txt
+Inbox/
+*.sqlite
+*.sqlite-*

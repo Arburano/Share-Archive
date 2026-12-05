@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "019a8c3e-7b2d-7c41-9e5a-3f1b2c4d5e6f",
+  "createdAt": "2026-12-05T18:20:11Z",
+  "createdOn": "phone",
+  "kind": "video",
+  "source": {
+    "platform": "tiktok",
+    "url": "https://www.tiktok.com/@user/video/123",
+    "author": "@user",
+    "publishedAt": "2026-12-01T10:00:00Z"
+  },
+  "userNote": "ідея для раунду",
+  "status": {
+    "fetch": "done",
+    "transcribe": "done",
+    "ocr": "skipped",
+    "enrich": "done",
+    "classify": "needs_review",
+    "chunk": "done",
+    "embed": "done"
+  },
+  "ai": {
+    "title": "Аукціон наосліп: гравці ставлять, не бачачи лоту",
+    "summary": "Короткий опис механіки аукціону, де лот розкривається після ставок.",
+    "tags": ["аукціон", "механіка", "шоу"],
+    "contentType": "idea",
+    "language": "uk",
+    "value": 2.4
+  },
+  "projects": [
+    { "id": "container-show", "primary": true, "confidence": 0.62, "by": "ai" }
+  ],
+  "candidates": [
+    { "id": "container-show", "p": 0.62 },
+    { "id": "freak-craft", "p": 0.31 }
+  ],
+  "media": [
+    { "file": "media/video.mp4", "sha256": "3f2a…", "mime": "video/mp4", "bytes": 8421337, "durationSec": 47 }
+  ],
+  "embedding": { "model": "gemini-embedding-001", "dim": 768 },
+  "fields": {
+    "projects": "2026-12-05T18:21:40Z",
+    "ai": "2026-12-05T18:21:02Z",
+    "status": "2026-12-05T18:21:40Z"
+  },
+  "deletedAt": null
+}

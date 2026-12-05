@@ -1,0 +1,181 @@
+# Модель даних
+
+Джерело правди — папка `Inbox/`. SQLite — лише локальний індекс на кожному пристрої, який будується з файлів і ніколи не синхронізується ([ADR-0002](decisions/0002-files-as-source-of-truth.md)).
+
+## Розташування
+
+| Пристрій | `Inbox/` | Індекс і секрети |
+| --- | --- | --- |
+| Android | `/storage/emulated/0/Documents/ShareArchive/Inbox/` (доступ через SAF, видно Syncthing) | app-private: `files/index.sqlite`, `flutter_secure_storage` |
+| Windows | обирається в налаштуваннях, за замовчуванням `%USERPROFILE%\ShareArchive\Inbox\` | `%APPDATA%\ShareArchive\` |
+
+## Структура папки
+
+```text
+Inbox/
+  .stignore                       # що Syncthing не синхронізує (див. sync.md)
+  projects/
+    <project-slug>.json           # project.schema.json
+  sources/
+    <source-id>.json              # source.schema.json
+  items/
+    2026/12/
+      <uuidv7>/
+        item.json                 # item.schema.json — метадані, статуси, AI-шари
+        note.md                   # людиночитана версія: заголовок, саммарі, текст
+        raw.txt                   # оригінальний текст із Share (незмінний)
+        transcript.vtt            # якщо є аудіо/відео
+        ocr.md                    # якщо був OCR
+        chunks.jsonl              # фрагменти для пошуку: {idx, text, tStart?, tEnd?}
+        embeddings.bin            # вектори фрагментів (формат нижче)
+        media/
+          video.mp4 | img_1.jpg | audio.opus | thumb.jpg
+        source.info.json          # сирі метадані від yt-dlp / gallery-dl / TDLib
+  queue/
+    <uuidv7>.json                 # задачі для іншого пристрою (напр. runOn: pc)
+  candidates/
+    <uuidv7>.json                 # знайдене «Дошуком», ще не підтверджене
+  trash/                          # м'яко видалені записи (очищення через 30 днів)
+```
+
+Шлях запису: `items/<YYYY>/<MM>/<id>/`, де `YYYY/MM` — місяць створення (UTC). ID — UUIDv7: сортується за часом і не конфліктує між пристроями.
+
+## `item.json`
+
+Повна схема — [schemas/item.schema.json](../schemas/item.schema.json). Приклад:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "019a8c3e-7b2d-7c41-9e5a-3f1b2c4d5e6f",
+  "createdAt": "2026-12-05T18:20:11Z",
+  "createdOn": "phone",
+  "kind": "video",
+  "source": {
+    "platform": "tiktok",
+    "url": "https://www.tiktok.com/@user/video/123",
+    "author": "@user",
+    "publishedAt": "2026-12-01T10:00:00Z"
+  },
+  "userNote": "ідея для раунду",
+  "status": {
+    "fetch": "done",
+    "transcribe": "done",
+    "ocr": "skipped",
+    "enrich": "done",
+    "classify": "needs_review",
+    "embed": "done"
+  },
+  "ai": {
+    "title": "Аукціон наосліп: гравці ставлять, не бачачи лоту",
+    "summary": "…",
+    "tags": ["аукціон", "механіка", "шоу"],
+    "contentType": "idea",
+    "language": "uk",
+    "value": 2.4
+  },
+  "projects": [
+    { "id": "container-show", "primary": true, "confidence": 0.62, "by": "ai" }
+  ],
+  "embedding": { "model": "gemini-embedding-001", "dim": 768 },
+  "fields": {
+    "projects": "2026-12-05T18:21:40Z",
+    "ai": "2026-12-05T18:21:02Z"
+  },
+  "deletedAt": null
+}
+```
+
+Правила:
+- `raw.txt`, `media/`, `source.info.json` після створення не змінюються.
+- Кожне змінюване поле верхнього рівня має відмітку часу в `fields` — для злиття конфліктів ([sync.md](sync.md)).
+- `status.<step>`: `pending | running | done | failed | skipped | needs_review | waiting_quota | waiting_pc`.
+- Видалення — `deletedAt` + перенесення в `trash/`.
+
+## `project.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "container-show",
+  "name": "Шоу «Контейнери»",
+  "description": "Шоу-аукціон морських контейнерів: механіки раундів, картки, візуал.",
+  "include": ["ідеї раундів і ставок", "референси cartoon-візуалу"],
+  "exclude": ["загальні новини про логістику"],
+  "digest": "Автоматичний конспект вмісту (300–500 слів)…",
+  "digestUpdatedAt": "2026-12-05T00:00:00Z",
+  "localOnly": false,
+  "archived": false
+}
+```
+
+`description` + `include` + `exclude` стають описом варіанта в Decisions API ([classification.md](classification.md)). `localOnly: true` — записи проекту не відправляються в AI-API.
+
+## `source.json`
+
+Див. [discovery.md](discovery.md) і [schemas/source.schema.json](../schemas/source.schema.json).
+
+## `embeddings.bin`
+
+```
+magic "SAEM" (4 bytes) | version u8 | dim u16 | count u32 | model name (u8 len + utf8)
+then count × dim × float32 (little-endian), у порядку chunks.jsonl
+```
+
+Зберігаємо поруч із записом, щоб ПК не перераховував ембедінги. При зміні моделі — фонова переіндексація всіх записів.
+
+## SQLite-індекс (drift)
+
+```sql
+CREATE TABLE items (
+  id TEXT PRIMARY KEY,
+  path TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  platform TEXT,
+  url TEXT,
+  author TEXT,
+  title TEXT,
+  summary TEXT,
+  content_type TEXT,
+  value REAL,
+  status_json TEXT NOT NULL,
+  file_mtime INTEGER NOT NULL,      -- для інкрементальної переіндексації
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX items_created ON items(created_at);
+CREATE UNIQUE INDEX items_url ON items(url) WHERE url IS NOT NULL;
+
+CREATE TABLE projects (id TEXT PRIMARY KEY, name TEXT, description TEXT, local_only INTEGER, archived INTEGER);
+CREATE TABLE item_projects (
+  item_id TEXT, project_id TEXT, is_primary INTEGER, confidence REAL, by TEXT,
+  PRIMARY KEY (item_id, project_id)
+);
+CREATE TABLE tags (item_id TEXT, tag TEXT, PRIMARY KEY (item_id, tag));
+
+CREATE TABLE chunks (
+  id INTEGER PRIMARY KEY,
+  item_id TEXT NOT NULL,
+  idx INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  t_start REAL, t_end REAL
+);
+CREATE VIRTUAL TABLE chunks_fts USING fts5(text, title, content='', tokenize='unicode61 remove_diacritics 2');
+-- вектори: таблиця sqlite-vector над chunks.id (dim з embeddings.bin)
+
+-- службові (можна відновити з файлів або безпечно втратити)
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY, item_id TEXT, step TEXT, state TEXT,
+  run_on TEXT, attempts INTEGER, not_before TEXT, last_error TEXT
+);
+CREATE TABLE corrections (item_id TEXT, from_project TEXT, to_project TEXT, at TEXT);
+CREATE TABLE api_usage (provider TEXT, day TEXT, requests INTEGER, tokens INTEGER, credits INTEGER,
+  PRIMARY KEY (provider, day));
+```
+
+`jobs` відновлюється з `status` у `item.json`; `corrections` дублюються в `item.json` (`projects[].by = "user"`); `api_usage` — локальний лічильник.
+
+## Переіндексація
+
+- **Повна:** обхід `items/**/item.json`, upsert усього. Запускається при першому старті, зміні схеми індексу, з налаштувань.
+- **Інкрементальна:** watcher файлів + порівняння `file_mtime`. Після синхронізації Syncthing змінені записи підхоплюються автоматично.

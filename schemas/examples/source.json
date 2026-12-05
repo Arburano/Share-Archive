@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r-gamedesign",
+  "type": "subreddit",
+  "handle": "gamedesign",
+  "projects": ["freak-craft", "living-chess"],
+  "about": "Обговорення механік, балансу, раундів; шукати приклади й постмортеми",
+  "access": "free",
+  "watch": "weekly",
+  "trust": 2
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arburano/Share-Archive/schemas/source.schema.json",
+  "title": "Source",
+  "description": "Inbox/sources/<id>.json — a described place to search and watch. See docs/discovery.md.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "type", "handle", "about", "access"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "type": { "enum": ["subreddit", "youtube_channel", "tg_channel", "x_account", "tiktok_account", "instagram_account", "pinterest_board", "rss", "site"] },
+    "handle": { "type": "string", "description": "Subreddit name, channel id, @handle, board path or feed/site URL" },
+    "projects": { "type": "array", "items": { "type": "string" } },
+    "about": { "type": "string", "description": "What to look for here. Used by the classifier to pick sources for a question." },
+    "access": { "enum": ["free", "trawl", "ai_mode"] },
+    "watch": { "enum": ["off", "daily", "weekly"], "default": "off" },
+    "trust": { "type": "integer", "minimum": 1, "maximum": 3, "default": 2 },
+    "lastCheckedAt": { "type": "string", "format": "date-time" },
+    "fields": { "type": "object", "additionalProperties": { "type": "string", "format": "date-time" } }
+  }
+}

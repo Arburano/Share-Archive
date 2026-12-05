@@ -1,0 +1,69 @@
+# Захоплення і обробка
+
+## Share
+
+Android-маніфест реєструє `ShareActivity` для:
+- `ACTION_SEND` — `text/plain`, `image/*`, `video/*`, `application/pdf`, `*/*`;
+- `ACTION_SEND_MULTIPLE` — `image/*`, `video/*`, `*/*`.
+
+Екран Share (Flutter, окремий легкий entrypoint):
+1. Прев'ю: текст / перше посилання / мініатюра файлу.
+2. Вибір проекту: «Авто» (за замовчуванням) або конкретний; поле коментаря (`userNote`).
+3. «Зберегти» → `vault.createItem()` пише `item.json` (`status` усіх кроків — `pending`), `raw.txt`, копію файлів у `media/` → закриття. Ціль: < 1 с.
+4. Дубль URL → показати «вже є», з кнопкою відкрити або додати коментар.
+
+Додатково: плитка у шторці швидких налаштувань «зберегти буфер обміну», ручна нотатка, пакетний імпорт списку посилань.
+
+## Визначення джерела
+
+`downloaders/detect.dart` за URL повертає `platform` і `kind`:
+
+| Платформа | Ознаки URL | Інструмент |
+| --- | --- | --- |
+| youtube | `youtube.com/watch`, `youtu.be`, `/shorts/` | yt-dlp (youtubedl-android) |
+| tiktok | `tiktok.com/@…/video/`, `vm.tiktok.com` | yt-dlp |
+| instagram | `instagram.com/p/`, `/reel/` | yt-dlp (reels), gallery-dl (каруселі) |
+| pinterest | `pinterest.*/pin/`, `pin.it` | gallery-dl |
+| reddit | `reddit.com/r/…/comments/`, `redd.it` | HTTP `.json` + yt-dlp для відео |
+| x | `x.com/…/status/`, `twitter.com` | gallery-dl / yt-dlp |
+| telegram | `t.me/<channel>/<id>` | `t.me/s/<channel>` (публічні) → TDLib |
+| web | інше | trafilatura (Chaquopy) |
+| ai_chat | без URL, довгий текст / посилання chatgpt.com, gemini.google.com, claude.ai | лише текст |
+
+Короткі посилання спершу розгортаються (HEAD з редиректами).
+
+## Кроки pipeline
+
+| Крок | Що робить | Де виконується | Провайдер / інструмент |
+| --- | --- | --- | --- |
+| `normalize` | канонічний URL, дедуп за URL і sha256 | телефон/ПК | — |
+| `fetch` | метадані, опис, медіа, `source.info.json` | телефон (Wi-Fi для відео) | yt-dlp, gallery-dl, TDLib, trafilatura |
+| `transcribe` | субтитри або аудіо → `transcript.vtt` | телефон / ПК | субтитри yt-dlp → Groq → Mistral Voxtral → ПК (faster-whisper) |
+| `ocr` | текст зі скріншотів, слайдів, PDF → `ocr.md` | телефон | Mistral OCR → Gemini Flash (vision) |
+| `enrich` | заголовок, саммарі, теги, тип, мова | телефон | Gemini Flash (structured output) |
+| `classify` | проект(и), значущість | телефон | Gemini Decisions API ([classification.md](classification.md)) |
+| `chunk` | фрагменти ~500–800 токенів з перекриттям, таймкоди | телефон/ПК | — |
+| `embed` | вектори фрагментів → `embeddings.bin` | телефон | Gemini Embedding |
+| `index` | оновити SQLite | кожен пристрій | — |
+
+Кроки ідемпотентні: повторний запуск перезаписує лише свій результат.
+
+### Транскрипція — деталі
+
+1. Є субтитри (YouTube auto-subs, VTT від yt-dlp) → використовуємо їх, крок `done`.
+2. Аудіо → ffmpeg: Opus, 16 кГц, моно, ~16 кбіт/с (година ≈ 7–8 МБ — у межах ліміту файлу Groq 25 МБ). Довше за ~2 год — нарізка на шматки з перекриттям 5 с.
+3. Groq Whisper Large v3 Turbo (`/openai/v1/audio/transcriptions`, `response_format=verbose_json` для таймкодів).
+4. Помилка / ліміт → Mistral Voxtral Mini Transcribe (таймкоди по словах, розмітка спікерів).
+5. Обидва недоступні або відео > N хв (налаштування) → `status.transcribe = waiting_pc`, задача в `Inbox/queue/`.
+
+## Фонове виконання
+
+- Короткі задачі (AI-виклики, індекс) — WorkManager, обмеження: мережа.
+- Завантаження відео — foreground service з прогресом; за замовчуванням лише Wi-Fi.
+- Важкі пакетні задачі (переіндексація, аудит, підписки) — уночі: зарядка + Wi-Fi.
+- Повтори: експоненційна затримка 1 хв → 1 год, максимум 6 спроб, потім `failed` з причиною в UI.
+- `waiting_quota`: задача чекає `not_before` = скидання ліміту провайдера.
+
+## Оновлення завантажувачів
+
+yt-dlp і gallery-dl оновлюються з додатка (кнопка + автоматично раз на тиждень), бо платформи часто ламають завантаження. Невдале завантаження не ламає запис: текст і посилання вже збережені.
