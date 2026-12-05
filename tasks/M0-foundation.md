@@ -2,11 +2,13 @@
 
 Мета: порожній, але правильно структурований додаток, який вміє писати й читати записи у `Inbox/`.
 
-- [ ] **M0-01 Створити Flutter-проект** — `app/` з платформами android і windows, Dart 3, `flutter_lints`, Riverpod, go_router, dio, drift.
+- [~] **M0-01 Створити Flutter-проект** — `app/` з платформами android і windows, Dart 3, `flutter_lints`, Riverpod, go_router, dio, drift.
   - Готово, коли: `flutter run` запускає порожній екран на Android 14 і Windows.
+  - Зроблено: проект і платформи (`flutter create`, Flutter 3.50.2), заглушка головного екрана, віджет-тест. Лишилось: запуск на реальному Android 14 і Windows.
 - [ ] **M0-02 Структура модулів** — теки `core/ vault/ index/ providers/ downloaders/ pipeline/ features/` з README-рядком у кожній; правило залежностей перевіряється лінтом (custom_lint або тест імпортів).
   - Залежить від: M0-01
-- [ ] **M0-03 CI** — GitHub Actions: `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test`, збірка debug APK як артефакт.
+- [x] **M0-03 CI** — GitHub Actions: `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test`, збірка debug APK як артефакт.
+  - Зроблено: `.github/workflows/ci.yml` — перевірки, debug APK (артефакт `share-archive-debug-apk`), збірка Windows; запускається на PR і push у `main`.
   - Залежить від: M0-01
 - [ ] **M0-04 core** — UUIDv7, UTC-час, `Result`/sealed-помилки, логер у файл (ротація), конфіг.
 - [ ] **M0-05 Моделі даних** — Dart-класи `Item`, `Project`, `Source`, `QueueTask` з JSON (freezed/json_serializable), `schemaVersion`, міграція при читанні.

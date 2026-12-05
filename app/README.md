@@ -1,17 +1,24 @@
-# share_archive
+# Share Archive — Flutter app
 
-A new Flutter project.
+Платформи: Android (основна), Windows. Архітектура й правила — у [../AGENTS.md](../AGENTS.md) і [../docs/](../docs/).
 
-## Getting Started
+## Команди
 
-This project is a starting point for a Flutter application.
+```bash
+cd app
+flutter pub get
+flutter run                     # Android-пристрій або Windows
+dart format .
+flutter analyze
+flutter test
+flutter build apk --debug       # APK у build/app/outputs/flutter-apk/
+flutter build windows --debug
+```
 
-A few resources to get you started if this is your first Flutter project:
+Ті самі перевірки виконує CI (`.github/workflows/ci.yml`) на кожен PR і push у `main`; debug APK доступний як артефакт збірки.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Ідентифікатори
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Пакет / applicationId: `com.arburano.share_archive`
+- Dart-пакет: `share_archive`
+- Платформні папки `android/` і `windows/` згенеровано `flutter create` (Flutter 3.50.2, Dart 3.14.2).
