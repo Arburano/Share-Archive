@@ -26,10 +26,7 @@ class ShareArchiveApp extends StatelessWidget {
 
 final GoRouter _router = GoRouter(
   routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const HomePage(),
-    ),
+    GoRoute(path: '/', builder: (context, state) => const HomePage()),
   ],
 );
 
