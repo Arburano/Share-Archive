@@ -2,17 +2,24 @@
 
 ## Share
 
-Android-маніфест реєструє `ShareActivity` для:
-- `ACTION_SEND` — `text/plain`, `image/*`, `video/*`, `application/pdf`, `*/*`;
+Android-маніфест реєструє `MainActivity` (той самий екран, що й лаунчер) для:
+- `ACTION_SEND` — `text/plain`, `image/*`, `video/*`, `audio/*`, `application/pdf`, `*/*`;
 - `ACTION_SEND_MULTIPLE` — `image/*`, `video/*`, `*/*`.
 
-Екран Share (Flutter, окремий легкий entrypoint):
-1. Прев'ю: текст / перше посилання / мініатюра файлу.
-2. Вибір проекту: «Авто» (за замовчуванням) або конкретний; поле коментаря (`userNote`).
-3. «Зберегти» → `vault.createItem()` пише `item.json` (`status` усіх кроків — `pending`), `raw.txt`, копію файлів у `media/` → закриття. Ціль: < 1 с.
-4. Дубль URL → показати «вже є», з кнопкою відкрити або додати коментар.
+Міст — Pigeon (`app/pigeons/share_api.dart` → `ShareApi.g.kt` / `share_api.g.dart`):
+- `ShareHostApi.takePendingShare()` — Kotlin (`ShareIntents.kt`) читає `EXTRA_TEXT`, `EXTRA_SUBJECT`, `EXTRA_STREAM` / `ClipData`, копіює content URI у `cache/shared/<час>/` (у фоні) і повертає `SharePayload`;
+- `ShareFlutterApi.onShareReceived()` — новий Share, коли застосунок уже відкритий (`onNewIntent`);
+- `ShareHostApi.finishShare()` — повертає користувача в застосунок-джерело (`finish()`, якщо активність стартувала заради Share; інакше `moveTaskToBack`).
 
-Додатково: плитка у шторці швидких налаштувань «зберегти буфер обміну», ручна нотатка, пакетний імпорт списку посилань.
+Екран Share (Flutter, маршрут `/share`, компонент `CaptureComposer` — [design.md](design.md)):
+1. Прев'ю: текст / посилання в полі, список файлів із розмірами.
+2. Вибір теми: «Auto topic» (за замовчуванням) або конкретна; «Add a note» (`userNote`).
+3. «Save» → `vault.createItem()` пише `item.json` (`status` усіх кроків — `pending`), `raw.txt`, копію файлів у `media/` (sha256, mime, розмір) → «Saved» → повернення в застосунок-джерело.
+4. Дубль URL (канонічний, без `utm_*`, `si`, `fbclid`…) → «Already saved» з кнопкою «Open», нічого не пишеться.
+
+Окрема легка `ShareActivity` з власним Flutter-entrypoint — можлива оптимізація холодного старту, якщо < 1 с не тримається.
+
+Додатково в самому застосунку (лист «+» на Inbox): поле для посилання/тексту, кнопка **Paste** (буфер обміну), **Attach files** (PDF, MD, TXT, DOCX, фото, відео — будь-які файли через системний вибір). Пізніше: плитка у шторці «зберегти буфер обміну», пакетний імпорт списку посилань.
 
 ## Визначення джерела
 

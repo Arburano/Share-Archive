@@ -1,0 +1,472 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
+
+import '../downloaders/detect.dart';
+import 'item.dart';
+import 'project.dart';
+
+/// Content handed to [Vault.createItem]: whatever came from Share, the
+/// clipboard, the link field or the file picker.
+class CaptureInput {
+  const CaptureInput({
+    this.text,
+    this.files = const [],
+    this.note,
+    this.projectId,
+  });
+
+  /// Text or URL, stored verbatim in `raw.txt`.
+  final String? text;
+
+  /// Files to copy into `media/`.
+  final List<CaptureFile> files;
+
+  /// User's comment (`userNote`).
+  final String? note;
+
+  /// Topic chosen by hand; null means "Auto" (left to the classifier).
+  final String? projectId;
+
+  bool get isEmpty => (text?.trim().isEmpty ?? true) && files.isEmpty;
+}
+
+/// A local file to copy into an item.
+class CaptureFile {
+  const CaptureFile({required this.path, required this.name, this.mime});
+
+  final String path;
+  final String name;
+  final String? mime;
+}
+
+/// Outcome of [Vault.createItem].
+sealed class CreateResult {
+  const CreateResult(this.item);
+  final Item item;
+}
+
+final class Created extends CreateResult {
+  const Created(super.item);
+}
+
+/// The same canonical URL is already in the archive; nothing was written.
+final class Duplicate extends CreateResult {
+  const Duplicate(super.item);
+}
+
+/// Reads and writes the `Inbox/` folder (docs/data-model.md).
+///
+/// Every write goes to `*.tmp` first and is renamed into place, so a
+/// half-written `item.json` is never visible to readers or to Syncthing.
+class Vault {
+  Vault(this.root, {String? deviceKind, DateTime Function()? clock})
+    : deviceKind =
+          deviceKind ?? (Platform.isAndroid || Platform.isIOS ? 'phone' : 'pc'),
+      _clock = clock ?? DateTime.now;
+
+  /// The `Inbox/` directory.
+  final Directory root;
+
+  /// `createdOn` value: `phone` or `pc`.
+  final String deviceKind;
+
+  final DateTime Function() _clock;
+  static const _uuid = Uuid();
+  static const _steps = [
+    'fetch',
+    'transcribe',
+    'ocr',
+    'enrich',
+    'classify',
+    'chunk',
+    'embed',
+  ];
+
+  String get _itemsDir => p.join(root.path, 'items');
+  String get _projectsDir => p.join(root.path, 'projects');
+  String get _trashDir => p.join(root.path, 'trash');
+
+  String _now() => _clock().toUtc().toIso8601String();
+
+  // ---------------------------------------------------------------- items
+
+  /// Saves [input] as a new item with every pipeline step `pending`.
+  ///
+  /// Returns [Duplicate] without writing when the canonical URL of a bare
+  /// link is already archived.
+  Future<CreateResult> createItem(CaptureInput input) async {
+    if (input.isEmpty) {
+      throw ArgumentError('Nothing to save: no text and no files.');
+    }
+    final text = input.text?.trim() ?? '';
+    final url = text.isEmpty ? null : firstUrl(text);
+    final canonical = url == null ? null : canonicalizeUrl(url);
+
+    if (canonical != null && input.files.isEmpty && isBareUrl(text)) {
+      final existing = await findByUrl(canonical.toString());
+      if (existing != null) return Duplicate(existing);
+    }
+
+    final now = _now();
+    final createdAt = _clock().toUtc();
+    final id = _uuid.v7();
+    final dir = Directory(
+      p.join(
+        _itemsDir,
+        createdAt.year.toString().padLeft(4, '0'),
+        createdAt.month.toString().padLeft(2, '0'),
+        id,
+      ),
+    );
+    await dir.create(recursive: true);
+
+    final media = <Map<String, Object?>>[];
+    if (input.files.isNotEmpty) {
+      final mediaDir = Directory(p.join(dir.path, 'media'));
+      await mediaDir.create();
+      final used = <String>{};
+      for (final f in input.files) {
+        final name = _uniqueName(_safeName(f.name), used);
+        final target = File(p.join(mediaDir.path, name));
+        await File(f.path).copy(target.path);
+        final bytes = await target.length();
+        final digest = await sha256.bind(target.openRead()).first;
+        media.add({
+          'file': 'media/$name',
+          'sha256': digest.toString(),
+          'mime': ?(f.mime ?? _mimeFor(name)),
+          'bytes': bytes,
+        });
+      }
+    }
+
+    if (text.isNotEmpty) {
+      await _writeAtomic(File(p.join(dir.path, 'raw.txt')), text);
+    }
+
+    final detected = url == null ? null : detectSource(url);
+    final kind = _kindFor(text: text, media: media, detected: detected);
+
+    final note = input.note?.trim();
+    final json = <String, Object?>{
+      'schemaVersion': 1,
+      'id': id,
+      'createdAt': now,
+      'createdOn': deviceKind,
+      'kind': kind,
+      if (url != null)
+        'source': {
+          'platform': detected!.platform,
+          'url': url.toString(),
+          if (canonical.toString() != url.toString())
+            'canonicalUrl': canonical.toString(),
+        }
+      else if (kind == 'answer')
+        'source': {'platform': 'ai_chat'},
+      if (note != null && note.isNotEmpty) 'userNote': note,
+      'status': {for (final s in _steps) s: 'pending'},
+      if (media.isNotEmpty) 'media': media,
+      if (input.projectId != null)
+        'projects': [
+          {'id': input.projectId, 'primary': true, 'by': 'user'},
+        ],
+      'pinned': false,
+      'fields': {
+        if (note != null && note.isNotEmpty) 'userNote': now,
+        if (input.projectId != null) 'projects': now,
+      },
+      'deletedAt': null,
+    };
+    await _writeJson(File(p.join(dir.path, 'item.json')), json);
+    return Created(Item(json, dirPath: dir.path));
+  }
+
+  /// All items that are not deleted, newest first, with their text.
+  Future<List<ItemEntry>> listItems() async {
+    final dir = Directory(_itemsDir);
+    if (!dir.existsSync()) return [];
+    final entries = <ItemEntry>[];
+    await for (final f in dir.list(recursive: true, followLinks: false)) {
+      if (f is! File || p.basename(f.path) != 'item.json') continue;
+      final item = await _readItemFile(f);
+      if (item == null || item.deleted) continue;
+      entries.add(ItemEntry(item, await _readText(item)));
+    }
+    entries.sort((a, b) {
+      final byTime = b.item.createdAt.compareTo(a.item.createdAt);
+      return byTime != 0 ? byTime : b.item.id.compareTo(a.item.id);
+    });
+    return entries;
+  }
+
+  /// Reads one item by id, or null.
+  Future<Item?> readItem(String id) async {
+    final dir = await _findItemDir(id);
+    if (dir == null) return null;
+    return _readItemFile(File(p.join(dir, 'item.json')));
+  }
+
+  /// First non-deleted item whose canonical URL equals [canonicalUrl].
+  Future<Item?> findByUrl(String canonicalUrl) async {
+    for (final e in await listItems()) {
+      final u = e.item.canonicalUrl;
+      if (u != null &&
+          canonicalizeUrl(Uri.parse(u)).toString() == canonicalUrl) {
+        return e.item;
+      }
+    }
+    return null;
+  }
+
+  /// Sets top-level [changes] and stamps `fields.<name>` with now.
+  Future<Item> updateItem(String id, Map<String, Object?> changes) async {
+    final dir = await _findItemDir(id);
+    if (dir == null) throw StateError('Item $id not found');
+    final file = File(p.join(dir, 'item.json'));
+    final item = (await _readItemFile(file))!;
+    final json = Map<String, Object?>.of(item.json);
+    final now = _now();
+    final fields = Map<String, Object?>.of(
+      (json['fields'] as Map?)?.cast<String, Object?>() ?? const {},
+    );
+    changes.forEach((k, v) {
+      json[k] = v;
+      fields[k] = now;
+    });
+    json['fields'] = fields;
+    await _writeJson(file, json);
+    return Item(json, dirPath: dir);
+  }
+
+  Future<Item> setPinned(String id, {required bool pinned}) =>
+      updateItem(id, {'pinned': pinned});
+
+  /// Replaces the item's topics with [projectIds], marked as chosen by the user.
+  Future<Item> setProjects(String id, List<String> projectIds) =>
+      updateItem(id, {
+        'projects': [
+          for (var i = 0; i < projectIds.length; i++)
+            {'id': projectIds[i], 'primary': i == 0, 'by': 'user'},
+        ],
+      });
+
+  /// Soft delete: sets `deletedAt` and moves the folder into `trash/`.
+  Future<void> deleteItem(String id) async {
+    final item = await updateItem(id, {'deletedAt': _now()});
+    final target = Directory(p.join(_trashDir, item.id));
+    await target.parent.create(recursive: true);
+    await Directory(item.dirPath).rename(target.path);
+  }
+
+  // -------------------------------------------------------------- projects
+
+  Future<List<Project>> listProjects() async {
+    final dir = Directory(_projectsDir);
+    if (!dir.existsSync()) return [];
+    final out = <Project>[];
+    await for (final f in dir.list()) {
+      if (f is! File || !f.path.endsWith('.json')) continue;
+      try {
+        final j = jsonDecode(await f.readAsString());
+        if (j is Map<String, Object?>) out.add(Project(j));
+      } on FormatException {
+        continue;
+      }
+    }
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
+  }
+
+  /// Creates `projects/<slug>.json`. The slug is derived from [name].
+  Future<Project> createProject(String name, {String description = ''}) async {
+    final dir = Directory(_projectsDir);
+    await dir.create(recursive: true);
+    var slug = slugify(name);
+    if (slug.isEmpty) slug = 'topic';
+    var candidate = slug;
+    for (
+      var i = 2;
+      File(p.join(dir.path, '$candidate.json')).existsSync();
+      i++
+    ) {
+      candidate = '$slug-$i';
+    }
+    final json = <String, Object?>{
+      'schemaVersion': 1,
+      'id': candidate,
+      'name': name.trim(),
+      'description': description.trim(),
+      'archived': false,
+      'fields': {'name': _now(), 'description': _now()},
+    };
+    await _writeJson(File(p.join(dir.path, '$candidate.json')), json);
+    return Project(json);
+  }
+
+  // --------------------------------------------------------------- helpers
+
+  Future<String?> _findItemDir(String id) async {
+    final dir = Directory(_itemsDir);
+    if (!dir.existsSync()) return null;
+    await for (final f in dir.list(recursive: true, followLinks: false)) {
+      if (f is Directory && p.basename(f.path) == id) return f.path;
+    }
+    return null;
+  }
+
+  Future<Item?> _readItemFile(File f) async {
+    try {
+      final j = jsonDecode(await f.readAsString());
+      if (j is! Map<String, Object?>) return null;
+      return Item(j, dirPath: f.parent.path);
+    } on FormatException {
+      return null;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// `raw.txt`, else the first text-like media file (capped at 64 KB).
+  Future<String> _readText(Item item) async {
+    final raw = File(p.join(item.dirPath, 'raw.txt'));
+    if (raw.existsSync()) return raw.readAsString();
+    for (final m in item.media) {
+      if (!m.isText) continue;
+      final f = File(m.absolutePath);
+      if (!f.existsSync()) continue;
+      final bytes = await f
+          .openRead(0, 64 * 1024)
+          .fold<List<int>>(<int>[], (acc, chunk) => acc..addAll(chunk));
+      return utf8.decode(bytes, allowMalformed: true);
+    }
+    return '';
+  }
+
+  Future<void> _writeJson(File f, Map<String, Object?> json) =>
+      _writeAtomic(f, '${const JsonEncoder.withIndent('  ').convert(json)}\n');
+
+  Future<void> _writeAtomic(File f, String content) async {
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(content, flush: true);
+    await tmp.rename(f.path);
+  }
+
+  static String _kindFor({
+    required String text,
+    required List<Map<String, Object?>> media,
+    required DetectedSource? detected,
+  }) {
+    if (media.isNotEmpty) {
+      final mimes = media.map((m) => (m['mime'] as String?) ?? '').toList();
+      if (mimes.every((m) => m.startsWith('image/'))) return 'image';
+      if (mimes.every((m) => m.startsWith('video/'))) return 'video';
+      if (mimes.every((m) => m.startsWith('audio/'))) return 'audio';
+      return 'file';
+    }
+    if (detected != null && isBareUrl(text)) {
+      return detected.platform == 'web' ? 'link' : detected.kind;
+    }
+    if (detected?.platform == 'ai_chat') return 'answer';
+    return 'text';
+  }
+
+  static String _safeName(String name) {
+    final base = p
+        .basename(name)
+        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_');
+    return base.isEmpty ? 'file' : base;
+  }
+
+  static String _uniqueName(String name, Set<String> used) {
+    var candidate = name;
+    final stem = p.basenameWithoutExtension(name);
+    final ext = p.extension(name);
+    for (var i = 2; used.contains(candidate.toLowerCase()); i++) {
+      candidate = '$stem-$i$ext';
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+  }
+
+  static String? _mimeFor(String name) => const {
+    '.pdf': 'application/pdf',
+    '.md': 'text/markdown',
+    '.markdown': 'text/markdown',
+    '.txt': 'text/plain',
+    '.csv': 'text/csv',
+    '.json': 'application/json',
+    '.html': 'text/html',
+    '.htm': 'text/html',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.heic': 'image/heic',
+    '.mp4': 'video/mp4',
+    '.mov': 'video/quicktime',
+    '.webm': 'video/webm',
+    '.mp3': 'audio/mpeg',
+    '.m4a': 'audio/mp4',
+    '.ogg': 'audio/ogg',
+    '.opus': 'audio/opus',
+    '.docx':
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.epub': 'application/epub+zip',
+  }[p.extension(name).toLowerCase()];
+}
+
+/// Lowercase ASCII/Cyrillic-transliterated slug for project ids.
+String slugify(String input) {
+  const translit = {
+    'а': 'a',
+    'б': 'b',
+    'в': 'v',
+    'г': 'h',
+    'ґ': 'g',
+    'д': 'd',
+    'е': 'e',
+    'є': 'ie',
+    'ж': 'zh',
+    'з': 'z',
+    'и': 'y',
+    'і': 'i',
+    'ї': 'i',
+    'й': 'i',
+    'к': 'k',
+    'л': 'l',
+    'м': 'm',
+    'н': 'n',
+    'о': 'o',
+    'п': 'p',
+    'р': 'r',
+    'с': 's',
+    'т': 't',
+    'у': 'u',
+    'ф': 'f',
+    'х': 'kh',
+    'ц': 'ts',
+    'ч': 'ch',
+    'ш': 'sh',
+    'щ': 'shch',
+    'ь': '',
+    'ю': 'iu',
+    'я': 'ia',
+    'ё': 'e',
+    'ы': 'y',
+    'э': 'e',
+    'ъ': '',
+  };
+  final buf = StringBuffer();
+  for (final ch in input.toLowerCase().split('')) {
+    buf.write(translit[ch] ?? ch);
+  }
+  return buf
+      .toString()
+      .replaceAll(RegExp('[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+}

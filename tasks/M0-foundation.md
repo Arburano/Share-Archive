@@ -14,8 +14,9 @@
 - [ ] **M0-05 Моделі даних** — Dart-класи `Item`, `Project`, `Source`, `QueueTask` з JSON (freezed/json_serializable), `schemaVersion`, міграція при читанні.
   - Готово, коли: тести round-trip на прикладах із `schemas/examples/`.
 - [ ] **M0-06 vault: шлях і доступ** — вибір папки `Inbox/` (SAF на Android, вибір теки на Windows), збереження дозволу між запусками.
-- [ ] **M0-07 vault: запис і читання** — `createItem`, `readItem`, `updateItem` (атомарно через `*.tmp` + rename, оновлення `fields.<name>`), `listItems`.
+- [~] **M0-07 vault: запис і читання** — `createItem`, `readItem`, `updateItem` (атомарно через `*.tmp` + rename, оновлення `fields.<name>`), `listItems`.
   - Готово, коли: юніт-тести на створення, оновлення, паралельний запис.
+  - Зроблено: `lib/vault/vault.dart` — `createItem` (UUIDv7, `items/YYYY/MM/<id>/`, `raw.txt`, `media/` з sha256), `listItems`, `readItem`, `updateItem` з `fields.<name>`, `setPinned`, `setProjects`, `deleteItem` (у `trash/`), `createProject`/`listProjects`; атомарний запис `*.tmp` + rename; тести `test/vault_test.dart`. Лишилось: тест паралельного запису, повна модель (M0-05).
 - [ ] **M0-08 index: drift-схема** — таблиці з [data-model.md](../docs/data-model.md), FTS5, повна переіндексація з vault.
   - Залежить від: M0-07
 - [ ] **M0-09 Сховище секретів** — `flutter_secure_storage`, екран налаштувань для ключів Gemini / Groq / Mistral / Trawl.

@@ -12,5 +12,6 @@
 | [discovery.md](discovery.md) | Каталог джерел, «Дошукати», підписки, Trawl |
 | [sync.md](sync.md) | Syncthing, конфлікти, задачі між пристроями |
 | [providers.md](providers.md) | Інтерфейси, безкоштовні API, ліміти, секрети |
+| [design.md](design.md) | Дизайн-система: колір, шрифт, іконки, рух, екрани, UX-тексти |
 | [roadmap.md](roadmap.md) | Етапи M0–M6 |
-| [decisions/](decisions/) | ADR 0001–0006 |
+| [decisions/](decisions/) | ADR 0001–0007 |

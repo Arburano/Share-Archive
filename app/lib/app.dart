@@ -1,46 +1,115 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/design/theme.dart';
+import 'features/capture/share_screen.dart';
+import 'features/common/providers.dart';
+import 'features/inbox/inbox_screen.dart';
+import 'features/item/item_screen.dart';
+import 'features/search/search_screen.dart';
+import 'features/shell/app_shell.dart';
+import 'features/topics/topic_screen.dart';
+import 'features/topics/topics_screen.dart';
+import 'platform/share_bridge.dart';
+
+final _rootKey = GlobalKey<NavigatorState>();
+
+/// App routes: three tabs plus item, topic and share pages on top.
+GoRouter buildRouter() => GoRouter(
+  navigatorKey: _rootKey,
+  initialLocation: '/inbox',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppShell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/inbox',
+              builder: (context, state) => const InboxScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => const SearchScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/topics',
+              builder: (context, state) => const TopicsScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/item/:id',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          ItemScreen(itemId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/topic/:id',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          TopicScreen(topicId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/share',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          ShareScreen(payload: state.extra! as SharePayload),
+    ),
+  ],
+);
 
 /// Root widget of Share Archive.
-class ShareArchiveApp extends StatelessWidget {
+class ShareArchiveApp extends ConsumerStatefulWidget {
   const ShareArchiveApp({super.key});
+
+  @override
+  ConsumerState<ShareArchiveApp> createState() => _ShareArchiveAppState();
+}
+
+class _ShareArchiveAppState extends ConsumerState<ShareArchiveApp> {
+  late final GoRouter _router = buildRouter();
+  StreamSubscription<SharePayload>? _shares;
+
+  @override
+  void initState() {
+    super.initState();
+    final bridge = ref.read(shareBridgeProvider);
+    _shares = bridge.payloads.listen(
+      (payload) => _router.push('/share', extra: payload),
+    );
+    unawaited(bridge.start());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_shares?.cancel());
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Share Archive',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF3B6EA8),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color(0xFF3B6EA8),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
+      darkTheme: buildAppTheme(),
+      themeMode: ThemeMode.dark,
       routerConfig: _router,
-    );
-  }
-}
-
-final GoRouter _router = GoRouter(
-  routes: <RouteBase>[
-    GoRoute(path: '/', builder: (context, state) => const HomePage()),
-  ],
-);
-
-/// Placeholder home screen until the Inbox feed lands (M1-06).
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Share Archive')),
-      body: const Center(
-        child: Text('Inbox is empty. Share something to get started.'),
-      ),
     );
   }
 }

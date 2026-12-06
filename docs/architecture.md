@@ -59,7 +59,7 @@ flowchart LR
 
 ## Життєвий цикл запису
 
-1. **Share** → `ShareActivity` (Kotlin) передає payload у Flutter → `vault` створює `items/YYYY/MM/<uuidv7>/item.json` зі `status: pending` → екран закривається.
+1. **Share** → `MainActivity` (Kotlin, intent-фільтри `SEND`/`SEND_MULTIPLE`) передає payload у Flutter через Pigeon → `vault` створює `items/YYYY/MM/<uuidv7>/item.json` зі `status: pending` → екран закривається.
 2. **Pipeline** бере задачі в порядку: `normalize → fetch → transcribe → ocr → enrich → classify → chunk → embed → index`. Кожен крок пише результат у файли запису й оновлює `status`.
 3. **Index** підхоплює зміну файлу (watcher) і оновлює SQLite.
 4. **Review**: якщо класифікація невпевнена — сповіщення з кнопками; відповідь користувача записується в `item.json` і в `corrections`.
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Нативна частина (`app/android/`)
 
-- `ShareActivity` — прозора активність для `ACTION_SEND` / `ACTION_SEND_MULTIPLE`.
+- `MainActivity` + `ShareIntents` — приймають `ACTION_SEND` / `ACTION_SEND_MULTIPLE`, копіюють файли в кеш, віддають payload через Pigeon ([ingestion.md](ingestion.md#share)).
 - `DownloadService` — foreground service для довгих завантажень з прогресом у сповіщенні.
 - Chaquopy (Python у APK) — gallery-dl, trafilatura; youtubedl-android — yt-dlp з оновленням з додатка.
 - TDLib — клієнт Telegram для медіа з каналів.
