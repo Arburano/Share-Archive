@@ -34,7 +34,7 @@ void main() {
   });
 
   test('daily counts survive a new limiter with the same store', () {
-    final store = MemoryUsageStore();
+    final store = MemoryCounterStore();
     final a = RateLimiter(
       {'g': const RateLimit(perMinute: 10, perDay: 10)},
       store: store,

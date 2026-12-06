@@ -106,7 +106,7 @@ class TopicsScreen extends ConsumerWidget {
               ),
             for (final p in projects)
               _TopicRow(
-                icon: AppIcons.hash,
+                icon: p.localOnly ? AppIcons.lockSimple : AppIcons.hash,
                 title: p.name,
                 subtitle: p.description.isEmpty ? null : p.description,
                 count: countOf(p.id),

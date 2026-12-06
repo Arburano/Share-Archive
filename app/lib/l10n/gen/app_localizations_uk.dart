@@ -568,4 +568,264 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enrichSkipped => 'Не надсилалось в AI: тема локальна';
+
+  @override
+  String get privateTopic => 'Приватна тема';
+
+  @override
+  String get privateTopicNote =>
+      'Записи цієї теми ніколи не надсилаються в AI: без саммарі, дошуку й факт-чеку';
+
+  @override
+  String get privateTopicOnNote =>
+      'Ніколи не надсилається в AI. Уже зроблені саммарі лишаються';
+
+  @override
+  String get research => 'Дошук';
+
+  @override
+  String get factCheck => 'Факт-чек';
+
+  @override
+  String get researchHint => 'Про що дізнатися більше?';
+
+  @override
+  String get factCheckHint => 'Напиши твердження для перевірки';
+
+  @override
+  String get researchEmptyTitle => 'Знайди, чого бракує в архіві';
+
+  @override
+  String get researchEmptyBody =>
+      'Дошук дивиться, що вже збережено на тему, шукає у Wikipedia, Hacker News і Reddit і показує, що нового. Нічого не зберігається, поки не натиснеш «Зберегти».';
+
+  @override
+  String get factCheckEmptyTitle => 'Перевір факти';
+
+  @override
+  String get factCheckEmptyBody =>
+      'Напиши твердження або вибери збережений запис: його твердження перевіряються за Wikipedia, Hacker News і Reddit.';
+
+  @override
+  String get pickFromArchive => 'Вибрати з архіву';
+
+  @override
+  String get pickItemTitle => 'Вибери запис для перевірки';
+
+  @override
+  String get stagePlanning => 'З\'ясовую, чого бракує…';
+
+  @override
+  String get stageSearching => 'Шукаю у Wikipedia, Hacker News і Reddit…';
+
+  @override
+  String get stageWriting => 'Пишу, що нового…';
+
+  @override
+  String get stageClaims => 'Шукаю твердження для перевірки…';
+
+  @override
+  String get stageJudging => 'Перевіряю твердження…';
+
+  @override
+  String get inArchive => 'Уже є в архіві';
+
+  @override
+  String get newFindings => 'Нове';
+
+  @override
+  String get stillOpen => 'Лишається відкритим';
+
+  @override
+  String get sourcesHeading => 'Джерела';
+
+  @override
+  String get savedToArchive => 'Збережено в архів';
+
+  @override
+  String get nothingNew => 'Джерел не знайдено. Спробуй інші слова.';
+
+  @override
+  String get verdictSupported => 'Підтверджено';
+
+  @override
+  String get verdictContradicted => 'Спростовано';
+
+  @override
+  String get verdictMixed => 'Частково правда';
+
+  @override
+  String get verdictUnverified => 'Не перевірено';
+
+  @override
+  String get basisModel => 'Джерела не знайдено; зі знань самої моделі';
+
+  @override
+  String get noClaims => 'У тексті немає тверджень, які можна перевірити.';
+
+  @override
+  String get checkAgain => 'Перевірити знову';
+
+  @override
+  String checkedOn(String date) {
+    return 'Перевірено $date';
+  }
+
+  @override
+  String get aiNeedsKey =>
+      'Додай ключ Gemini в Налаштуваннях, щоб скористатися цим.';
+
+  @override
+  String get aiKeyRejected =>
+      'Gemini відхилив ключ. Перевір його в Налаштуваннях.';
+
+  @override
+  String aiQuota(String time) {
+    return 'Безкоштовний ліміт вичерпано. Спробуй о $time.';
+  }
+
+  @override
+  String get aiOffline => 'Немає з\'єднання. Спробуй, коли будеш онлайн.';
+
+  @override
+  String aiFailed(String error) {
+    return 'Щось пішло не так: $error';
+  }
+
+  @override
+  String get privateItemNoAi =>
+      'Запис у приватній темі й ніколи не надсилається в AI.';
+
+  @override
+  String researchNote(String question) {
+    return 'Дошук: $question';
+  }
+
+  @override
+  String get navNews => 'Новини';
+
+  @override
+  String get newsTitle => 'Новини';
+
+  @override
+  String get period4h => '4 год';
+
+  @override
+  String get periodDay => 'День';
+
+  @override
+  String get periodWeek => 'Тиждень';
+
+  @override
+  String get periodMonth => 'Місяць';
+
+  @override
+  String get digest => 'Дайджест';
+
+  @override
+  String get makeDigest => 'Зробити дайджест';
+
+  @override
+  String get remakeDigest => 'Оновити дайджест';
+
+  @override
+  String digestMaking(int count) {
+    return 'Читаю $count новин…';
+  }
+
+  @override
+  String digestMadeAt(String time) {
+    return 'Зроблено $time';
+  }
+
+  @override
+  String get digestNote =>
+      'AI-підсумок періоду: теми, що важливо, без повторів і шуму.';
+
+  @override
+  String get noEntriesInPeriod =>
+      'За цей період нічого нового. Вибери довший або онови.';
+
+  @override
+  String get newsEmptyTitle => 'Твої новини без шуму';
+
+  @override
+  String get newsEmptyBody =>
+      'Додай джерела: сайти з RSS, YouTube-канали, сабредіти, Hacker News, публічні Telegram-канали. Роби AI-дайджест за 4 години, день, тиждень чи місяць і зберігай важливе в архів.';
+
+  @override
+  String get addSource => 'Додати джерело';
+
+  @override
+  String get sources => 'Джерела';
+
+  @override
+  String get suggestedSources => 'Популярні джерела';
+
+  @override
+  String get typeRss => 'Сайт (RSS)';
+
+  @override
+  String get typeYoutube => 'YouTube-канал';
+
+  @override
+  String get typeSubreddit => 'Сабредіт';
+
+  @override
+  String get typeHackernews => 'Hacker News';
+
+  @override
+  String get typeTelegram => 'Telegram-канал';
+
+  @override
+  String get hintRss => 'Адреса стрічки, напр. https://site.com/feed';
+
+  @override
+  String get hintYoutube => 'Id каналу (UC…) або адреса стрічки';
+
+  @override
+  String get hintSubreddit => 'Назва сабредіту, напр. LocalLLaMA';
+
+  @override
+  String get hintTelegram => 'Назва публічного каналу, напр. durov';
+
+  @override
+  String get sourceNameHint => 'Назва (необов\'язково)';
+
+  @override
+  String get sourceAboutHint => 'Що тут шукати (необов\'язково)';
+
+  @override
+  String get add => 'Додати';
+
+  @override
+  String updatedAt(String time) {
+    return 'Оновлено $time';
+  }
+
+  @override
+  String get researchThis => 'Дошукати';
+
+  @override
+  String get openLink => 'Відкрити';
+
+  @override
+  String fromSource(String name) {
+    return 'З $name';
+  }
+
+  @override
+  String get deleteSource => 'Видалити джерело';
+
+  @override
+  String get refresh => 'Оновити';
+
+  @override
+  String sourcesFailed(String names) {
+    return 'Не вдалося прочитати: $names';
+  }
+
+  @override
+  String get sourcesHelp =>
+      'Джерела зберігаються в папці архіву (sources/) і синхронізуються з нею. Вимкнені джерела лишаються, але не читаються.';
 }

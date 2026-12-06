@@ -5,7 +5,7 @@ import '../../core/design/tokens.dart';
 import '../../core/design/icons.dart';
 import '../common/l10n.dart';
 
-/// Bottom navigation between Inbox, Search and Topics.
+/// Bottom navigation between Inbox, News, Search and Topics.
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
 
@@ -28,6 +28,11 @@ class AppShell extends StatelessWidget {
               icon: const Icon(AppIcons.tray),
               selectedIcon: const Icon(AppIcons.trayFill),
               label: context.l10n.navInbox,
+            ),
+            NavigationDestination(
+              icon: const Icon(AppIcons.newspaper),
+              selectedIcon: const Icon(AppIcons.newspaperFill),
+              label: context.l10n.navNews,
             ),
             NavigationDestination(
               icon: const Icon(AppIcons.magnifyingGlass),

@@ -309,5 +309,145 @@
   "retry": "Retry",
   "enrichWaitingContent": "AI summary will appear once the page is downloaded",
   "enrichWaitingQuota": "AI summary waits for the free limit to reset",
-  "enrichSkipped": "Not sent to AI: the topic is local-only"
+  "enrichSkipped": "Not sent to AI: the topic is local-only",
+  "privateTopic": "Private topic",
+  "privateTopicNote": "Items of this topic are never sent to AI: no summaries, research or fact checks",
+  "privateTopicOnNote": "Never sent to AI. Summaries made before stay as they are",
+  "research": "Research",
+  "factCheck": "Fact check",
+  "researchHint": "What to find out more about?",
+  "factCheckHint": "Type a claim to check",
+  "researchEmptyTitle": "Find what the archive is missing",
+  "researchEmptyBody": "Research looks at what you already saved on a topic, searches Wikipedia, Hacker News and Reddit and tells what is new. Nothing is saved until you tap Save.",
+  "factCheckEmptyTitle": "Check facts",
+  "factCheckEmptyBody": "Type a claim, or pick a saved item: its claims are checked against Wikipedia, Hacker News and Reddit.",
+  "pickFromArchive": "Pick from archive",
+  "pickItemTitle": "Choose an item to check",
+  "stagePlanning": "Working out what is missing…",
+  "stageSearching": "Searching Wikipedia, Hacker News and Reddit…",
+  "stageWriting": "Writing up what is new…",
+  "stageClaims": "Finding claims to check…",
+  "stageJudging": "Checking the claims…",
+  "inArchive": "Already in your archive",
+  "newFindings": "New",
+  "stillOpen": "Still open",
+  "sourcesHeading": "Sources",
+  "savedToArchive": "Saved to archive",
+  "nothingNew": "No sources found for this. Try other words.",
+  "verdictSupported": "Confirmed",
+  "verdictContradicted": "Contradicted",
+  "verdictMixed": "Partly true",
+  "verdictUnverified": "Not verified",
+  "basisModel": "No source found; from the model's own knowledge",
+  "noClaims": "No checkable claims found in this text.",
+  "checkAgain": "Check again",
+  "checkedOn": "Checked {date}",
+  "@checkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNeedsKey": "Add a Gemini key in Settings to use this.",
+  "aiKeyRejected": "Gemini rejected the key. Check it in Settings.",
+  "aiQuota": "Free limit reached. Try again at {time}.",
+  "@aiQuota": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOffline": "No connection. Try again when you are online.",
+  "aiFailed": "Something went wrong: {error}",
+  "@aiFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "privateItemNoAi": "This item is in a private topic and is never sent to AI.",
+  "researchNote": "Research: {question}",
+  "@researchNote": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "navNews": "News",
+  "newsTitle": "News",
+  "period4h": "4 h",
+  "periodDay": "Day",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "digest": "Digest",
+  "makeDigest": "Make a digest",
+  "remakeDigest": "Update digest",
+  "digestMaking": "Reading {count} entries…",
+  "@digestMaking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "digestMadeAt": "Made {time}",
+  "@digestMadeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "digestNote": "An AI summary of this period: themes, what matters, without repeats and noise.",
+  "noEntriesInPeriod": "Nothing new in this period. Pick a longer one or refresh.",
+  "newsEmptyTitle": "Your news, without the noise",
+  "newsEmptyBody": "Add sources: sites with RSS, YouTube channels, subreddits, Hacker News, public Telegram channels. Make an AI digest for 4 hours, a day, a week or a month, and save what matters to the archive.",
+  "addSource": "Add source",
+  "sources": "Sources",
+  "suggestedSources": "Popular sources",
+  "typeRss": "Site (RSS)",
+  "typeYoutube": "YouTube channel",
+  "typeSubreddit": "Subreddit",
+  "typeHackernews": "Hacker News",
+  "typeTelegram": "Telegram channel",
+  "hintRss": "Feed URL, e.g. https://site.com/feed",
+  "hintYoutube": "Channel id (UC…) or feed URL",
+  "hintSubreddit": "Subreddit name, e.g. LocalLLaMA",
+  "hintTelegram": "Public channel name, e.g. durov",
+  "sourceNameHint": "Name (optional)",
+  "sourceAboutHint": "What to look for here (optional)",
+  "add": "Add",
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "researchThis": "Research this",
+  "openLink": "Open",
+  "fromSource": "From {name}",
+  "@fromSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSource": "Delete source",
+  "refresh": "Refresh",
+  "sourcesFailed": "Could not read: {names}",
+  "@sourcesFailed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesHelp": "Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read."
 }

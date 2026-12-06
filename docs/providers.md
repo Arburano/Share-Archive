@@ -38,6 +38,17 @@
 - REST API з ключем; 1000 кредитів/міс, ≤ 250/день; ≤ 25 елементів на пошук; кеш 10 хв за 1 кредит, невдалі виклики безкоштовні.
 - Деталі використання — [discovery.md](discovery.md).
 
+### Безкоштовні джерела без ключа
+
+| Ключ ліміту | Що | API | Бюджет у коді |
+| --- | --- | --- | --- |
+| `wikipedia` | `WebSearch` | MediaWiki `action=query&generator=search&prop=extracts` (мова UI) | 60/хв, 5000/доба |
+| `hackernews` | `WebSearch` | HN Algolia `search` | 60/хв, 5000/доба |
+| `reddit` | `WebSearch` | `reddit.com/search.json` | 10/хв, 1000/доба (Reddit може відповідати 403/429 без авторизації) |
+| `feeds` | `FeedReader` | RSS/Atom, YouTube channel Atom, `r/<sub>/top.json`, HN Algolia `front_page`, `t.me/s/<channel>` | 30/хв, 2000/доба |
+
+Реалізації: `providers/web/web_search.dart` (`WikipediaSearch`, `HackerNewsSearch`, `RedditSearch`), `providers/feeds/feed_reader.dart` (`HttpFeedReader`). User-Agent — загальний `ShareArchive/0.1 (personal archive app)`, без даних користувача. 429 → `QuotaExceeded`, ключ блокується на хвилину. Тести — на fixtures у `app/test/fixtures/web/` і `app/test/fixtures/feeds/`.
+
 ## RateLimiter
 
 - Токен-бакети на провайдера/модель: RPM, RPD, TPM (оцінка токенів до виклику).
@@ -45,7 +56,7 @@
 - Пріоритети черги: Share-екран і ручний пошук > класифікація > ембедінги > транскрипція > фонові аудити.
 - Налаштування показують використання за день/місяць по кожному провайдеру.
 
-Реалізація (`app/lib/core/rate_limiter.dart`): ковзне вікно хвилини + лічильник доби на ключ `<провайдер>.<модель>`; доба рахується як UTC−8 (опівніч за тихоокеанським часом без урахування літнього часу). Лічильник доби зберігається в `shared_preferences` (`usage.<ключ>.<дата>`). Ліміт вичерпано або 429 → `QuotaExceeded(retryAt)`; `RetryInfo.retryDelay` з відповіді Gemini блокує ключ до цього часу.
+Реалізація (`app/lib/core/rate_limiter.dart`): ковзне вікно хвилини + лічильник доби на ключ `<провайдер>.<модель>`; доба рахується як UTC−8 (опівніч за тихоокеанським часом без урахування літнього часу). Лічильник доби зберігається в `shared_preferences` (`usage.<ключ>.<дата>`) через `CounterStore` — те саме сховище тримає лічильники автоповторів. Ліміт вичерпано або 429 → `QuotaExceeded(retryAt)`; `RetryInfo.retryDelay` з відповіді Gemini блокує ключ до цього часу.
 
 ### Моделі Gemini у додатку
 

@@ -561,4 +561,262 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enrichSkipped => 'Not sent to AI: the topic is local-only';
+
+  @override
+  String get privateTopic => 'Private topic';
+
+  @override
+  String get privateTopicNote =>
+      'Items of this topic are never sent to AI: no summaries, research or fact checks';
+
+  @override
+  String get privateTopicOnNote =>
+      'Never sent to AI. Summaries made before stay as they are';
+
+  @override
+  String get research => 'Research';
+
+  @override
+  String get factCheck => 'Fact check';
+
+  @override
+  String get researchHint => 'What to find out more about?';
+
+  @override
+  String get factCheckHint => 'Type a claim to check';
+
+  @override
+  String get researchEmptyTitle => 'Find what the archive is missing';
+
+  @override
+  String get researchEmptyBody =>
+      'Research looks at what you already saved on a topic, searches Wikipedia, Hacker News and Reddit and tells what is new. Nothing is saved until you tap Save.';
+
+  @override
+  String get factCheckEmptyTitle => 'Check facts';
+
+  @override
+  String get factCheckEmptyBody =>
+      'Type a claim, or pick a saved item: its claims are checked against Wikipedia, Hacker News and Reddit.';
+
+  @override
+  String get pickFromArchive => 'Pick from archive';
+
+  @override
+  String get pickItemTitle => 'Choose an item to check';
+
+  @override
+  String get stagePlanning => 'Working out what is missing…';
+
+  @override
+  String get stageSearching => 'Searching Wikipedia, Hacker News and Reddit…';
+
+  @override
+  String get stageWriting => 'Writing up what is new…';
+
+  @override
+  String get stageClaims => 'Finding claims to check…';
+
+  @override
+  String get stageJudging => 'Checking the claims…';
+
+  @override
+  String get inArchive => 'Already in your archive';
+
+  @override
+  String get newFindings => 'New';
+
+  @override
+  String get stillOpen => 'Still open';
+
+  @override
+  String get sourcesHeading => 'Sources';
+
+  @override
+  String get savedToArchive => 'Saved to archive';
+
+  @override
+  String get nothingNew => 'No sources found for this. Try other words.';
+
+  @override
+  String get verdictSupported => 'Confirmed';
+
+  @override
+  String get verdictContradicted => 'Contradicted';
+
+  @override
+  String get verdictMixed => 'Partly true';
+
+  @override
+  String get verdictUnverified => 'Not verified';
+
+  @override
+  String get basisModel => 'No source found; from the model\'s own knowledge';
+
+  @override
+  String get noClaims => 'No checkable claims found in this text.';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String checkedOn(String date) {
+    return 'Checked $date';
+  }
+
+  @override
+  String get aiNeedsKey => 'Add a Gemini key in Settings to use this.';
+
+  @override
+  String get aiKeyRejected => 'Gemini rejected the key. Check it in Settings.';
+
+  @override
+  String aiQuota(String time) {
+    return 'Free limit reached. Try again at $time.';
+  }
+
+  @override
+  String get aiOffline => 'No connection. Try again when you are online.';
+
+  @override
+  String aiFailed(String error) {
+    return 'Something went wrong: $error';
+  }
+
+  @override
+  String get privateItemNoAi =>
+      'This item is in a private topic and is never sent to AI.';
+
+  @override
+  String researchNote(String question) {
+    return 'Research: $question';
+  }
+
+  @override
+  String get navNews => 'News';
+
+  @override
+  String get newsTitle => 'News';
+
+  @override
+  String get period4h => '4 h';
+
+  @override
+  String get periodDay => 'Day';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get digest => 'Digest';
+
+  @override
+  String get makeDigest => 'Make a digest';
+
+  @override
+  String get remakeDigest => 'Update digest';
+
+  @override
+  String digestMaking(int count) {
+    return 'Reading $count entries…';
+  }
+
+  @override
+  String digestMadeAt(String time) {
+    return 'Made $time';
+  }
+
+  @override
+  String get digestNote =>
+      'An AI summary of this period: themes, what matters, without repeats and noise.';
+
+  @override
+  String get noEntriesInPeriod =>
+      'Nothing new in this period. Pick a longer one or refresh.';
+
+  @override
+  String get newsEmptyTitle => 'Your news, without the noise';
+
+  @override
+  String get newsEmptyBody =>
+      'Add sources: sites with RSS, YouTube channels, subreddits, Hacker News, public Telegram channels. Make an AI digest for 4 hours, a day, a week or a month, and save what matters to the archive.';
+
+  @override
+  String get addSource => 'Add source';
+
+  @override
+  String get sources => 'Sources';
+
+  @override
+  String get suggestedSources => 'Popular sources';
+
+  @override
+  String get typeRss => 'Site (RSS)';
+
+  @override
+  String get typeYoutube => 'YouTube channel';
+
+  @override
+  String get typeSubreddit => 'Subreddit';
+
+  @override
+  String get typeHackernews => 'Hacker News';
+
+  @override
+  String get typeTelegram => 'Telegram channel';
+
+  @override
+  String get hintRss => 'Feed URL, e.g. https://site.com/feed';
+
+  @override
+  String get hintYoutube => 'Channel id (UC…) or feed URL';
+
+  @override
+  String get hintSubreddit => 'Subreddit name, e.g. LocalLLaMA';
+
+  @override
+  String get hintTelegram => 'Public channel name, e.g. durov';
+
+  @override
+  String get sourceNameHint => 'Name (optional)';
+
+  @override
+  String get sourceAboutHint => 'What to look for here (optional)';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String updatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get researchThis => 'Research this';
+
+  @override
+  String get openLink => 'Open';
+
+  @override
+  String fromSource(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get deleteSource => 'Delete source';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String sourcesFailed(String names) {
+    return 'Could not read: $names';
+  }
+
+  @override
+  String get sourcesHelp =>
+      'Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.';
 }

@@ -7,17 +7,27 @@ import '../../core/rate_limiter.dart';
 import '../../pipeline/enrich.dart';
 import '../../pipeline/enrich_queue.dart';
 import '../../providers/gemini/gemini_llm.dart';
+import '../../pipeline/fact_check.dart';
+import '../../pipeline/research.dart';
+import '../../providers/feeds/feed_reader.dart';
 import '../../providers/llm.dart';
+import '../../providers/web/web_search.dart';
 import '../../providers/secrets.dart';
 import '../settings/settings_state.dart';
 import 'providers.dart';
 
+/// Device-local counters: daily request counts and retry attempts.
+final counterStoreProvider = FutureProvider<CounterStore>(
+  (ref) async => PrefsCounterStore(await ref.watch(sharedPrefsProvider.future)),
+);
+
 /// One limiter for the whole app, with daily counts kept across restarts.
 final rateLimiterProvider = FutureProvider<RateLimiter>((ref) async {
-  final prefs = await ref.watch(sharedPrefsProvider.future);
   return RateLimiter({
     for (final m in GeminiModel.values) m.limiterKey: m.limit,
-  }, store: PrefsUsageStore(prefs));
+    ...webSearchLimits,
+    ...feedLimits,
+  }, store: await ref.watch(counterStoreProvider.future));
 });
 
 final geminiModelProvider = FutureProvider<GeminiModel>(
@@ -124,6 +134,7 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
         vault: await ref.read(vaultProvider.future),
         step: EnrichStep(await ref.read(llmProvider.future)),
         onItemDone: (_) => unawaited(ref.read(itemsProvider.notifier).reload()),
+        retries: await ref.read(counterStoreProvider.future),
       );
       outcome = await queue.run();
     } on Object catch (e, st) {
@@ -146,6 +157,9 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
         DateTime.now().toUtc(),
       ),
       QueueOffline() => offlineRetry,
+      QueueDone(:final nextRetryAt?) => nextRetryAt.difference(
+        DateTime.now().toUtc(),
+      ),
       _ => null,
     };
     if (wait != null) {
@@ -160,6 +174,9 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
   /// Sends a failed item back to the queue.
   Future<void> retry(String itemId) async {
     final vault = await ref.read(vaultProvider.future);
+    (await ref.read(
+      counterStoreProvider.future,
+    )).write(EnrichQueue.retryKey(itemId), 0);
     await vault.setStep(itemId, 'enrich', 'pending');
     await ref.read(itemsProvider.notifier).reload();
     await kick(force: true);
@@ -171,4 +188,37 @@ final usageTodayProvider = FutureProvider<(int, int)>((ref) async {
   final limiter = await ref.watch(rateLimiterProvider.future);
   final model = await ref.watch(geminiModelProvider.future);
   return (limiter.usedToday(model.limiterKey), model.limit.perDay);
+});
+
+/// Free public search used by Research and Fact check.
+final webSearchesProvider = FutureProvider<List<WebSearch>>((ref) async {
+  final limiter = await ref.watch(rateLimiterProvider.future);
+  return [
+    WikipediaSearch(limiter: limiter),
+    HackerNewsSearch(limiter: limiter),
+    RedditSearch(limiter: limiter),
+  ];
+});
+
+final researcherProvider = FutureProvider<Researcher>(
+  (ref) async => Researcher(
+    llm: await ref.watch(llmProvider.future),
+    searches: await ref.watch(webSearchesProvider.future),
+  ),
+);
+
+final factCheckerProvider = FutureProvider<FactChecker>(
+  (ref) async => FactChecker(
+    llm: await ref.watch(llmProvider.future),
+    searches: await ref.watch(webSearchesProvider.future),
+  ),
+);
+
+/// Ids of private topics: their items are never sent to AI.
+final privateTopicIdsProvider = Provider<Set<String>>((ref) {
+  final projects = ref.watch(projectsProvider).value ?? const [];
+  return {
+    for (final p in projects)
+      if (p.localOnly) p.id,
+  };
 });

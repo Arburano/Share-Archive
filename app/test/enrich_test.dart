@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:share_archive/core/rate_limiter.dart';
 import 'package:share_archive/pipeline/enrich.dart';
 import 'package:share_archive/pipeline/enrich_queue.dart';
 import 'package:share_archive/providers/llm.dart';
@@ -173,5 +174,85 @@ void main() {
     final retried = (await vault.readItem(b.id))!;
     expect(retried.status['enrich'], 'done');
     expect(retried.errors, isEmpty);
+  });
+
+  group('automatic retry', () {
+    late DateTime now;
+    late Vault clocked;
+    late MemoryCounterStore retries;
+
+    setUp(() {
+      now = DateTime.utc(2026, 12, 6, 10);
+      clocked = Vault(root, deviceKind: 'phone', clock: () => now);
+      retries = MemoryCounterStore();
+    });
+
+    EnrichQueue queue(Llm llm) => EnrichQueue(
+      vault: clocked,
+      step: EnrichStep(llm),
+      retries: retries,
+      clock: () => now,
+    );
+
+    test('a failed item is retried after the backoff delay', () async {
+      final item = (await clocked.createItem(
+        const CaptureInput(text: _article),
+      )).item;
+      final failing = FakeLlm((_) => throw const BadResponse('garbage'));
+      final first = await queue(failing).run();
+      expect(
+        (first as QueueDone).nextRetryAt,
+        now.add(const Duration(minutes: 2)),
+      );
+
+      now = now.add(const Duration(minutes: 1));
+      final llm = FakeLlm(_good);
+      final early = await queue(llm).run();
+      expect(llm.prompts, isEmpty);
+      expect(
+        (early as QueueDone).nextRetryAt,
+        DateTime.utc(2026, 12, 6, 10, 2),
+      );
+
+      now = now.add(const Duration(minutes: 1));
+      await queue(llm).run();
+      expect(llm.prompts, hasLength(1));
+      expect((await clocked.readItem(item.id))!.status['enrich'], 'done');
+      expect(retries.read(EnrichQueue.retryKey(item.id)), 0);
+    });
+
+    test('gives up after the last delay until a manual retry', () async {
+      final item = (await clocked.createItem(
+        const CaptureInput(text: _article),
+      )).item;
+      final failing = FakeLlm((_) => throw const BadResponse('garbage'));
+      await queue(failing).run();
+      for (final delay in EnrichQueue.retryDelays) {
+        now = now.add(delay);
+        await queue(failing).run();
+      }
+      expect(failing.prompts, hasLength(EnrichQueue.retryDelays.length + 1));
+
+      now = now.add(const Duration(days: 30));
+      final last = await queue(failing).run();
+      expect(failing.prompts, hasLength(EnrichQueue.retryDelays.length + 1));
+      expect((last as QueueDone).nextRetryAt, isNull);
+      expect((await clocked.readItem(item.id))!.status['enrich'], 'failed');
+    });
+  });
+
+  test('items skipped for privacy are processed once it is off', () async {
+    final project = await vault.createProject('Secret', localOnly: true);
+    final item = (await vault.createItem(
+      CaptureInput(text: _article, projectId: project.id),
+    )).item;
+    final llm = FakeLlm(_good);
+    await EnrichQueue(vault: vault, step: EnrichStep(llm)).run();
+    expect((await vault.readItem(item.id))!.status['enrich'], 'skipped');
+
+    await vault.setProjectLocalOnly(project.id, localOnly: false);
+    await EnrichQueue(vault: vault, step: EnrichStep(llm)).run();
+    expect(llm.prompts, hasLength(1));
+    expect((await vault.readItem(item.id))!.status['enrich'], 'done');
   });
 }

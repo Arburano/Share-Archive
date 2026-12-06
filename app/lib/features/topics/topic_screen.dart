@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/item.dart';
 import '../common/day_feed.dart';
+import '../common/pipeline.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import '../../core/design/icons.dart';
@@ -20,6 +21,7 @@ class TopicScreen extends ConsumerWidget {
     final entries = ref.watch(itemsProvider).value ?? const <ItemEntry>[];
     final projects = ref.watch(projectsProvider).value ?? const [];
 
+    final project = projects.where((p) => p.id == topicId).firstOrNull;
     final (
       String title,
       String? description,
@@ -50,6 +52,29 @@ class TopicScreen extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(pinned: true, title: Text(title)),
+          if (project != null)
+            SliverToBoxAdapter(
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.gutter,
+                ),
+                secondary: Icon(
+                  project.localOnly
+                      ? AppIcons.lockSimple
+                      : AppIcons.lockSimpleOpen,
+                  color: AppColors.paper,
+                ),
+                value: project.localOnly,
+                onChanged: (on) => _setPrivate(ref, project.id, on: on),
+                title: Text(context.l10n.privateTopic, style: AppType.title),
+                subtitle: Text(
+                  project.localOnly
+                      ? context.l10n.privateTopicOnNote
+                      : context.l10n.privateTopicNote,
+                  style: AppType.meta.copyWith(color: AppColors.smoke),
+                ),
+              ),
+            ),
           if (description != null && description.isNotEmpty)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -86,5 +111,15 @@ class TopicScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  static Future<void> _setPrivate(
+    WidgetRef ref,
+    String id, {
+    required bool on,
+  }) async {
+    await ref.read(projectsProvider.notifier).setLocalOnly(id, localOnly: on);
+    // Turning privacy off lets skipped items go to AI processing.
+    if (!on) await ref.read(pipelineProvider.notifier).kick();
   }
 }

@@ -89,11 +89,25 @@ class ProjectsNotifier extends AsyncNotifier<List<Project>> {
   Future<List<Project>> build() async =>
       (await ref.watch(vaultProvider.future)).listProjects();
 
-  Future<Project> create(String name, {String description = ''}) async {
+  Future<Project> create(
+    String name, {
+    String description = '',
+    bool localOnly = false,
+  }) async {
     final vault = await ref.read(vaultProvider.future);
-    final project = await vault.createProject(name, description: description);
+    final project = await vault.createProject(
+      name,
+      description: description,
+      localOnly: localOnly,
+    );
     state = AsyncData(await vault.listProjects());
     return project;
+  }
+
+  Future<void> setLocalOnly(String id, {required bool localOnly}) async {
+    final vault = await ref.read(vaultProvider.future);
+    await vault.setProjectLocalOnly(id, localOnly: localOnly);
+    state = AsyncData(await vault.listProjects());
   }
 }
 

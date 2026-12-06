@@ -14,6 +14,7 @@ import '../../vault/item.dart';
 import '../../vault/project.dart';
 import '../common/kind_icon.dart';
 import '../common/pipeline.dart';
+import '../research/fact_check_view.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import '../topics/new_topic_dialog.dart';
@@ -52,6 +53,11 @@ class ItemScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: l10n.factCheck,
+            icon: const Icon(AppIcons.sealCheck),
+            onPressed: () => _factCheck(context, ref, entry),
+          ),
           IconButton(
             tooltip: item.pinned ? l10n.removeBookmark : l10n.bookmark,
             icon: Icon(
@@ -209,6 +215,15 @@ class ItemScreen extends ConsumerWidget {
               children: [
                 for (final p in projects)
                   FilterChip(
+                    avatar: p.localOnly
+                        ? Icon(
+                            AppIcons.lockSimple,
+                            size: 14,
+                            color: item.projectIds.contains(p.id)
+                                ? AppColors.black
+                                : AppColors.smoke,
+                          )
+                        : null,
                     label: Text(p.name),
                     selected: item.projectIds.contains(p.id),
                     showCheckmark: false,
@@ -248,12 +263,24 @@ class ItemScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpace.xxl),
+            _SavedFactCheck(entry: entry),
             Text(_statusSummary(l10n, item.status), style: AppType.meta),
             _EnrichNotice(entry: entry),
           ],
         ),
       ),
     );
+  }
+
+  static void _factCheck(BuildContext context, WidgetRef ref, ItemEntry e) {
+    final private = ref.read(privateTopicIdsProvider);
+    if (e.item.projectIds.any(private.contains)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.privateItemNoAi)));
+      return;
+    }
+    showFactCheckSheet(context, e);
   }
 
   static String _statusSummary(
@@ -379,6 +406,72 @@ class _EnrichNotice extends ConsumerWidget {
                   ref.read(pipelineProvider.notifier).retry(item.id),
               child: Text(l10n.retry),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Runs a fact check of [e] in a sheet; the report is saved with the item.
+Future<void> showFactCheckSheet(BuildContext context, ItemEntry e) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        builder: (ctx, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.l,
+            AppSpace.gutter,
+            AppSpace.huge,
+          ),
+          children: [
+            Text(ctx.l10n.factCheck, style: AppType.headline),
+            const SizedBox(height: AppSpace.l),
+            FactCheckRunner(text: factCheckText(e), itemId: e.item.id),
+          ],
+        ),
+      ),
+    );
+
+/// The item's saved fact check, if any.
+class _SavedFactCheck extends ConsumerWidget {
+  const _SavedFactCheck({required this.entry});
+
+  final ItemEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final report = ref.watch(factCheckProvider(entry.item.id)).value;
+    if (report == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final local = report.checkedAt.toLocal();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(l10n.factCheck, style: AppType.title)),
+              TextButton(
+                onPressed: () => showFactCheckSheet(context, entry),
+                child: Text(l10n.checkAgain),
+              ),
+            ],
+          ),
+          Text(
+            l10n.checkedOn(
+              '${context.dateLabelOf(dayOf(local))}, ${timeLabel(local)}',
+            ),
+            style: AppType.meta,
+          ),
+          const SizedBox(height: AppSpace.m),
+          FactCheckReportView(report: report),
         ],
       ),
     );

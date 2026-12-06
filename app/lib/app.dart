@@ -11,6 +11,8 @@ import 'features/common/providers.dart';
 import 'features/common/pipeline.dart';
 import 'features/inbox/inbox_screen.dart';
 import 'features/item/item_screen.dart';
+import 'features/news/news_screen.dart';
+import 'features/news/sources_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/settings_state.dart';
@@ -22,7 +24,7 @@ import 'platform/share_bridge.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
-/// App routes: three tabs plus item, topic and share pages on top.
+/// App routes: four tabs plus item, topic and share pages on top.
 GoRouter buildRouter() => GoRouter(
   navigatorKey: _rootKey,
   initialLocation: '/inbox',
@@ -35,6 +37,14 @@ GoRouter buildRouter() => GoRouter(
             GoRoute(
               path: '/inbox',
               builder: (context, state) => const InboxScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/news',
+              builder: (context, state) => const NewsScreen(),
             ),
           ],
         ),
@@ -67,6 +77,11 @@ GoRouter buildRouter() => GoRouter(
       parentNavigatorKey: _rootKey,
       builder: (context, state) =>
           TopicScreen(topicId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/news/sources',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const SourcesScreen(),
     ),
     GoRoute(
       path: '/settings',

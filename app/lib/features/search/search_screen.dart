@@ -9,10 +9,14 @@ import '../common/kind_icon.dart';
 import '../common/l10n.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
+import '../research/fact_check_view.dart';
+import '../research/research_view.dart';
+import '../common/pipeline.dart';
+import '../news/news_state.dart';
 import 'local_search.dart';
 import '../../core/design/icons.dart';
 
-enum SearchMode { find, ask }
+enum SearchMode { find, ask, research, factCheck }
 
 /// Find items by words, or ask a question about what was saved.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -27,10 +31,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   SearchMode _mode = SearchMode.find;
   String _asked = '';
 
+  /// Item picked for a fact check; replaces the typed claim.
+  ItemEntry? _picked;
+
   @override
   void initState() {
     super.initState();
     _query.addListener(() => setState(() {}));
+    // A request sent before this tab was first built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final r = ref.read(searchRequestProvider);
+      if (r != null && mounted) _apply(r);
+    });
   }
 
   @override
@@ -39,10 +51,46 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  void _submit(String text) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _asked = text;
+      _picked = null;
+    });
+  }
+
+  Future<void> _pick(List<ItemEntry> entries) async {
+    final picked = await pickItemToCheck(
+      context,
+      entries,
+      ref.read(privateTopicIdsProvider),
+    );
+    if (picked != null) {
+      setState(() {
+        _picked = picked;
+        _asked = '';
+      });
+    }
+  }
+
+  void _apply(SearchRequest r) {
+    final mode = SearchMode.values.asNameMap()[r.mode] ?? SearchMode.find;
+    _query.text = r.text;
+    setState(() {
+      _mode = mode;
+      _asked = mode == SearchMode.find ? '' : r.text;
+      _picked = null;
+    });
+    ref.read(searchRequestProvider.notifier).clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final entries = ref.watch(itemsProvider).value ?? const <ItemEntry>[];
     final q = _query.text.trim();
+    ref.listen(searchRequestProvider, (_, r) {
+      if (r != null) _apply(r);
+    });
     final l10n = context.l10n;
 
     // Results on top, the query bar at the bottom within thumb reach;
@@ -59,6 +107,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 SearchMode.ask => _AskResults(
                   entries: entries,
                   question: _asked,
+                ),
+                SearchMode.research =>
+                  _asked.isEmpty
+                      ? EmptyState(
+                          icon: AppIcons.compassLight,
+                          title: l10n.researchEmptyTitle,
+                          body: l10n.researchEmptyBody,
+                        )
+                      : ResearchView(question: _asked, entries: entries),
+                SearchMode.factCheck => _FactCheckPane(
+                  claim: _asked,
+                  picked: _picked,
+                  onPick: () => _pick(entries),
                 ),
               },
             ),
@@ -85,6 +146,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       onChanged: (m) => setState(() {
                         _mode = m;
                         _asked = '';
+                        _picked = null;
                       }),
                     ),
                     const SizedBox(height: AppSpace.s),
@@ -94,19 +156,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       textInputAction: _mode == SearchMode.find
                           ? TextInputAction.search
                           : TextInputAction.send,
-                      onSubmitted: (v) => setState(() => _asked = v.trim()),
+                      onSubmitted: (v) => _submit(v.trim()),
                       decoration: InputDecoration(
-                        hintText: _mode == SearchMode.find
-                            ? l10n.findHint
-                            : l10n.askHint,
+                        hintText: switch (_mode) {
+                          SearchMode.find => l10n.findHint,
+                          SearchMode.ask => l10n.askHint,
+                          SearchMode.research => l10n.researchHint,
+                          SearchMode.factCheck => l10n.factCheckHint,
+                        },
                         prefixIcon: Icon(
-                          _mode == SearchMode.find
-                              ? AppIcons.magnifyingGlass
-                              : AppIcons.chatCircleText,
+                          switch (_mode) {
+                            SearchMode.find => AppIcons.magnifyingGlass,
+                            SearchMode.ask => AppIcons.chatCircleText,
+                            SearchMode.research => AppIcons.compass,
+                            SearchMode.factCheck => AppIcons.sealCheck,
+                          },
                           color: AppColors.ash,
                           size: 20,
                         ),
-                        suffixIcon: _mode == SearchMode.ask && q.isNotEmpty
+                        suffixIcon: _mode != SearchMode.find && q.isNotEmpty
                             ? IconButton(
                                 tooltip: l10n.ask,
                                 icon: const Icon(
@@ -114,7 +182,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   size: 20,
                                 ),
                                 color: AppColors.white,
-                                onPressed: () => setState(() => _asked = q),
+                                onPressed: () => _submit(q),
                               )
                             : q.isEmpty
                             ? null
@@ -124,7 +192,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 color: AppColors.ash,
                                 onPressed: () {
                                   _query.clear();
-                                  setState(() => _asked = '');
+                                  setState(() {
+                                    _asked = '';
+                                    _picked = null;
+                                  });
                                 },
                               ),
                       ),
@@ -140,8 +211,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-/// Segmented toggle: Find | Ask. The active half is a graphite pill with
-/// bright text; it slides between halves.
+/// Segmented toggle: Find | Ask | Research | Fact check. The active
+/// segment is a graphite pill with bright text; it slides between segments.
 class _ModeSwitch extends StatelessWidget {
   const _ModeSwitch({required this.mode, required this.onChanged});
 
@@ -154,33 +225,49 @@ class _ModeSwitch extends StatelessWidget {
     final duration = AppMotion.reduced(context)
         ? Duration.zero
         : AppMotion.base;
-    Widget half(SearchMode m, IconData icon, String label) => Expanded(
+    final segments = [
+      (SearchMode.find, AppIcons.magnifyingGlass, l10n.find),
+      (SearchMode.ask, AppIcons.sparkle, l10n.ask),
+      (SearchMode.research, AppIcons.compass, l10n.research),
+      (SearchMode.factCheck, AppIcons.sealCheck, l10n.factCheck),
+    ];
+    final index = segments.indexWhere((s) => s.$1 == mode);
+    Widget segment(SearchMode m, IconData icon, String label) => Expanded(
       child: Semantics(
         selected: mode == m,
         button: true,
+        label: label,
+        excludeSemantics: true,
         child: GestureDetector(
           onTap: () => onChanged(m),
           behavior: HitTestBehavior.opaque,
           child: SizedBox(
             height: 40,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: mode == m ? AppColors.white : AppColors.ash,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 16,
+                      color: mode == m ? AppColors.white : AppColors.ash,
+                    ),
+                    const SizedBox(width: AppSpace.xs),
+                    AnimatedDefaultTextStyle(
+                      duration: duration,
+                      style: AppType.label.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: mode == m ? AppColors.paper : AppColors.ash,
+                      ),
+                      child: Text(label),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpace.s),
-                AnimatedDefaultTextStyle(
-                  duration: duration,
-                  style: AppType.label.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: mode == m ? AppColors.paper : AppColors.ash,
-                  ),
-                  child: Text(label),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -197,11 +284,9 @@ class _ModeSwitch extends StatelessWidget {
           AnimatedAlign(
             duration: duration,
             curve: AppMotion.curve,
-            alignment: mode == SearchMode.find
-                ? Alignment.centerLeft
-                : Alignment.centerRight,
+            alignment: Alignment(-1 + 2 * index / (segments.length - 1), 0),
             child: FractionallySizedBox(
-              widthFactor: 0.5,
+              widthFactor: 1 / segments.length,
               child: Container(
                 height: 40,
                 decoration: BoxDecoration(
@@ -211,14 +296,69 @@ class _ModeSwitch extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            children: [
-              half(SearchMode.find, AppIcons.magnifyingGlass, l10n.find),
-              half(SearchMode.ask, AppIcons.sparkle, l10n.ask),
-            ],
-          ),
+          Row(children: [for (final s in segments) segment(s.$1, s.$2, s.$3)]),
         ],
       ),
+    );
+  }
+}
+
+/// Fact check of a typed claim or a picked item.
+class _FactCheckPane extends StatelessWidget {
+  const _FactCheckPane({
+    required this.claim,
+    required this.picked,
+    required this.onPick,
+  });
+
+  final String claim;
+  final ItemEntry? picked;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pickButton = OutlinedButton.icon(
+      onPressed: onPick,
+      icon: const Icon(AppIcons.tray, size: 18),
+      label: Text(l10n.pickFromArchive),
+    );
+    final e = picked;
+    if (e == null && claim.isEmpty) {
+      return ListView(
+        children: [
+          SizedBox(
+            height: 360,
+            child: EmptyState(
+              icon: AppIcons.sealCheckLight,
+              title: l10n.factCheckEmptyTitle,
+              body: l10n.factCheckEmptyBody,
+            ),
+          ),
+          Center(child: pickButton),
+        ],
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.l,
+        AppSpace.gutter,
+        AppSpace.huge,
+      ),
+      children: [
+        Text(
+          e == null ? claim : (e.title ?? e.preview.split('\n').first),
+          style: AppType.headline,
+        ),
+        const SizedBox(height: AppSpace.l),
+        if (e == null)
+          FactCheckRunner(text: claim)
+        else
+          FactCheckRunner(text: factCheckText(e), itemId: e.item.id),
+        const SizedBox(height: AppSpace.xl),
+        Align(alignment: Alignment.centerLeft, child: pickButton),
+      ],
     );
   }
 }

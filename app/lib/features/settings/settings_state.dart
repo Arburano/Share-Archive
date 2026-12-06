@@ -72,9 +72,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   }
 }
 
-/// Daily request counters for the rate limiter, kept in shared preferences.
-class PrefsUsageStore implements UsageStore {
-  PrefsUsageStore(this.prefs);
+/// Device-local counters (rate limits, retries) in shared preferences.
+class PrefsCounterStore implements CounterStore {
+  PrefsCounterStore(this.prefs);
 
   final SharedPreferences prefs;
 

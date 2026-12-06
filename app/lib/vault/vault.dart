@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../downloaders/detect.dart';
 import 'item.dart';
 import 'project.dart';
+import 'source.dart';
 
 /// Content handed to [Vault.createItem]: whatever came from Share, the
 /// clipboard, the link field or the file picker.
@@ -89,6 +90,7 @@ class Vault {
   String get _itemsDir => p.join(root.path, 'items');
   String get _projectsDir => p.join(root.path, 'projects');
   String get _trashDir => p.join(root.path, 'trash');
+  String get _sourcesDir => p.join(root.path, 'sources');
 
   String _now() => _clock().toUtc().toIso8601String();
 
@@ -368,7 +370,11 @@ class Vault {
   }
 
   /// Creates `projects/<slug>.json`. The slug is derived from [name].
-  Future<Project> createProject(String name, {String description = ''}) async {
+  Future<Project> createProject(
+    String name, {
+    String description = '',
+    bool localOnly = false,
+  }) async {
     final dir = Directory(_projectsDir);
     await dir.create(recursive: true);
     var slug = slugify(name);
@@ -386,12 +392,144 @@ class Vault {
       'id': candidate,
       'name': name.trim(),
       'description': description.trim(),
+      'localOnly': localOnly,
       'archived': false,
-      'fields': {'name': _now(), 'description': _now()},
+      'fields': {'name': _now(), 'description': _now(), 'localOnly': _now()},
     };
     await _writeJson(File(p.join(dir.path, '$candidate.json')), json);
     return Project(json);
   }
+
+  // -------------------------------------------------------------- sources
+
+  /// News and search sources from `sources/*.json`, by name.
+  Future<List<Source>> listSources() async {
+    final dir = Directory(_sourcesDir);
+    if (!dir.existsSync()) return const [];
+    final out = <Source>[];
+    await for (final f in dir.list()) {
+      if (f is! File || !f.path.endsWith('.json')) continue;
+      try {
+        final j = jsonDecode(await f.readAsString());
+        if (j is Map && j['id'] is String && j['type'] is String) {
+          out.add(Source(j.cast<String, Object?>()));
+        }
+      } on FormatException {
+        continue;
+      }
+    }
+    return out
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  /// Adds a source; the id is made from type and handle.
+  Future<Source> addSource({
+    required String type,
+    required String handle,
+    String? name,
+    String about = '',
+  }) async {
+    final dir = Directory(_sourcesDir);
+    await dir.create(recursive: true);
+    var slug = slugify('$type-$handle');
+    if (slug.isEmpty) slug = 'source';
+    var id = slug;
+    for (var i = 2; File(p.join(dir.path, '$id.json')).existsSync(); i++) {
+      id = '$slug-$i';
+    }
+    final now = _now();
+    final json = <String, Object?>{
+      'schemaVersion': 1,
+      'id': id,
+      'type': type,
+      'handle': handle.trim(),
+      if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+      'about': about.trim(),
+      'access': 'free',
+      'watch': 'daily',
+      'trust': 2,
+      'fields': {'watch': now, 'about': now},
+    };
+    await _writeJson(File(p.join(dir.path, '$id.json')), json);
+    return Source(json);
+  }
+
+  Future<Source> updateSource(String id, Map<String, Object?> changes) async {
+    final f = File(p.join(_sourcesDir, '$id.json'));
+    if (!f.existsSync()) throw StateError('Source $id not found');
+    final json = Map<String, Object?>.of(
+      (jsonDecode(await f.readAsString()) as Map).cast<String, Object?>(),
+    );
+    final now = _now();
+    final fields = Map<String, Object?>.of(
+      (json['fields'] as Map?)?.cast<String, Object?>() ?? const {},
+    );
+    changes.forEach((k, v) {
+      json[k] = v;
+      fields[k] = now;
+    });
+    json['fields'] = fields;
+    await _writeJson(f, json);
+    return Source(json);
+  }
+
+  Future<void> deleteSource(String id) async {
+    final f = File(p.join(_sourcesDir, '$id.json'));
+    if (f.existsSync()) await f.delete();
+  }
+
+  /// Writes an AI layer file next to `item.json`, e.g. `factcheck.json`.
+  /// The original (`raw.txt`, `media/`) is never touched.
+  Future<void> writeItemLayer(
+    String id,
+    String name,
+    Map<String, Object?> json,
+  ) async {
+    if (!_layers.contains(name)) throw ArgumentError('Unknown layer $name');
+    final dir = await _findItemDir(id);
+    if (dir == null) throw StateError('Item $id not found');
+    await _writeJson(File(p.join(dir, name)), json);
+  }
+
+  /// Reads an AI layer file, or null when there is none.
+  Future<Map<String, Object?>?> readItemLayer(String id, String name) async {
+    final dir = await _findItemDir(id);
+    if (dir == null) return null;
+    final f = File(p.join(dir, name));
+    if (!f.existsSync()) return null;
+    try {
+      final j = jsonDecode(await f.readAsString());
+      return j is Map ? j.cast<String, Object?>() : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static const _layers = {'factcheck.json'};
+
+  /// Sets top-level [changes] of `projects/<id>.json`, stamping `fields`.
+  Future<Project> updateProject(String id, Map<String, Object?> changes) async {
+    final f = File(p.join(_projectsDir, '$id.json'));
+    if (!f.existsSync()) throw StateError('Topic $id not found');
+    final json = Map<String, Object?>.of(
+      (jsonDecode(await f.readAsString()) as Map).cast<String, Object?>(),
+    );
+    final now = _now();
+    final fields = Map<String, Object?>.of(
+      (json['fields'] as Map?)?.cast<String, Object?>() ?? const {},
+    );
+    changes.forEach((k, v) {
+      json[k] = v;
+      fields[k] = now;
+    });
+    json['fields'] = fields;
+    await _writeJson(f, json);
+    return Project(json);
+  }
+
+  /// Private topic: its items are never sent to AI APIs.
+  Future<Project> setProjectLocalOnly(String id, {required bool localOnly}) =>
+      updateProject(id, {'localOnly': localOnly});
 
   // --------------------------------------------------------------- helpers
 

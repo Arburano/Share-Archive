@@ -6,13 +6,14 @@ class RateLimit {
   final int perDay;
 }
 
-/// Persists per-day request counts so the daily budget survives restarts.
-abstract interface class UsageStore {
+/// Small integer counters kept on this device (request counts, retry
+/// attempts); never in `Inbox/`.
+abstract interface class CounterStore {
   int read(String key);
   void write(String key, int value);
 }
 
-class MemoryUsageStore implements UsageStore {
+class MemoryCounterStore implements CounterStore {
   final _values = <String, int>{};
 
   @override
@@ -27,12 +28,12 @@ class MemoryUsageStore implements UsageStore {
 /// Free-tier daily quotas reset at midnight Pacific time; the day boundary
 /// is approximated as UTC−8.
 class RateLimiter {
-  RateLimiter(this.limits, {UsageStore? store, DateTime Function()? clock})
-    : _store = store ?? MemoryUsageStore(),
+  RateLimiter(this.limits, {CounterStore? store, DateTime Function()? clock})
+    : _store = store ?? MemoryCounterStore(),
       _clock = clock ?? DateTime.now;
 
   final Map<String, RateLimit> limits;
-  final UsageStore _store;
+  final CounterStore _store;
   final DateTime Function() _clock;
   final _recent = <String, List<DateTime>>{};
   final _blockedUntil = <String, DateTime>{};

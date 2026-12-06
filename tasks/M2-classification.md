@@ -3,7 +3,7 @@
 Мета: записи самі розкладаються по проектах, а сумнівні — питають мене. Дизайн: [classification.md](../docs/classification.md).
 
 - [~] **M2-01 Pipeline-ядро** — таблиця `jobs`, відновлення з `item.json`, планувальник на WorkManager, повтори з експоненційною затримкою, пріоритети.
-  - Зроблено: черга `enrich` будується з `status` у `item.json` і працює, поки додаток відкритий (`features/common/pipeline.dart`: старт, resume, збереження, зміна ключа; таймер до `retryAt` / 2 хв без мережі). Лишилось: `jobs` у drift, WorkManager, інші кроки, пріоритети.
+  - Зроблено: черга `enrich` будується з `status` у `item.json` і працює, поки додаток відкритий (`features/common/pipeline.dart`: старт, resume, збереження, зміна ключа; таймер до `retryAt` / 2 хв без мережі). Автоповтор `failed` (2 хв → 10 хв → 1 год → 6 год → 24 год, лічильник у `shared_preferences`), повтор `skipped` після зняття приватності. Лишилось: `jobs` у drift, WorkManager, інші кроки, пріоритети.
 - [~] **M2-02 RateLimiter** — токен-бакети RPM/RPD/TPM на провайдера, `waiting_quota` + `not_before`, лічильник `api_usage`, екран використання.
   - Зроблено: `core/rate_limiter.dart` (RPM ковзним вікном, RPD з добою UTC−8, блок до `retryAt` після 429), лічильник доби в `shared_preferences`, «Today: N of M» у Settings. Лишилось: TPM, `not_before` у файлах, місячна статистика.
 - [~] **M2-03 Gemini-клієнт** — REST через dio: generateContent (structured output), embedContent, обробка 429.

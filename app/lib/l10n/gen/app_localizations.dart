@@ -1042,6 +1042,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not sent to AI: the topic is local-only'**
   String get enrichSkipped;
+
+  /// No description provided for @privateTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Private topic'**
+  String get privateTopic;
+
+  /// No description provided for @privateTopicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Items of this topic are never sent to AI: no summaries, research or fact checks'**
+  String get privateTopicNote;
+
+  /// No description provided for @privateTopicOnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Never sent to AI. Summaries made before stay as they are'**
+  String get privateTopicOnNote;
+
+  /// No description provided for @research.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get research;
+
+  /// No description provided for @factCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact check'**
+  String get factCheck;
+
+  /// No description provided for @researchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What to find out more about?'**
+  String get researchHint;
+
+  /// No description provided for @factCheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a claim to check'**
+  String get factCheckHint;
+
+  /// No description provided for @researchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find what the archive is missing'**
+  String get researchEmptyTitle;
+
+  /// No description provided for @researchEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Research looks at what you already saved on a topic, searches Wikipedia, Hacker News and Reddit and tells what is new. Nothing is saved until you tap Save.'**
+  String get researchEmptyBody;
+
+  /// No description provided for @factCheckEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check facts'**
+  String get factCheckEmptyTitle;
+
+  /// No description provided for @factCheckEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a claim, or pick a saved item: its claims are checked against Wikipedia, Hacker News and Reddit.'**
+  String get factCheckEmptyBody;
+
+  /// No description provided for @pickFromArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from archive'**
+  String get pickFromArchive;
+
+  /// No description provided for @pickItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an item to check'**
+  String get pickItemTitle;
+
+  /// No description provided for @stagePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out what is missing…'**
+  String get stagePlanning;
+
+  /// No description provided for @stageSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching Wikipedia, Hacker News and Reddit…'**
+  String get stageSearching;
+
+  /// No description provided for @stageWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing up what is new…'**
+  String get stageWriting;
+
+  /// No description provided for @stageClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding claims to check…'**
+  String get stageClaims;
+
+  /// No description provided for @stageJudging.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the claims…'**
+  String get stageJudging;
+
+  /// No description provided for @inArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your archive'**
+  String get inArchive;
+
+  /// No description provided for @newFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newFindings;
+
+  /// No description provided for @stillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get stillOpen;
+
+  /// No description provided for @sourcesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get sourcesHeading;
+
+  /// No description provided for @savedToArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to archive'**
+  String get savedToArchive;
+
+  /// No description provided for @nothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'No sources found for this. Try other words.'**
+  String get nothingNew;
+
+  /// No description provided for @verdictSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get verdictSupported;
+
+  /// No description provided for @verdictContradicted.
+  ///
+  /// In en, this message translates to:
+  /// **'Contradicted'**
+  String get verdictContradicted;
+
+  /// No description provided for @verdictMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly true'**
+  String get verdictMixed;
+
+  /// No description provided for @verdictUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get verdictUnverified;
+
+  /// No description provided for @basisModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No source found; from the model\'s own knowledge'**
+  String get basisModel;
+
+  /// No description provided for @noClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'No checkable claims found in this text.'**
+  String get noClaims;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @checkedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String checkedOn(String date);
+
+  /// No description provided for @aiNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Gemini key in Settings to use this.'**
+  String get aiNeedsKey;
+
+  /// No description provided for @aiKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini rejected the key. Check it in Settings.'**
+  String get aiKeyRejected;
+
+  /// No description provided for @aiQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Free limit reached. Try again at {time}.'**
+  String aiQuota(String time);
+
+  /// No description provided for @aiOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you are online.'**
+  String get aiOffline;
+
+  /// No description provided for @aiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String aiFailed(String error);
+
+  /// No description provided for @privateItemNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is in a private topic and is never sent to AI.'**
+  String get privateItemNoAi;
+
+  /// No description provided for @researchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Research: {question}'**
+  String researchNote(String question);
+
+  /// No description provided for @navNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get navNews;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get newsTitle;
+
+  /// No description provided for @period4h.
+  ///
+  /// In en, this message translates to:
+  /// **'4 h'**
+  String get period4h;
+
+  /// No description provided for @periodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get periodDay;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get periodMonth;
+
+  /// No description provided for @digest.
+  ///
+  /// In en, this message translates to:
+  /// **'Digest'**
+  String get digest;
+
+  /// No description provided for @makeDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a digest'**
+  String get makeDigest;
+
+  /// No description provided for @remakeDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Update digest'**
+  String get remakeDigest;
+
+  /// No description provided for @digestMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {count} entries…'**
+  String digestMaking(int count);
+
+  /// No description provided for @digestMadeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Made {time}'**
+  String digestMadeAt(String time);
+
+  /// No description provided for @digestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An AI summary of this period: themes, what matters, without repeats and noise.'**
+  String get digestNote;
+
+  /// No description provided for @noEntriesInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new in this period. Pick a longer one or refresh.'**
+  String get noEntriesInPeriod;
+
+  /// No description provided for @newsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your news, without the noise'**
+  String get newsEmptyTitle;
+
+  /// No description provided for @newsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sources: sites with RSS, YouTube channels, subreddits, Hacker News, public Telegram channels. Make an AI digest for 4 hours, a day, a week or a month, and save what matters to the archive.'**
+  String get newsEmptyBody;
+
+  /// No description provided for @addSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Add source'**
+  String get addSource;
+
+  /// No description provided for @sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get sources;
+
+  /// No description provided for @suggestedSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular sources'**
+  String get suggestedSources;
+
+  /// No description provided for @typeRss.
+  ///
+  /// In en, this message translates to:
+  /// **'Site (RSS)'**
+  String get typeRss;
+
+  /// No description provided for @typeYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube channel'**
+  String get typeYoutube;
+
+  /// No description provided for @typeSubreddit.
+  ///
+  /// In en, this message translates to:
+  /// **'Subreddit'**
+  String get typeSubreddit;
+
+  /// No description provided for @typeHackernews.
+  ///
+  /// In en, this message translates to:
+  /// **'Hacker News'**
+  String get typeHackernews;
+
+  /// No description provided for @typeTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram channel'**
+  String get typeTelegram;
+
+  /// No description provided for @hintRss.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed URL, e.g. https://site.com/feed'**
+  String get hintRss;
+
+  /// No description provided for @hintYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel id (UC…) or feed URL'**
+  String get hintYoutube;
+
+  /// No description provided for @hintSubreddit.
+  ///
+  /// In en, this message translates to:
+  /// **'Subreddit name, e.g. LocalLLaMA'**
+  String get hintSubreddit;
+
+  /// No description provided for @hintTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Public channel name, e.g. durov'**
+  String get hintTelegram;
+
+  /// No description provided for @sourceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get sourceNameHint;
+
+  /// No description provided for @sourceAboutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What to look for here (optional)'**
+  String get sourceAboutHint;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String updatedAt(String time);
+
+  /// No description provided for @researchThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Research this'**
+  String get researchThis;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLink;
+
+  /// No description provided for @fromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String fromSource(String name);
+
+  /// No description provided for @deleteSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete source'**
+  String get deleteSource;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @sourcesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read: {names}'**
+  String sourcesFailed(String names);
+
+  /// No description provided for @sourcesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.'**
+  String get sourcesHelp;
 }
 
 class _AppLocalizationsDelegate

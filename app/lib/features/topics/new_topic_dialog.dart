@@ -10,6 +10,7 @@ import '../common/l10n.dart';
 Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
   final name = TextEditingController();
   final description = TextEditingController();
+  final private = ValueNotifier(false);
   return showDialog<Project>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -34,6 +35,20 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
               hintText: context.l10n.topicDescriptionHint,
             ),
           ),
+          const SizedBox(height: AppSpace.s),
+          ValueListenableBuilder(
+            valueListenable: private,
+            builder: (_, on, _) => SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: on,
+              onChanged: (v) => private.value = v,
+              title: Text(context.l10n.privateTopic, style: AppType.title),
+              subtitle: Text(
+                context.l10n.privateTopicNote,
+                style: AppType.meta.copyWith(color: AppColors.smoke),
+              ),
+            ),
+          ),
         ],
       ),
       actions: [
@@ -49,7 +64,11 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
                 : () async {
                     final p = await ref
                         .read(projectsProvider.notifier)
-                        .create(name.text, description: description.text);
+                        .create(
+                          name.text,
+                          description: description.text,
+                          localOnly: private.value,
+                        );
                     if (ctx.mounted) Navigator.pop(ctx, p);
                   },
             child: Text(context.l10n.createTopic),

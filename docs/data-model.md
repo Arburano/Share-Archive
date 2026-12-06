@@ -31,6 +31,7 @@ Inbox/
         media/
           video.mp4 | img_1.jpg | audio.opus | thumb.jpg
         source.info.json          # сирі метадані від yt-dlp / gallery-dl / TDLib
+        factcheck.json            # AI-шар: результат «Fact check» (перераховується)
   queue/
     <uuidv7>.json                 # задачі для іншого пристрою (напр. runOn: pc)
   candidates/
@@ -109,11 +110,19 @@ Inbox/
 }
 ```
 
-`description` + `include` + `exclude` стають описом варіанта в Decisions API ([classification.md](classification.md)). `localOnly: true` — записи проекту не відправляються в AI-API.
+`description` + `include` + `exclude` стають описом варіанта в Decisions API ([classification.md](classification.md)). `localOnly: true` — записи проекту не відправляються в AI-API (в UI — перемикач «Private topic»: при створенні теми і на її екрані). Записи такої теми не обробляє `enrich` (`status.enrich = skipped`), вони не потрапляють у контекст «Research», «Fact check» і у вибір запису для перевірки. Вимкнули приватність — `skipped`-записи знову йдуть у чергу.
 
 ## `source.json`
 
-Див. [discovery.md](discovery.md) і [schemas/source.schema.json](../schemas/source.schema.json).
+Див. [discovery.md](discovery.md) і [schemas/source.schema.json](../schemas/source.schema.json). Файли створює вкладка News (`vault.addSource`): `id` = slug від `<type>-<handle>`, нові джерела — `access: free`, `watch: daily`, `trust: 2`. До схеми додано тип `hackernews` і необов'язкове поле `name` (назва для UI); `schemaVersion` лишився 1, бо до цього файлів джерел ще не існувало.
+
+## `factcheck.json`
+
+AI-шар поруч з `item.json`: останній результат «Fact check» для запису. Пише лише `vault.writeItemLayer` (білий список імен шарів). Формат: `schemaVersion: 1`, `checkedAt`, `summary`, `claims[]` (`claim`, `verdict`: `supported | contradicted | mixed | unverified`, `basis`: `sources | modelKnowledge`, `note`, `refs`), `sources[]` (`title`, `url`, `source`, `snippet`, `publishedAt`). Можна видалити й перерахувати — оригінал не змінюється.
+
+## Кеш новин (поза `Inbox/`)
+
+Стрічка News — тимчасовий кеш `news_cache.json` у app-support директорії пристрою (не синхронізується, не в бекапі): записи за 35 днів, до 800 штук, і останні дайджести за періодами. Втрата кешу нічого не ламає — він перезбирається з джерел. У базу новина потрапляє лише кнопкою «Save» (звичайний запис з нотаткою «From <джерело>").
 
 ## `embeddings.bin`
 

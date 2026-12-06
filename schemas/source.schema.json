@@ -9,7 +9,8 @@
   "properties": {
     "schemaVersion": { "const": 1 },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-    "type": { "enum": ["subreddit", "youtube_channel", "tg_channel", "x_account", "tiktok_account", "instagram_account", "pinterest_board", "rss", "site"] },
+    "type": { "enum": ["subreddit", "youtube_channel", "tg_channel", "x_account", "tiktok_account", "instagram_account", "pinterest_board", "rss", "site", "hackernews"] },
+    "name": { "type": "string", "description": "Display name; made from the handle when absent" },
     "handle": { "type": "string", "description": "Subreddit name, channel id, @handle, board path or feed/site URL" },
     "projects": { "type": "array", "items": { "type": "string" } },
     "about": { "type": "string", "description": "What to look for here. Used by the classifier to pick sources for a question." },
