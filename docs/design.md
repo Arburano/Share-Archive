@@ -62,6 +62,10 @@ Share Archive — це стос прочитаного й збереженого
 - Нові іконки: додай назву в `app/tool/gen_icons.py` і запусти `python3 tool/gen_icons.py` з `app/` (бере кодпоінти з кешу pub `phosphor_flutter`).
 - Іконка джерела (YouTube, TikTok, Instagram, Reddit, X, Telegram, AI-чат, PDF, MD…) стоїть ліворуч від кожного запису й заміняє текстову мітку платформи.
 
+## Іконка додатка
+
+Варіант «Stack» ([design/app-icon/2-stack.svg](../design/app-icon/2-stack.svg), інші концепти — там само): стос карток на чорному з графітовим світінням, верхня картка біла з рядками тексту. Вихідні PNG — `app/assets/icon/` (повна, шари adaptive icon `foreground` / `background`, `monochrome` для тематичних іконок Android 13+, `windows` із заокругленням). Розміри для Android і `app_icon.ico` для Windows генерує `dart run flutter_launcher_icons` (конфіг `app/flutter_launcher_icons.yaml`). Змінив SVG → перерендер PNG у 1024×1024 → перезапуск генератора.
+
 ## Рух
 
 Бібліотека — `flutter_animate`. Тривалості: `fast` 140 мс, `base` 240 мс, `slow` 420 мс; крива `easeOutCubic`.
