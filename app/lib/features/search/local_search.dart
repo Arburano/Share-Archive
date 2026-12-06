@@ -17,6 +17,7 @@ String _haystack(ItemEntry e) => [
   e.item.url ?? '',
   e.item.aiSummary ?? '',
   e.item.tags.join(' '),
+  e.item.keyPoints.join(' '),
   for (final m in e.item.media) m.name,
 ].join('\n').toLowerCase();
 

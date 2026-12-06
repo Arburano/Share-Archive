@@ -8,6 +8,7 @@ import 'core/design/theme.dart';
 import 'features/capture/share_screen.dart';
 import 'features/common/l10n.dart';
 import 'features/common/providers.dart';
+import 'features/common/pipeline.dart';
 import 'features/inbox/inbox_screen.dart';
 import 'features/item/item_screen.dart';
 import 'features/search/search_screen.dart';
@@ -99,6 +100,7 @@ class ShareArchiveApp extends ConsumerStatefulWidget {
 class _ShareArchiveAppState extends ConsumerState<ShareArchiveApp> {
   late final GoRouter _router = buildRouter();
   StreamSubscription<SharePayload>? _shares;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -108,11 +110,17 @@ class _ShareArchiveAppState extends ConsumerState<ShareArchiveApp> {
       (payload) => _router.push('/share', extra: payload),
     );
     unawaited(bridge.start());
+    // AI processing runs while the app is open (docs/ingestion.md).
+    _lifecycle = AppLifecycleListener(onResume: _kickPipeline);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _kickPipeline());
   }
+
+  void _kickPipeline() => unawaited(ref.read(pipelineProvider.notifier).kick());
 
   @override
   void dispose() {
     unawaited(_shares?.cancel());
+    _lifecycle.dispose();
     _router.dispose();
     super.dispose();
   }

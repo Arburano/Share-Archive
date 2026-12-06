@@ -8,4 +8,7 @@ class Project {
   String get name => json['name']! as String;
   String get description => json['description'] as String? ?? '';
   bool get archived => json['archived'] == true;
+
+  /// Items of this topic are never sent to AI APIs.
+  bool get localOnly => json['localOnly'] == true;
 }

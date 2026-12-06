@@ -15,6 +15,10 @@ abstract final class AppIcons {
   static const arrowLeft = IconData(0xe058, fontFamily: 'PhosphorRegular');
   static const arrowUpFill = IconData(0xe08e, fontFamily: 'PhosphorFill');
   static const arrowUpRight = IconData(0xe092, fontFamily: 'PhosphorRegular');
+  static const arrowsClockwise = IconData(
+    0xe094,
+    fontFamily: 'PhosphorRegular',
+  );
   static const bookmarkSimple = IconData(0xe0ea, fontFamily: 'PhosphorRegular');
   static const bookmarkSimpleFill = IconData(
     0xe0ea,
@@ -39,8 +43,10 @@ abstract final class AppIcons {
   );
   static const check = IconData(0xe182, fontFamily: 'PhosphorRegular');
   static const circleDashed = IconData(0xe602, fontFamily: 'PhosphorRegular');
+  static const circleNotch = IconData(0xeb44, fontFamily: 'PhosphorRegular');
   static const clipboardText = IconData(0xe198, fontFamily: 'PhosphorRegular');
   static const copy = IconData(0xe1ca, fontFamily: 'PhosphorRegular');
+  static const cpu = IconData(0xe610, fontFamily: 'PhosphorRegular');
   static const devices = IconData(0xeba4, fontFamily: 'PhosphorRegular');
   static const downloadSimple = IconData(0xe20c, fontFamily: 'PhosphorRegular');
   static const file = IconData(0xe230, fontFamily: 'PhosphorRegular');

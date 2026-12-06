@@ -9,9 +9,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/dates.dart';
 import '../../core/design/tokens.dart';
+import '../../pipeline/enrich.dart';
 import '../../vault/item.dart';
 import '../../vault/project.dart';
 import '../common/kind_icon.dart';
+import '../common/pipeline.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import '../topics/new_topic_dialog.dart';
@@ -156,6 +158,29 @@ class ItemScreen extends ConsumerWidget {
               Text(item.aiSummary!, style: AppType.body),
               const SizedBox(height: AppSpace.l),
             ],
+            if (item.keyPoints.isNotEmpty) ...[
+              Text(l10n.keyPoints, style: AppType.title),
+              const SizedBox(height: AppSpace.s),
+              for (final point in item.keyPoints)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.xs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•  ', style: AppType.body),
+                      Expanded(child: Text(point, style: AppType.body)),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: AppSpace.l),
+            ],
+            if (item.tags.isNotEmpty) ...[
+              Text(
+                item.tags.map((t) => '#$t').join('  '),
+                style: AppType.meta.copyWith(color: AppColors.smoke),
+              ),
+              const SizedBox(height: AppSpace.l),
+            ],
             for (final m in item.media.where((m) => m.isImage)) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.control),
@@ -224,6 +249,7 @@ class ItemScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpace.xxl),
             Text(_statusSummary(l10n, item.status), style: AppType.meta),
+            _EnrichNotice(entry: entry),
           ],
         ),
       ),
@@ -311,6 +337,49 @@ class _FileTile extends StatelessWidget {
               Text(formatBytes(media.bytes!), style: AppType.meta),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Why an item has no AI summary yet, with Retry after a failure.
+class _EnrichNotice extends ConsumerWidget {
+  const _EnrichNotice({required this.entry});
+
+  final ItemEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final item = entry.item;
+    final state = item.status['enrich'];
+    final text = switch (state) {
+      'failed' => l10n.enrichFailed(item.errors['enrich'] ?? '?'),
+      'waiting_quota' => l10n.enrichWaitingQuota,
+      'skipped' => l10n.enrichSkipped,
+      'pending'
+          when EnrichStep.readiness(entry) == EnrichReadiness.needsContent =>
+        l10n.enrichWaitingContent,
+      _ => null,
+    };
+    if (text == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: AppType.meta.copyWith(color: AppColors.smoke),
+            ),
+          ),
+          if (state == 'failed')
+            TextButton(
+              onPressed: () =>
+                  ref.read(pipelineProvider.notifier).retry(item.id),
+              child: Text(l10n.retry),
+            ),
+        ],
       ),
     );
   }

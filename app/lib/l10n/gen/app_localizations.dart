@@ -904,6 +904,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'computer'**
   String get devicePc;
+
+  /// No description provided for @aiProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'AI processing'**
+  String get aiProcessing;
+
+  /// No description provided for @aiProcessingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New items get a title, summary and tags from Gemini. Their text is sent to Google on the free tier; items in local-only topics are never sent.'**
+  String get aiProcessingNote;
+
+  /// No description provided for @aiAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Process automatically'**
+  String get aiAuto;
+
+  /// No description provided for @aiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get aiModel;
+
+  /// No description provided for @modelFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini Flash'**
+  String get modelFlash;
+
+  /// No description provided for @modelFlashNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Better summaries, 250 requests a day'**
+  String get modelFlashNote;
+
+  /// No description provided for @modelFlashLite.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini Flash-Lite'**
+  String get modelFlashLite;
+
+  /// No description provided for @modelFlashLiteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster, 1,000 requests a day'**
+  String get modelFlashLiteNote;
+
+  /// No description provided for @aiUsageToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {used} of {limit} requests'**
+  String aiUsageToday(int used, int limit);
+
+  /// No description provided for @processNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Process now'**
+  String get processNow;
+
+  /// No description provided for @aiStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is processed'**
+  String get aiStatusIdle;
+
+  /// No description provided for @aiStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get aiStatusRunning;
+
+  /// No description provided for @aiStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused — new items wait'**
+  String get aiStatusPaused;
+
+  /// No description provided for @aiStatusNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Gemini key to start'**
+  String get aiStatusNeedsKey;
+
+  /// No description provided for @aiStatusKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini rejected the key. Check it in API keys'**
+  String get aiStatusKeyRejected;
+
+  /// No description provided for @aiStatusWaitingQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Free limit reached. Resumes at {time}'**
+  String aiStatusWaitingQuota(String time);
+
+  /// No description provided for @aiStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Will try again in a few minutes'**
+  String get aiStatusOffline;
+
+  /// No description provided for @keyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get keyPoints;
+
+  /// No description provided for @enrichFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'AI processing failed: {error}'**
+  String enrichFailed(String error);
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @enrichWaitingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary will appear once the page is downloaded'**
+  String get enrichWaitingContent;
+
+  /// No description provided for @enrichWaitingQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary waits for the free limit to reset'**
+  String get enrichWaitingQuota;
+
+  /// No description provided for @enrichSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent to AI: the topic is local-only'**
+  String get enrichSkipped;
 }
 
 class _AppLocalizationsDelegate

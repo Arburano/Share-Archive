@@ -45,6 +45,19 @@
 - Пріоритети черги: Share-екран і ручний пошук > класифікація > ембедінги > транскрипція > фонові аудити.
 - Налаштування показують використання за день/місяць по кожному провайдеру.
 
+Реалізація (`app/lib/core/rate_limiter.dart`): ковзне вікно хвилини + лічильник доби на ключ `<провайдер>.<модель>`; доба рахується як UTC−8 (опівніч за тихоокеанським часом без урахування літнього часу). Лічильник доби зберігається в `shared_preferences` (`usage.<ключ>.<дата>`). Ліміт вичерпано або 429 → `QuotaExceeded(retryAt)`; `RetryInfo.retryDelay` з відповіді Gemini блокує ключ до цього часу.
+
+### Моделі Gemini у додатку
+
+| Вибір у Settings | id | Бюджет у коді |
+| --- | --- | --- |
+| Gemini Flash (дефолт) | `gemini-flash-latest` | 10 RPM, 250 RPD |
+| Gemini Flash-Lite | `gemini-flash-lite-latest` | 15 RPM, 1000 RPD |
+
+`-latest` — аліаси Google на поточну модель. Якщо Google змінить ліміти, правити `GeminiModel` у `providers/gemini/gemini_llm.dart`.
+
+Помилки провайдерів — `sealed class ProviderError` (`providers/llm.dart`): `MissingKey`, `InvalidKey`, `QuotaExceeded`, `NetworkError`, `ContentBlocked`, `BadResponse`. Тести клієнта — на записаних відповідях `app/test/fixtures/gemini/`.
+
 ## Секрети
 
 Ключі вводяться в налаштуваннях, зберігаються в `flutter_secure_storage` (Android Keystore / Windows DPAPI). Ніколи не пишуться в `Inbox/`, логи чи git. Cookies для yt-dlp/gallery-dl — файл у app-private директорії, імпорт з налаштувань.

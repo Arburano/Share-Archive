@@ -2,11 +2,15 @@
 
 Мета: записи самі розкладаються по проектах, а сумнівні — питають мене. Дизайн: [classification.md](../docs/classification.md).
 
-- [ ] **M2-01 Pipeline-ядро** — таблиця `jobs`, відновлення з `item.json`, планувальник на WorkManager, повтори з експоненційною затримкою, пріоритети.
-- [ ] **M2-02 RateLimiter** — токен-бакети RPM/RPD/TPM на провайдера, `waiting_quota` + `not_before`, лічильник `api_usage`, екран використання.
-- [ ] **M2-03 Gemini-клієнт** — REST через dio: generateContent (structured output), embedContent, обробка 429.
-- [ ] **M2-04 Крок enrich** — заголовок, саммарі, теги, тип, мова одним запитом Flash зі structured output; запис у `item.json` і `note.md`.
+- [~] **M2-01 Pipeline-ядро** — таблиця `jobs`, відновлення з `item.json`, планувальник на WorkManager, повтори з експоненційною затримкою, пріоритети.
+  - Зроблено: черга `enrich` будується з `status` у `item.json` і працює, поки додаток відкритий (`features/common/pipeline.dart`: старт, resume, збереження, зміна ключа; таймер до `retryAt` / 2 хв без мережі). Лишилось: `jobs` у drift, WorkManager, інші кроки, пріоритети.
+- [~] **M2-02 RateLimiter** — токен-бакети RPM/RPD/TPM на провайдера, `waiting_quota` + `not_before`, лічильник `api_usage`, екран використання.
+  - Зроблено: `core/rate_limiter.dart` (RPM ковзним вікном, RPD з добою UTC−8, блок до `retryAt` після 429), лічильник доби в `shared_preferences`, «Today: N of M» у Settings. Лишилось: TPM, `not_before` у файлах, місячна статистика.
+- [~] **M2-03 Gemini-клієнт** — REST через dio: generateContent (structured output), embedContent, обробка 429.
+  - Зроблено: `providers/gemini/gemini_llm.dart` — `generateContent` з `responseSchema`, `RetryInfo`, типізовані помилки; fixtures у `test/fixtures/gemini/`. Лишилось: `embedContent` (M4).
+- [x] **M2-04 Крок enrich** — заголовок, саммарі, теги, тип, мова одним запитом Flash зі structured output; запис у `item.json` і `note.md`.
   - Залежить від: M2-01, M2-03
+  - Зроблено: `pipeline/enrich.dart` + `enrich_queue.dart`, результат в `ai` у `item.json` (+ `keyPoints`), `localOnly`-теми пропускаються, помилки в `errors.enrich` з «Retry» на картці; тести `test/enrich_test.dart`. `note.md` не генеруємо: усе потрібне вже в `ai`, окремий файл з'явиться разом із ручними нотатками.
 - [ ] **M2-05 Decisions-клієнт** — `Classifier` на `POST /v1beta/decisions` (`choice`, `noul`, `score`); звірити формат з актуальною документацією; fixtures для тестів.
 - [ ] **M2-06 Запасний Classifier** — Flash зі structured output, той самий інтерфейс, перемикач у налаштуваннях.
 - [ ] **M2-07 Крок classify** — побудова питань з проектів, пороги, `also_*`, `__new__` → пропозиція проекту.

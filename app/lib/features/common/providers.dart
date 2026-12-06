@@ -10,6 +10,7 @@ import '../../vault/item.dart';
 import '../../vault/project.dart';
 import '../../vault/vault.dart';
 import '../settings/settings_state.dart';
+import 'pipeline.dart';
 
 /// The app-private default for `Inbox/`, used until a folder is chosen in
 /// Settings.
@@ -56,6 +57,7 @@ class ItemsNotifier extends AsyncNotifier<List<ItemEntry>> {
     if (result is Created) {
       ref.read(lastCreatedProvider.notifier).set(result.item.id);
       await reload();
+      unawaited(ref.read(pipelineProvider.notifier).kick());
     }
     return result;
   }

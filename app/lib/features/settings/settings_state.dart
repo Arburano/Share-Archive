@@ -1,17 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/rate_limiter.dart';
 import '../../providers/secrets.dart';
 
 /// User preferences that live on this device only (not in `Inbox/`).
 class AppSettings {
-  const AppSettings({this.languageCode, this.inboxPath});
+  const AppSettings({
+    this.languageCode,
+    this.inboxPath,
+    this.aiAuto = true,
+    this.geminiModel,
+  });
 
   /// `en`, `uk`, or null to follow the system.
   final String? languageCode;
 
   /// Absolute path of `Inbox/`, or null for the app-private default.
   final String? inboxPath;
+
+  /// Process new items with AI automatically.
+  final bool aiAuto;
+
+  /// Gemini model id (`GeminiModel.id`), or null for the default.
+  final String? geminiModel;
 }
 
 final sharedPrefsProvider = FutureProvider<SharedPreferences>(
@@ -25,6 +39,8 @@ final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(
 class SettingsNotifier extends AsyncNotifier<AppSettings> {
   static const _language = 'settings.language';
   static const _inboxPath = 'settings.inboxPath';
+  static const _aiAuto = 'settings.aiAuto';
+  static const _geminiModel = 'settings.geminiModel';
 
   @override
   Future<AppSettings> build() async {
@@ -32,27 +48,42 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     return AppSettings(
       languageCode: prefs.getString(_language),
       inboxPath: prefs.getString(_inboxPath),
+      aiAuto: prefs.getBool(_aiAuto) ?? true,
+      geminiModel: prefs.getString(_geminiModel),
     );
   }
 
-  Future<void> setLanguage(String? code) async {
+  Future<void> _setString(String key, String? value) async {
     final prefs = await ref.read(sharedPrefsProvider.future);
-    code == null
-        ? await prefs.remove(_language)
-        : await prefs.setString(_language, code);
-    state = AsyncData(
-      AppSettings(languageCode: code, inboxPath: state.value?.inboxPath),
-    );
+    value == null ? await prefs.remove(key) : await prefs.setString(key, value);
+    state = AsyncData(await build());
   }
 
-  Future<void> setInboxPath(String? path) async {
+  Future<void> setLanguage(String? code) => _setString(_language, code);
+
+  Future<void> setInboxPath(String? path) => _setString(_inboxPath, path);
+
+  Future<void> setGeminiModel(String? id) => _setString(_geminiModel, id);
+
+  Future<void> setAiAuto({required bool on}) async {
     final prefs = await ref.read(sharedPrefsProvider.future);
-    path == null
-        ? await prefs.remove(_inboxPath)
-        : await prefs.setString(_inboxPath, path);
-    state = AsyncData(
-      AppSettings(languageCode: state.value?.languageCode, inboxPath: path),
-    );
+    await prefs.setBool(_aiAuto, on);
+    state = AsyncData(await build());
+  }
+}
+
+/// Daily request counters for the rate limiter, kept in shared preferences.
+class PrefsUsageStore implements UsageStore {
+  PrefsUsageStore(this.prefs);
+
+  final SharedPreferences prefs;
+
+  @override
+  int read(String key) => prefs.getInt(key) ?? 0;
+
+  @override
+  void write(String key, int value) {
+    unawaited(prefs.setInt(key, value));
   }
 }
 

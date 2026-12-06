@@ -488,4 +488,84 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get devicePc => 'комп\'ютер';
+
+  @override
+  String get aiProcessing => 'Обробка AI';
+
+  @override
+  String get aiProcessingNote =>
+      'Нові записи отримують заголовок, саммарі й теги від Gemini. Їхній текст надсилається в Google на безкоштовному тарифі; записи з локальних тем не надсилаються ніколи.';
+
+  @override
+  String get aiAuto => 'Обробляти автоматично';
+
+  @override
+  String get aiModel => 'Модель';
+
+  @override
+  String get modelFlash => 'Gemini Flash';
+
+  @override
+  String get modelFlashNote => 'Кращі саммарі, 250 запитів на день';
+
+  @override
+  String get modelFlashLite => 'Gemini Flash-Lite';
+
+  @override
+  String get modelFlashLiteNote => 'Швидша, 1000 запитів на день';
+
+  @override
+  String aiUsageToday(int used, int limit) {
+    return 'Сьогодні: $used з $limit запитів';
+  }
+
+  @override
+  String get processNow => 'Обробити зараз';
+
+  @override
+  String get aiStatusIdle => 'Усе оброблено';
+
+  @override
+  String get aiStatusRunning => 'Обробка…';
+
+  @override
+  String get aiStatusPaused => 'Пауза — нові записи чекають';
+
+  @override
+  String get aiStatusNeedsKey => 'Додай ключ Gemini, щоб почати';
+
+  @override
+  String get aiStatusKeyRejected =>
+      'Gemini відхилив ключ. Перевір його в API-ключах';
+
+  @override
+  String aiStatusWaitingQuota(String time) {
+    return 'Безкоштовний ліміт вичерпано. Продовжиться о $time';
+  }
+
+  @override
+  String get aiStatusOffline =>
+      'Немає з\'єднання. Спробую ще раз за кілька хвилин';
+
+  @override
+  String get keyPoints => 'Головне';
+
+  @override
+  String enrichFailed(String error) {
+    return 'Обробка AI не вдалася: $error';
+  }
+
+  @override
+  String get retry => 'Повторити';
+
+  @override
+  String get enrichWaitingContent =>
+      'Саммарі AI з\'явиться, коли сторінку буде завантажено';
+
+  @override
+  String get enrichWaitingQuota =>
+      'Саммарі AI чекає, поки оновиться безкоштовний ліміт';
+
+  @override
+  String get enrichSkipped => 'Не надсилалось в AI: тема локальна';
 }

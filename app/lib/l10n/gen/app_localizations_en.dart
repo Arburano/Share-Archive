@@ -481,4 +481,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePc => 'computer';
+
+  @override
+  String get aiProcessing => 'AI processing';
+
+  @override
+  String get aiProcessingNote =>
+      'New items get a title, summary and tags from Gemini. Their text is sent to Google on the free tier; items in local-only topics are never sent.';
+
+  @override
+  String get aiAuto => 'Process automatically';
+
+  @override
+  String get aiModel => 'Model';
+
+  @override
+  String get modelFlash => 'Gemini Flash';
+
+  @override
+  String get modelFlashNote => 'Better summaries, 250 requests a day';
+
+  @override
+  String get modelFlashLite => 'Gemini Flash-Lite';
+
+  @override
+  String get modelFlashLiteNote => 'Faster, 1,000 requests a day';
+
+  @override
+  String aiUsageToday(int used, int limit) {
+    return 'Today: $used of $limit requests';
+  }
+
+  @override
+  String get processNow => 'Process now';
+
+  @override
+  String get aiStatusIdle => 'Everything is processed';
+
+  @override
+  String get aiStatusRunning => 'Processing…';
+
+  @override
+  String get aiStatusPaused => 'Paused — new items wait';
+
+  @override
+  String get aiStatusNeedsKey => 'Add a Gemini key to start';
+
+  @override
+  String get aiStatusKeyRejected =>
+      'Gemini rejected the key. Check it in API keys';
+
+  @override
+  String aiStatusWaitingQuota(String time) {
+    return 'Free limit reached. Resumes at $time';
+  }
+
+  @override
+  String get aiStatusOffline =>
+      'No connection. Will try again in a few minutes';
+
+  @override
+  String get keyPoints => 'Key points';
+
+  @override
+  String enrichFailed(String error) {
+    return 'AI processing failed: $error';
+  }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get enrichWaitingContent =>
+      'AI summary will appear once the page is downloaded';
+
+  @override
+  String get enrichWaitingQuota =>
+      'AI summary waits for the free limit to reset';
+
+  @override
+  String get enrichSkipped => 'Not sent to AI: the topic is local-only';
 }

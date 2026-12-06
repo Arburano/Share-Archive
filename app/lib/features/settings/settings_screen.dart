@@ -9,12 +9,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/dates.dart';
 import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
 import '../../platform/storage_access.dart';
+import '../../providers/gemini/gemini_llm.dart';
 import '../../providers/secrets.dart';
 import '../../vault/archive_tools.dart';
 import '../common/l10n.dart';
+import '../common/pipeline.dart';
 import '../common/providers.dart';
 import 'settings_state.dart';
 
@@ -58,6 +61,7 @@ class SettingsScreen extends ConsumerWidget {
               valueBright: keys[s] ?? false,
               onTap: () => _editKey(context, ref, s, hasKey: keys[s] ?? false),
             ),
+          const _AiSection(),
           _Section(l10n.storage),
           _Row(
             icon: AppIcons.folderSimple,
@@ -427,6 +431,7 @@ class _Row extends StatelessWidget {
     this.subtitle,
     this.value,
     this.valueBright = false,
+    this.trailing,
     this.onTap,
   });
 
@@ -435,6 +440,7 @@ class _Row extends StatelessWidget {
   final String? subtitle;
   final String? value;
   final bool valueBright;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
@@ -476,12 +482,136 @@ class _Row extends StatelessWidget {
                   ),
                 ),
               ],
-              if (onTap != null) ...[
+              ?trailing,
+              if (onTap != null && trailing == null) ...[
                 const SizedBox(width: AppSpace.s),
                 const Icon(AppIcons.caretRight, size: 16, color: AppColors.ash),
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AiSection extends ConsumerWidget {
+  const _AiSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider).value;
+    final model = ref.watch(geminiModelProvider).value ?? GeminiModel.flash;
+    final usage = ref.watch(usageTodayProvider).value;
+    final status = ref.watch(pipelineProvider);
+    final auto = settings?.aiAuto ?? true;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Section(l10n.aiProcessing),
+        _Note(l10n.aiProcessingNote),
+        _Row(
+          icon: AppIcons.sparkle,
+          title: l10n.aiAuto,
+          trailing: Switch(
+            value: auto,
+            onChanged: (on) => _setAuto(ref, on: on),
+          ),
+          onTap: () => _setAuto(ref, on: !auto),
+        ),
+        _Row(
+          icon: AppIcons.cpu,
+          title: l10n.aiModel,
+          value: _modelName(l10n, model),
+          onTap: () => _chooseModel(context, ref, model),
+        ),
+        _Row(
+          icon: status is PipelineRunning
+              ? AppIcons.circleNotch
+              : AppIcons.arrowsClockwise,
+          title: l10n.processNow,
+          subtitle: [
+            _statusText(context, status),
+            if (usage != null) l10n.aiUsageToday(usage.$1, usage.$2),
+          ].join('\n'),
+          onTap: status is PipelineRunning
+              ? null
+              : () => ref.read(pipelineProvider.notifier).kick(force: true),
+        ),
+      ],
+    );
+  }
+
+  static Future<void> _setAuto(WidgetRef ref, {required bool on}) async {
+    await ref.read(settingsProvider.notifier).setAiAuto(on: on);
+    if (on) await ref.read(pipelineProvider.notifier).kick();
+  }
+
+  static String _modelName(AppLocalizations l10n, GeminiModel m) => switch (m) {
+    GeminiModel.flash => l10n.modelFlash,
+    GeminiModel.flashLite => l10n.modelFlashLite,
+  };
+
+  static String _modelNote(AppLocalizations l10n, GeminiModel m) => switch (m) {
+    GeminiModel.flash => l10n.modelFlashNote,
+    GeminiModel.flashLite => l10n.modelFlashLiteNote,
+  };
+
+  static String _statusText(BuildContext context, PipelineStatus s) {
+    final l10n = context.l10n;
+    return switch (s) {
+      PipelineIdle() => l10n.aiStatusIdle,
+      PipelineRunning() => l10n.aiStatusRunning,
+      PipelinePaused() => l10n.aiStatusPaused,
+      PipelineNeedsKey() => l10n.aiStatusNeedsKey,
+      PipelineKeyRejected() => l10n.aiStatusKeyRejected,
+      PipelineWaitingQuota(:final until) => l10n.aiStatusWaitingQuota(
+        _whenLabel(context, until),
+      ),
+      PipelineOffline() => l10n.aiStatusOffline,
+    };
+  }
+
+  static String _whenLabel(BuildContext context, DateTime until) {
+    final local = until.toLocal();
+    final now = DateTime.now();
+    final time = timeLabel(local);
+    return dayOf(local) == dayOf(now)
+        ? time
+        : '${context.dateLabelOf(dayOf(local))}, $time';
+  }
+
+  static Future<void> _chooseModel(
+    BuildContext context,
+    WidgetRef ref,
+    GeminiModel current,
+  ) async {
+    final l10n = context.l10n;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final m in GeminiModel.values)
+              ListTile(
+                title: Text(_modelName(l10n, m), style: AppType.title),
+                subtitle: Text(
+                  _modelNote(l10n, m),
+                  style: AppType.meta.copyWith(color: AppColors.smoke),
+                ),
+                trailing: m == current
+                    ? const Icon(AppIcons.check, color: AppColors.white)
+                    : null,
+                onTap: () {
+                  ref.read(settingsProvider.notifier).setGeminiModel(m.id);
+                  Navigator.pop(ctx);
+                },
+              ),
+            const SizedBox(height: AppSpace.l),
+          ],
         ),
       ),
     );

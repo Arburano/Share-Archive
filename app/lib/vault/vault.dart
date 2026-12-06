@@ -242,6 +242,28 @@ class Vault {
     return Item(json, dirPath: dir);
   }
 
+  /// Sets pipeline [step] to [state] (with the last [error], if any) and
+  /// any extra top-level [changes], in one write.
+  Future<Item> setStep(
+    String id,
+    String step,
+    String state, {
+    String? error,
+    Map<String, Object?> changes = const {},
+  }) async {
+    final item = await readItem(id);
+    if (item == null) throw StateError('Item $id not found');
+    final errors = Map<String, Object?>.of(
+      (item.json['errors'] as Map?)?.cast<String, Object?>() ?? const {},
+    );
+    error == null ? errors.remove(step) : errors[step] = error;
+    return updateItem(id, {
+      ...changes,
+      'status': {...item.status, step: state},
+      'errors': errors,
+    });
+  }
+
   Future<Item> setPinned(String id, {required bool pinned}) =>
       updateItem(id, {'pinned': pinned});
 

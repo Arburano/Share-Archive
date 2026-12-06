@@ -29,6 +29,8 @@ class Item {
       (json['ai'] as Map?)?.cast<String, Object?>() ?? const {};
   String? get aiTitle => _ai['title'] as String?;
   String? get aiSummary => _ai['summary'] as String?;
+  List<String> get keyPoints =>
+      (_ai['keyPoints'] as List?)?.cast<String>() ?? const <String>[];
   List<String> get tags =>
       (_ai['tags'] as List?)?.cast<String>() ?? const <String>[];
 
@@ -48,6 +50,10 @@ class Item {
 
   Map<String, String> get status =>
       (json['status'] as Map?)?.cast<String, String>() ?? const {};
+
+  /// Last error message per pipeline step.
+  Map<String, String> get errors =>
+      (json['errors'] as Map?)?.cast<String, String>() ?? const {};
 }
 
 /// A file stored in the item's `media/` folder.

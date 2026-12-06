@@ -262,5 +262,52 @@
     }
   },
   "devicePhone": "phone",
-  "devicePc": "computer"
+  "devicePc": "computer",
+  "aiProcessing": "AI processing",
+  "aiProcessingNote": "New items get a title, summary and tags from Gemini. Their text is sent to Google on the free tier; items in local-only topics are never sent.",
+  "aiAuto": "Process automatically",
+  "aiModel": "Model",
+  "modelFlash": "Gemini Flash",
+  "modelFlashNote": "Better summaries, 250 requests a day",
+  "modelFlashLite": "Gemini Flash-Lite",
+  "modelFlashLiteNote": "Faster, 1,000 requests a day",
+  "aiUsageToday": "Today: {used} of {limit} requests",
+  "@aiUsageToday": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "processNow": "Process now",
+  "aiStatusIdle": "Everything is processed",
+  "aiStatusRunning": "Processing…",
+  "aiStatusPaused": "Paused — new items wait",
+  "aiStatusNeedsKey": "Add a Gemini key to start",
+  "aiStatusKeyRejected": "Gemini rejected the key. Check it in API keys",
+  "aiStatusWaitingQuota": "Free limit reached. Resumes at {time}",
+  "@aiStatusWaitingQuota": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStatusOffline": "No connection. Will try again in a few minutes",
+  "keyPoints": "Key points",
+  "enrichFailed": "AI processing failed: {error}",
+  "@enrichFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "enrichWaitingContent": "AI summary will appear once the page is downloaded",
+  "enrichWaitingQuota": "AI summary waits for the free limit to reset",
+  "enrichSkipped": "Not sent to AI: the topic is local-only"
 }
