@@ -16,6 +16,7 @@ import '../common/providers.dart';
 import '../common/states.dart';
 import '../topics/new_topic_dialog.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// One item: its text, link, files, note, topics; bookmark and delete.
 class ItemScreen extends ConsumerWidget {
@@ -32,10 +33,10 @@ class ItemScreen extends ConsumerWidget {
         appBar: AppBar(),
         body: entries == null
             ? const LoadingState()
-            : const EmptyState(
+            : EmptyState(
                 icon: AppIcons.trashLight,
-                title: 'This item is gone',
-                body: 'It was deleted or moved to the trash.',
+                title: context.l10n.itemGoneTitle,
+                body: context.l10n.itemGoneBody,
               ),
       );
     }
@@ -44,12 +45,13 @@ class ItemScreen extends ConsumerWidget {
     final notifier = ref.read(itemsProvider.notifier);
     final title = entry.title;
     final body = entry.preview;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: item.pinned ? 'Remove bookmark' : 'Bookmark',
+            tooltip: item.pinned ? l10n.removeBookmark : l10n.bookmark,
             icon: Icon(
               item.pinned
                   ? AppIcons.bookmarkSimpleFill
@@ -58,7 +60,7 @@ class ItemScreen extends ConsumerWidget {
             onPressed: () => notifier.setPinned(item.id, pinned: !item.pinned),
           ),
           IconButton(
-            tooltip: 'Copy text',
+            tooltip: l10n.copyText,
             icon: const Icon(AppIcons.copy),
             onPressed: () async {
               await Clipboard.setData(
@@ -67,32 +69,30 @@ class ItemScreen extends ConsumerWidget {
               if (context.mounted) {
                 ScaffoldMessenger.of(
                   context,
-                ).showSnackBar(const SnackBar(content: Text('Copied')));
+                ).showSnackBar(SnackBar(content: Text(l10n.copied)));
               }
             },
           ),
           IconButton(
-            tooltip: 'Delete',
+            tooltip: l10n.delete,
             icon: const Icon(AppIcons.trash),
             onPressed: () async {
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Delete this item?'),
-                  content: const Text(
-                    'It moves to the trash folder of the archive.',
-                  ),
+                  title: Text(l10n.deleteItemTitle),
+                  content: Text(l10n.deleteItemBody),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel'),
+                      child: Text(l10n.cancel),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.danger,
                       ),
-                      child: const Text('Delete'),
+                      child: Text(l10n.delete),
                     ),
                   ],
                 ),
@@ -119,9 +119,11 @@ class ItemScreen extends ConsumerWidget {
                 Icon(kindIcon(item), size: 16, color: AppColors.ash),
                 const SizedBox(width: AppSpace.s),
                 Text(
-                  '${dayLabel(item.createdAt, DateTime.now())}, '
-                  '${dateLabel(item.createdAt, DateTime.now())} '
-                  'at ${timeLabel(item.createdAt)}',
+                  l10n.savedAt(
+                    context.dayLabelOf(item.createdAt),
+                    context.dateLabelOf(item.createdAt),
+                    timeLabel(item.createdAt),
+                  ),
                   style: AppType.meta,
                 ),
               ],
@@ -174,7 +176,7 @@ class ItemScreen extends ConsumerWidget {
             const SizedBox(height: AppSpace.xxxl),
             const Divider(),
             const SizedBox(height: AppSpace.l),
-            Text('Topics', style: AppType.title),
+            Text(l10n.topicsHeading, style: AppType.title),
             const SizedBox(height: AppSpace.m),
             Wrap(
               spacing: AppSpace.s,
@@ -203,7 +205,7 @@ class ItemScreen extends ConsumerWidget {
                   ),
                 ActionChip(
                   avatar: const Icon(AppIcons.plus, size: 16),
-                  label: const Text('New topic'),
+                  label: Text(l10n.newTopic),
                   labelStyle: AppType.label.copyWith(fontSize: 14),
                   backgroundColor: AppColors.black,
                   side: const BorderSide(color: AppColors.line),
@@ -221,22 +223,22 @@ class ItemScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpace.xxl),
-            Text(
-              'Processing: ${_statusSummary(item.status)}',
-              style: AppType.meta,
-            ),
+            Text(_statusSummary(l10n, item.status), style: AppType.meta),
           ],
         ),
       ),
     );
   }
 
-  static String _statusSummary(Map<String, String> status) {
-    if (status.isEmpty) return 'not started';
+  static String _statusSummary(
+    AppLocalizations l10n,
+    Map<String, String> status,
+  ) {
+    if (status.isEmpty) return l10n.processingNotStarted;
     final pending = status.values.where((s) => s == 'pending').length;
-    if (pending == status.length) return 'queued';
+    if (pending == status.length) return l10n.processingQueued;
     final done = status.values.where((s) => s == 'done' || s == 'skipped');
-    return '${done.length} of ${status.length} steps done';
+    return l10n.processingSteps(done.length, status.length);
   }
 }
 

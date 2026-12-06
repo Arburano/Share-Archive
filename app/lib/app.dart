@@ -6,10 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/design/theme.dart';
 import 'features/capture/share_screen.dart';
+import 'features/common/l10n.dart';
 import 'features/common/providers.dart';
 import 'features/inbox/inbox_screen.dart';
 import 'features/item/item_screen.dart';
 import 'features/search/search_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/settings/settings_state.dart';
+import 'features/settings/trash_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/topics/topic_screen.dart';
 import 'features/topics/topics_screen.dart';
@@ -64,6 +68,18 @@ GoRouter buildRouter() => GoRouter(
           TopicScreen(topicId: state.pathParameters['id']!),
     ),
     GoRoute(
+      path: '/settings',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const SettingsScreen(),
+      routes: [
+        GoRoute(
+          path: 'trash',
+          parentNavigatorKey: _rootKey,
+          builder: (context, state) => const TrashScreen(),
+        ),
+      ],
+    ),
+    GoRoute(
       path: '/share',
       parentNavigatorKey: _rootKey,
       builder: (context, state) =>
@@ -103,9 +119,13 @@ class _ShareArchiveAppState extends ConsumerState<ShareArchiveApp> {
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(settingsProvider).value?.languageCode;
     return MaterialApp.router(
       title: 'Share Archive',
       debugShowCheckedModeBanner: false,
+      locale: language == null ? null : Locale(language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(),
       darkTheme: buildAppTheme(),
       themeMode: ThemeMode.dark,

@@ -48,3 +48,5 @@
 ## Секрети
 
 Ключі вводяться в налаштуваннях, зберігаються в `flutter_secure_storage` (Android Keystore / Windows DPAPI). Ніколи не пишуться в `Inbox/`, логи чи git. Cookies для yt-dlp/gallery-dl — файл у app-private директорії, імпорт з налаштувань.
+
+Реалізація: `app/lib/providers/secrets.dart` — `SecretStore` (`SecureSecretStore`, у тестах `MemorySecretStore`), ключ сховища `api_key.<service>`; перелік сервісів — `ApiService`. Екран: Settings → API keys.

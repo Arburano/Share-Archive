@@ -9,6 +9,7 @@ import '../../core/dates.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/item.dart';
 import 'kind_icon.dart';
+import 'l10n.dart';
 import 'providers.dart';
 import '../../core/design/icons.dart';
 
@@ -35,7 +36,7 @@ class ItemRow extends ConsumerWidget {
     final meta = <String>[
       timeLabel(item.createdAt),
       if (item.url != null) Uri.parse(item.url!).host.replaceFirst('www.', ''),
-      if (item.media.length > 1) '${item.media.length} files',
+      if (item.media.length > 1) context.l10n.filesCount(item.media.length),
     ].join('   ');
 
     Widget row = InkWell(

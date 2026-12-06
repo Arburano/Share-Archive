@@ -2,30 +2,7 @@
 /// these helpers work on local time for display only.
 library;
 
-const _weekdays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import 'package:intl/intl.dart';
 
 /// Local calendar day of [t] (time stripped).
 DateTime dayOf(DateTime t) {
@@ -33,20 +10,34 @@ DateTime dayOf(DateTime t) {
   return DateTime(l.year, l.month, l.day);
 }
 
-/// Big label of a feed section: "Today", "Yesterday", otherwise the weekday.
-String dayLabel(DateTime day, DateTime now) {
+String _capitalize(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// Big label of a feed section: [today], [yesterday], otherwise the weekday
+/// in [locale] ("Thursday", "Четвер").
+String dayLabel(
+  DateTime day,
+  DateTime now, {
+  String locale = 'en',
+  String today = 'Today',
+  String yesterday = 'Yesterday',
+}) {
   final diff = dayOf(now).difference(dayOf(day)).inDays;
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  return _weekdays[dayOf(day).weekday - 1];
+  if (diff == 0) return today;
+  if (diff == 1) return yesterday;
+  return _capitalize(DateFormat.EEEE(locale).format(dayOf(day)));
 }
 
 /// Small date next to the label: "6 Dec", or "6 Dec 2025" for other years.
-String dateLabel(DateTime day, DateTime now) {
+String dateLabel(DateTime day, DateTime now, {String locale = 'en'}) {
   final d = dayOf(day);
-  final base = '${d.day} ${_months[d.month - 1]}';
-  return d.year == now.toLocal().year ? base : '$base ${d.year}';
+  final pattern = d.year == now.toLocal().year ? 'd MMM' : 'd MMM y';
+  return DateFormat(pattern, locale).format(d);
 }
+
+/// Month title for the calendar: "December 2026", "Грудень 2026".
+String monthLabel(DateTime month, {String locale = 'en'}) =>
+    _capitalize(DateFormat('LLLL y', locale).format(month));
 
 /// "14:05" in local time.
 String timeLabel(DateTime t) {
@@ -55,8 +46,9 @@ String timeLabel(DateTime t) {
   return '${two(l.hour)}:${two(l.minute)}';
 }
 
-/// Short weekday letter for charts: "M", "T", …
-String weekdayInitial(DateTime day) => _weekdays[day.weekday - 1][0];
+/// Narrow weekday for charts and the calendar: "M", "T", … / "П", "В", …
+String weekdayInitial(DateTime day, {String locale = 'en'}) =>
+    _capitalize(DateFormat.EEEEE(locale).format(day));
 
 /// Human file size: "820 KB", "3.4 MB".
 String formatBytes(int bytes) {

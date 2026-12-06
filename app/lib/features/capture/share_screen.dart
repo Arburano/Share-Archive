@@ -8,6 +8,7 @@ import '../../vault/vault.dart';
 import '../common/providers.dart';
 import 'capture_composer.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// What another app shared, ready to save in one tap.
 class ShareScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class ShareScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Cancel',
+          tooltip: context.l10n.cancel,
           icon: const Icon(AppIcons.x),
           onPressed: close,
         ),
@@ -50,7 +51,7 @@ class ShareScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Save to archive', style: AppType.screen),
+              Text(context.l10n.saveToArchive, style: AppType.screen),
               const SizedBox(height: AppSpace.l),
               CaptureComposer(
                 initialText: text,
@@ -61,8 +62,8 @@ class ShareScreen extends ConsumerWidget {
                     SnackBar(
                       duration: const Duration(milliseconds: 900),
                       content: Text(switch (result) {
-                        Created() => 'Saved',
-                        Duplicate() => 'Already saved',
+                        Created() => context.l10n.saved,
+                        Duplicate() => context.l10n.alreadySaved,
                       }),
                     ),
                   );

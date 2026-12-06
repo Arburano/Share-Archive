@@ -1,0 +1,491 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get navInbox => 'Вхідні';
+
+  @override
+  String get navSearch => 'Пошук';
+
+  @override
+  String get navTopics => 'Теми';
+
+  @override
+  String get today => 'Сьогодні';
+
+  @override
+  String get yesterday => 'Вчора';
+
+  @override
+  String get inboxEmptyTitle => 'Тут поки порожньо';
+
+  @override
+  String get inboxEmptyBody =>
+      'Поділіться постом, відео чи відповіддю ШІ з будь-якого застосунку або натисніть +, щоб вставити посилання чи додати файл.';
+
+  @override
+  String get saveALink => 'Зберегти посилання';
+
+  @override
+  String get captureTooltip => 'Зберегти посилання, текст або файл';
+
+  @override
+  String archiveOpenError(String error) {
+    return 'Не вдалося відкрити папку архіву: $error';
+  }
+
+  @override
+  String get somethingWentWrong => 'Щось пішло не так';
+
+  @override
+  String get tryAgain => 'Спробувати ще раз';
+
+  @override
+  String get calendarTooltip => 'Вибрати дату';
+
+  @override
+  String get settingsTooltip => 'Налаштування';
+
+  @override
+  String get showAllDays => 'Показати всі дні';
+
+  @override
+  String get dayFilterEmpty => 'Цього дня нічого не збережено.';
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count запису',
+      many: '$count записів',
+      few: '$count записи',
+      one: '1 запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файлу',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '1 файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveToArchive => 'Зберегти в архів';
+
+  @override
+  String get captureHint => 'Вставте посилання або напишіть щось';
+
+  @override
+  String get paste => 'Вставити';
+
+  @override
+  String get attachFiles => 'Додати файли';
+
+  @override
+  String get addNote => 'Додати нотатку';
+
+  @override
+  String get noteHint => 'Навіщо ви це зберегли';
+
+  @override
+  String get autoTopic => 'Тема автоматично';
+
+  @override
+  String get save => 'Зберегти';
+
+  @override
+  String get clipboardEmpty => 'У буфері обміну немає тексту.';
+
+  @override
+  String get someFilesUnreadable => 'Деякі файли не вдалося прочитати.';
+
+  @override
+  String notSaved(String error) {
+    return 'Не збережено: $error';
+  }
+
+  @override
+  String get remove => 'Прибрати';
+
+  @override
+  String get saved => 'Збережено';
+
+  @override
+  String get alreadySaved => 'Вже є в архіві';
+
+  @override
+  String get open => 'Відкрити';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get find => 'Знайти';
+
+  @override
+  String get ask => 'Запитати';
+
+  @override
+  String get findHint => 'Слова з назви, тексту чи посилання';
+
+  @override
+  String get askHint => 'Запитайте про збережене';
+
+  @override
+  String get clear => 'Очистити';
+
+  @override
+  String get findEmptyTitle => 'Пошук по всьому збереженому';
+
+  @override
+  String get findEmptyBody =>
+      'Шукаю в назвах, тексті, нотатках, посиланнях і назвах файлів.';
+
+  @override
+  String get noMatchesTitle => 'Нічого не знайдено';
+
+  @override
+  String noMatchesBody(String query) {
+    return 'Ніде немає «$query». Спробуйте менше або коротші слова.';
+  }
+
+  @override
+  String get askEmptyTitle => 'Запитайте свій архів';
+
+  @override
+  String get askEmptyBody =>
+      'Наприклад: «що я зберігав про аукціони?» Ви отримаєте уривки із записів, які відповідають найкраще.';
+
+  @override
+  String get askNothingTitle => 'В архіві немає нічого про це';
+
+  @override
+  String askNothingBody(String question) {
+    return 'Жоден запис не згадує слів із «$question».';
+  }
+
+  @override
+  String get askPassagesNote =>
+      'Уривки, що підходять найкраще. Відповідь ШІ з посиланнями з\'явиться тут, коли буде налаштовано AI-пошук.';
+
+  @override
+  String get topicsTitle => 'Теми';
+
+  @override
+  String savedInLastDays(int days) {
+    return 'збережено за $days днів';
+  }
+
+  @override
+  String get bookmarks => 'Закладки';
+
+  @override
+  String get bookmarksSubtitle => 'Записи, які ви позначили';
+
+  @override
+  String get allItems => 'Усі записи';
+
+  @override
+  String get allItemsSubtitle => 'Усе, за датою';
+
+  @override
+  String get withoutTopic => 'Без теми';
+
+  @override
+  String get withoutTopicSubtitle => 'Чекають на сортування';
+
+  @override
+  String get yourTopics => 'Ваші теми';
+
+  @override
+  String get newTopic => 'Нова тема';
+
+  @override
+  String get topicsEmptyHint =>
+      'Створіть теми для своїх проектів та інтересів. Записи можна буде розкладати в них вручну, а згодом — за допомогою ШІ.';
+
+  @override
+  String get noBookmarksTitle => 'Закладок поки немає';
+
+  @override
+  String get noBookmarksBody =>
+      'Відкрийте запис і натисніть значок закладки, щоб він з\'явився тут.';
+
+  @override
+  String get noTopicItemsTitle => 'Тут поки немає записів';
+
+  @override
+  String get noTopicItemsBody =>
+      'Відкрийте запис і виберіть для нього цю тему.';
+
+  @override
+  String get topicNameHint => 'Назва';
+
+  @override
+  String get topicDescriptionHint =>
+      'Що сюди належить (допоможе ШІ сортувати записи)';
+
+  @override
+  String get createTopic => 'Створити тему';
+
+  @override
+  String get itemGoneTitle => 'Цього запису більше немає';
+
+  @override
+  String get itemGoneBody => 'Його видалено або переміщено в кошик.';
+
+  @override
+  String get bookmark => 'Додати в закладки';
+
+  @override
+  String get removeBookmark => 'Прибрати із закладок';
+
+  @override
+  String get copyText => 'Копіювати текст';
+
+  @override
+  String get copied => 'Скопійовано';
+
+  @override
+  String get delete => 'Видалити';
+
+  @override
+  String get deleteItemTitle => 'Видалити цей запис?';
+
+  @override
+  String get deleteItemBody =>
+      'Його буде переміщено в кошик. Записи з кошика видаляються через 30 днів.';
+
+  @override
+  String savedAt(String day, String date, String time) {
+    return '$day, $date о $time';
+  }
+
+  @override
+  String get topicsHeading => 'Теми';
+
+  @override
+  String get processingQueued => 'Обробка: у черзі';
+
+  @override
+  String get processingNotStarted => 'Обробка: не почалась';
+
+  @override
+  String processingSteps(int done, int total) {
+    return 'Обробка: виконано $done з $total кроків';
+  }
+
+  @override
+  String get settings => 'Налаштування';
+
+  @override
+  String get language => 'Мова';
+
+  @override
+  String get languageSystem => 'Як у системі';
+
+  @override
+  String get apiKeys => 'API-ключі';
+
+  @override
+  String get apiKeysNote =>
+      'Ключі зберігаються лише на цьому пристрої в зашифрованому сховищі. Вони не потрапляють у папку архіву і не синхронізуються.';
+
+  @override
+  String get keySet => 'Додано';
+
+  @override
+  String get keyNotSet => 'Не додано';
+
+  @override
+  String get keyHint => 'Вставте ключ';
+
+  @override
+  String keyGetAt(String host) {
+    return 'Безкоштовний ключ: $host';
+  }
+
+  @override
+  String get keySaved => 'Ключ збережено';
+
+  @override
+  String get keyRemoved => 'Ключ видалено';
+
+  @override
+  String keyUsedFor(String purpose) {
+    return 'Для чого: $purpose';
+  }
+
+  @override
+  String get keyGeminiPurpose => 'саммарі, теми, ембедінги, відповіді';
+
+  @override
+  String get keyGroqPurpose => 'транскрипція аудіо й відео';
+
+  @override
+  String get keyMistralPurpose => 'OCR, резервна транскрипція';
+
+  @override
+  String get keyTrawlPurpose => 'пошук у соцмережах';
+
+  @override
+  String get storage => 'Сховище';
+
+  @override
+  String get archiveFolder => 'Папка архіву';
+
+  @override
+  String get archiveFolderPrivate =>
+      'Всередині застосунку. Видаляється разом із застосунком, Syncthing її не бачить.';
+
+  @override
+  String get useDocumentsFolder => 'Використати Documents/ShareArchive';
+
+  @override
+  String get chooseFolder => 'Вибрати іншу папку';
+
+  @override
+  String get folderPermissionNeeded =>
+      'Дозвольте доступ до всіх файлів, щоб архів міг лежати у спільній папці.';
+
+  @override
+  String get folderNotWritable =>
+      'У цю папку неможливо записувати. Виберіть іншу.';
+
+  @override
+  String folderChanged(int count) {
+    return 'Папку архіву змінено. Скопійовано записів: $count.';
+  }
+
+  @override
+  String get sync => 'Синхронізація';
+
+  @override
+  String get syncHelp =>
+      'Пристрої синхронізують папку архіву напряму через Syncthing — без сервера. Вкажіть Syncthing папку архіву на кожному пристрої.';
+
+  @override
+  String get writeStignore => 'Створити .stignore';
+
+  @override
+  String get stignoreWritten => 'Файл .stignore створено';
+
+  @override
+  String get backups => 'Резервні копії';
+
+  @override
+  String get createBackup => 'Створити копію';
+
+  @override
+  String get restoreBackup => 'Відновити з копії';
+
+  @override
+  String get backupCreated => 'Копію збережено';
+
+  @override
+  String backupFailed(String error) {
+    return 'Не вдалося створити копію: $error';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Відновлено $count запису',
+      many: 'Відновлено $count записів',
+      few: 'Відновлено $count записи',
+      one: 'Відновлено 1 запис',
+      zero: 'У копії немає нового',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return 'Не вдалося відновити: $error';
+  }
+
+  @override
+  String get backupHelp =>
+      'Архів .zip з усім: записи, файли, теми. Відновлення додає відсутні записи й нічого не перезаписує.';
+
+  @override
+  String get trash => 'Кошик';
+
+  @override
+  String get trashSubtitle => 'Видалені записи зберігаються 30 днів';
+
+  @override
+  String get trashEmptyTitle => 'Кошик порожній';
+
+  @override
+  String get trashEmptyBody =>
+      'Видалені записи лежать тут 30 днів, потім видаляються остаточно.';
+
+  @override
+  String get emptyTrash => 'Очистити кошик';
+
+  @override
+  String get emptyTrashTitle => 'Видалити все з кошика?';
+
+  @override
+  String get emptyTrashBody =>
+      'Ці записи та їхні файли буде видалено остаточно.';
+
+  @override
+  String get restore => 'Відновити';
+
+  @override
+  String get restored => 'Відновлено';
+
+  @override
+  String get deleteForever => 'Видалити остаточно';
+
+  @override
+  String deletedOn(String date) {
+    return 'Видалено $date';
+  }
+
+  @override
+  String get about => 'Про застосунок';
+
+  @override
+  String get version => 'Версія';
+
+  @override
+  String get licenses => 'Ліцензії відкритого коду';
+
+  @override
+  String get sourceCode => 'Вихідний код';
+
+  @override
+  String get done => 'Готово';
+
+  @override
+  String thisDevice(String kind) {
+    return 'Цей пристрій: $kind';
+  }
+
+  @override
+  String get devicePhone => 'телефон';
+
+  @override
+  String get devicePc => 'комп\'ютер';
+}

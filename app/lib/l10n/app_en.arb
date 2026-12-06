@@ -1,0 +1,266 @@
+{
+  "@@locale": "en",
+  "navInbox": "Inbox",
+  "navSearch": "Search",
+  "navTopics": "Topics",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "inboxEmptyTitle": "Nothing saved yet",
+  "inboxEmptyBody": "Share a post, video or chat answer from any app, or tap + to paste a link or attach a file.",
+  "saveALink": "Save a link",
+  "captureTooltip": "Save a link, text or file",
+  "archiveOpenError": "Could not open the archive folder: {error}",
+  "@archiveOpenError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Something went wrong",
+  "tryAgain": "Try again",
+  "calendarTooltip": "Pick a date",
+  "settingsTooltip": "Settings",
+  "showAllDays": "Show all days",
+  "dayFilterEmpty": "Nothing was saved on this day.",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@filesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveToArchive": "Save to archive",
+  "captureHint": "Paste a link or write something",
+  "paste": "Paste",
+  "attachFiles": "Attach files",
+  "addNote": "Add a note",
+  "noteHint": "Why you saved this",
+  "autoTopic": "Auto topic",
+  "save": "Save",
+  "clipboardEmpty": "Clipboard has no text.",
+  "someFilesUnreadable": "Some files could not be read.",
+  "notSaved": "Not saved: {error}",
+  "@notSaved": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remove",
+  "saved": "Saved",
+  "alreadySaved": "Already saved",
+  "open": "Open",
+  "cancel": "Cancel",
+  "find": "Find",
+  "ask": "Ask",
+  "findHint": "Words from a title, text or link",
+  "askHint": "Ask about what you saved",
+  "clear": "Clear",
+  "findEmptyTitle": "Search everything you saved",
+  "findEmptyBody": "Titles, text, notes, links and file names are searched.",
+  "noMatchesTitle": "No matches",
+  "noMatchesBody": "Nothing contains “{query}”. Try fewer or shorter words.",
+  "@noMatchesBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "askEmptyTitle": "Ask your archive",
+  "askEmptyBody": "For example: “what did I save about auctions?” You get the passages from your items that answer it best.",
+  "askNothingTitle": "Nothing in the archive covers this",
+  "askNothingBody": "No saved item mentions the words of “{question}”.",
+  "@askNothingBody": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "askPassagesNote": "Passages that match best. Written answers with citations will appear here once AI search is set up.",
+  "topicsTitle": "Topics",
+  "savedInLastDays": "saved in the last {days} days",
+  "@savedInLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarks": "Bookmarks",
+  "bookmarksSubtitle": "Items you marked to keep at hand",
+  "allItems": "All items",
+  "allItemsSubtitle": "Everything, by date",
+  "withoutTopic": "Without a topic",
+  "withoutTopicSubtitle": "Waiting to be sorted",
+  "yourTopics": "Your topics",
+  "newTopic": "New topic",
+  "topicsEmptyHint": "Create topics for your projects and interests. Items can then be sorted into them by hand, and later by AI.",
+  "noBookmarksTitle": "No bookmarks yet",
+  "noBookmarksBody": "Open an item and tap the bookmark icon to keep it here.",
+  "noTopicItemsTitle": "No items here yet",
+  "noTopicItemsBody": "Open an item and choose this topic for it.",
+  "topicNameHint": "Name",
+  "topicDescriptionHint": "What belongs here (helps AI sort items later)",
+  "createTopic": "Create topic",
+  "itemGoneTitle": "This item is gone",
+  "itemGoneBody": "It was deleted or moved to the trash.",
+  "bookmark": "Bookmark",
+  "removeBookmark": "Remove bookmark",
+  "copyText": "Copy text",
+  "copied": "Copied",
+  "delete": "Delete",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemBody": "It moves to the trash. Items in the trash are removed after 30 days.",
+  "savedAt": "{day}, {date} at {time}",
+  "@savedAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "topicsHeading": "Topics",
+  "processingQueued": "Processing: queued",
+  "processingNotStarted": "Processing: not started",
+  "processingSteps": "Processing: {done} of {total} steps done",
+  "@processingSteps": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settings": "Settings",
+  "language": "Language",
+  "languageSystem": "Same as the system",
+  "apiKeys": "API keys",
+  "apiKeysNote": "Keys stay on this device in encrypted storage. They are never written to the archive folder or synced.",
+  "keySet": "Added",
+  "keyNotSet": "Not added",
+  "keyHint": "Paste the key",
+  "keyGetAt": "Get a free key at {host}",
+  "@keyGetAt": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "keySaved": "Key saved",
+  "keyRemoved": "Key removed",
+  "keyUsedFor": "Used for: {purpose}",
+  "@keyUsedFor": {
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "keyGeminiPurpose": "summaries, topics, embeddings, answers",
+  "keyGroqPurpose": "transcribing audio and video",
+  "keyMistralPurpose": "OCR, backup transcription",
+  "keyTrawlPurpose": "searching social networks",
+  "storage": "Storage",
+  "archiveFolder": "Archive folder",
+  "archiveFolderPrivate": "Inside the app. Removed if the app is uninstalled, not visible to Syncthing.",
+  "useDocumentsFolder": "Use Documents/ShareArchive",
+  "chooseFolder": "Choose another folder",
+  "folderPermissionNeeded": "Allow access to all files so the archive can live in a shared folder.",
+  "folderNotWritable": "This folder cannot be written to. Choose another one.",
+  "folderChanged": "Archive folder changed. {count} items copied.",
+  "@folderChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sync": "Sync",
+  "syncHelp": "Devices sync the archive folder directly with Syncthing — no server. Point Syncthing at the archive folder on each device.",
+  "writeStignore": "Write .stignore",
+  "stignoreWritten": ".stignore written",
+  "backups": "Backups",
+  "createBackup": "Create backup",
+  "restoreBackup": "Restore from backup",
+  "backupCreated": "Backup saved",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDone": "{count, plural, =0{Nothing new in this backup} =1{1 item restored} other{{count} items restored}}",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Could not restore: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupHelp": "A .zip of the whole archive: items, files, topics. Restoring adds missing items and never overwrites existing ones.",
+  "trash": "Trash",
+  "trashSubtitle": "Deleted items are kept for 30 days",
+  "trashEmptyTitle": "Trash is empty",
+  "trashEmptyBody": "Deleted items stay here for 30 days before they are removed for good.",
+  "emptyTrash": "Empty trash",
+  "emptyTrashTitle": "Delete everything in the trash?",
+  "emptyTrashBody": "These items and their files are deleted for good.",
+  "restore": "Restore",
+  "restored": "Restored",
+  "deleteForever": "Delete for good",
+  "deletedOn": "Deleted {date}",
+  "@deletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "version": "Version",
+  "licenses": "Open-source licenses",
+  "sourceCode": "Source code",
+  "done": "Done",
+  "thisDevice": "This device: {kind}",
+  "@thisDevice": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "devicePhone": "phone",
+  "devicePc": "computer"
+}

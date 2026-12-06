@@ -6,7 +6,7 @@
 
 | Пристрій | `Inbox/` | Індекс і секрети |
 | --- | --- | --- |
-| Android | `/storage/emulated/0/Documents/ShareArchive/Inbox/` (доступ через SAF, видно Syncthing). **Поки M0-06 не зроблено** — app-private `files/…/ShareArchive/Inbox/` (`getApplicationDocumentsDirectory`) | app-private: `files/index.sqlite`, `flutter_secure_storage` |
+| Android | за замовчуванням app-private `files/…/ShareArchive/Inbox/`; у Settings → Storage — `/storage/emulated/0/Documents/ShareArchive/Inbox/` або будь-яка тека (доступ через `MANAGE_EXTERNAL_STORAGE`, видно Syncthing, [ADR-0008](decisions/0008-shared-archive-folder.md)) | app-private: `files/index.sqlite`, `flutter_secure_storage` |
 | Windows | обирається в налаштуваннях, за замовчуванням `%USERPROFILE%\ShareArchive\Inbox\`. **Поки M0-06 не зроблено** — `Documents\ShareArchive\Inbox\` | `%APPDATA%\ShareArchive\` |
 
 ## Структура папки

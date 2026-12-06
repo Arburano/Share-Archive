@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/dates.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/item.dart';
+import '../common/l10n.dart';
 
 /// Bars of items saved per day over the last [days] days; today is white.
 class ActivityChart extends StatelessWidget {
@@ -34,7 +35,7 @@ class ActivityChart extends StatelessWidget {
             const SizedBox(width: AppSpace.s),
             Expanded(
               child: Text(
-                'saved in the last $days days',
+                context.l10n.savedInLastDays(days),
                 style: AppType.label.copyWith(color: AppColors.smoke),
               ),
             ),
@@ -70,7 +71,7 @@ class ActivityChart extends StatelessWidget {
                         meta: meta,
                         space: 6,
                         child: Text(
-                          weekdayInitial(day),
+                          weekdayInitial(day, locale: context.lang),
                           style: AppType.meta.copyWith(fontSize: 11),
                         ),
                       );

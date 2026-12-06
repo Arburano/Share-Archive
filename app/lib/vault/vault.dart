@@ -262,6 +262,70 @@ class Vault {
     await Directory(item.dirPath).rename(target.path);
   }
 
+  // ----------------------------------------------------------------- trash
+
+  /// Items in `trash/`, most recently deleted first.
+  Future<List<ItemEntry>> listTrash() async {
+    final dir = Directory(_trashDir);
+    if (!dir.existsSync()) return [];
+    final out = <ItemEntry>[];
+    await for (final d in dir.list()) {
+      if (d is! Directory) continue;
+      final item = await _readItemFile(File(p.join(d.path, 'item.json')));
+      if (item != null) out.add(ItemEntry(item, await _readText(item)));
+    }
+    out.sort((a, b) => _deletedAt(b.item).compareTo(_deletedAt(a.item)));
+    return out;
+  }
+
+  /// Moves an item back from `trash/` to `items/YYYY/MM/` and clears
+  /// `deletedAt`.
+  Future<void> restoreItem(String id) async {
+    final from = Directory(p.join(_trashDir, id));
+    final item = await _readItemFile(File(p.join(from.path, 'item.json')));
+    if (item == null) throw StateError('Item $id is not in the trash');
+    final created = item.createdAt.toUtc();
+    final target = Directory(
+      p.join(
+        _itemsDir,
+        created.year.toString().padLeft(4, '0'),
+        created.month.toString().padLeft(2, '0'),
+        id,
+      ),
+    );
+    await target.parent.create(recursive: true);
+    await from.rename(target.path);
+    await updateItem(id, {'deletedAt': null});
+  }
+
+  /// Deletes an item from `trash/` for good.
+  Future<void> purgeItem(String id) async {
+    final dir = Directory(p.join(_trashDir, id));
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  }
+
+  /// Deletes everything in `trash/`, or only items deleted before
+  /// [olderThan]. Returns how many were removed.
+  Future<int> emptyTrash({DateTime? olderThan}) async {
+    var removed = 0;
+    for (final e in await listTrash()) {
+      if (olderThan != null && !_deletedAt(e.item).isBefore(olderThan)) {
+        continue;
+      }
+      await purgeItem(e.item.id);
+      removed++;
+    }
+    return removed;
+  }
+
+  /// Purges items that have been in the trash for more than [days] days.
+  Future<int> purgeExpiredTrash({int days = 30}) =>
+      emptyTrash(olderThan: _clock().toUtc().subtract(Duration(days: days)));
+
+  static DateTime _deletedAt(Item item) =>
+      DateTime.tryParse(item.json['deletedAt'] as String? ?? '') ??
+      item.createdAt;
+
   // -------------------------------------------------------------- projects
 
   Future<List<Project>> listProjects() async {
@@ -310,6 +374,8 @@ class Vault {
   // --------------------------------------------------------------- helpers
 
   Future<String?> _findItemDir(String id) async {
+    final trashed = Directory(p.join(_trashDir, id));
+    if (trashed.existsSync()) return trashed.path;
     final dir = Directory(_itemsDir);
     if (!dir.existsSync()) return null;
     await for (final f in dir.list(recursive: true, followLinks: false)) {

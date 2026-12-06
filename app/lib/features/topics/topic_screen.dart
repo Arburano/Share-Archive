@@ -7,6 +7,7 @@ import '../common/day_feed.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// Items of one topic, or of a built-in list: `bookmarks`, `all`, `unsorted`.
 class TopicScreen extends ConsumerWidget {
@@ -25,13 +26,13 @@ class TopicScreen extends ConsumerWidget {
       List<ItemEntry> items,
     ) = switch (topicId) {
       'bookmarks' => (
-        'Bookmarks',
+        context.l10n.bookmarks,
         null,
         entries.where((e) => e.item.pinned).toList(),
       ),
-      'all' => ('All items', null, entries),
+      'all' => (context.l10n.allItems, null, entries),
       'unsorted' => (
-        'Without a topic',
+        context.l10n.withoutTopic,
         null,
         entries.where((e) => e.item.projectIds.isEmpty).toList(),
       ),
@@ -65,16 +66,15 @@ class TopicScreen extends ConsumerWidget {
             SliverFillRemaining(
               hasScrollBody: false,
               child: topicId == 'bookmarks'
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: AppIcons.bookmarkSimpleLight,
-                      title: 'No bookmarks yet',
-                      body:
-                          'Open an item and tap the bookmark icon to keep it here.',
+                      title: context.l10n.noBookmarksTitle,
+                      body: context.l10n.noBookmarksBody,
                     )
-                  : const EmptyState(
+                  : EmptyState(
                       icon: AppIcons.hashLight,
-                      title: 'No items here yet',
-                      body: 'Open an item and choose this topic for it.',
+                      title: context.l10n.noTopicItemsTitle,
+                      body: context.l10n.noTopicItemsBody,
                     ),
             )
           else ...[

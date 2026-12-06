@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/tokens.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// Bottom navigation between Inbox, Search and Topics.
 class AppShell extends StatelessWidget {
@@ -22,21 +23,21 @@ class AppShell extends StatelessWidget {
           selectedIndex: shell.currentIndex,
           onDestinationSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(AppIcons.tray),
-              selectedIcon: Icon(AppIcons.trayFill),
-              label: 'Inbox',
+              icon: const Icon(AppIcons.tray),
+              selectedIcon: const Icon(AppIcons.trayFill),
+              label: context.l10n.navInbox,
             ),
             NavigationDestination(
-              icon: Icon(AppIcons.magnifyingGlass),
-              selectedIcon: Icon(AppIcons.magnifyingGlassBold),
-              label: 'Search',
+              icon: const Icon(AppIcons.magnifyingGlass),
+              selectedIcon: const Icon(AppIcons.magnifyingGlassBold),
+              label: context.l10n.navSearch,
             ),
             NavigationDestination(
-              icon: Icon(AppIcons.squaresFour),
-              selectedIcon: Icon(AppIcons.squaresFourFill),
-              label: 'Topics',
+              icon: const Icon(AppIcons.squaresFour),
+              selectedIcon: const Icon(AppIcons.squaresFourFill),
+              label: context.l10n.navTopics,
             ),
           ],
         ),

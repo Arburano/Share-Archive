@@ -8,6 +8,7 @@ import '../common/providers.dart';
 import 'activity_chart.dart';
 import 'new_topic_dialog.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// Bookmarks, all items, and every topic with its item count.
 class TopicsScreen extends ConsumerWidget {
@@ -19,6 +20,7 @@ class TopicsScreen extends ConsumerWidget {
     final projects = ref.watch(projectsProvider).value ?? const [];
     final pinned = entries.where((e) => e.item.pinned).length;
     final unsorted = entries.where((e) => e.item.projectIds.isEmpty).length;
+    final l10n = context.l10n;
     int countOf(String id) =>
         entries.where((e) => e.item.projectIds.contains(id)).length;
 
@@ -35,7 +37,18 @@ class TopicsScreen extends ConsumerWidget {
                 AppSpace.gutter,
                 AppSpace.xxl,
               ),
-              child: Text('Topics', style: AppType.screen),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.topicsTitle, style: AppType.screen),
+                  ),
+                  IconButton(
+                    tooltip: l10n.settingsTooltip,
+                    onPressed: () => context.push('/settings'),
+                    icon: const Icon(AppIcons.gearSix),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
@@ -44,22 +57,22 @@ class TopicsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpace.xxl),
             _TopicRow(
               icon: AppIcons.bookmarkSimpleFill,
-              title: 'Bookmarks',
-              subtitle: 'Items you marked to keep at hand',
+              title: l10n.bookmarks,
+              subtitle: l10n.bookmarksSubtitle,
               count: pinned,
               onTap: () => context.push('/topic/bookmarks'),
             ),
             _TopicRow(
               icon: AppIcons.stack,
-              title: 'All items',
-              subtitle: 'Everything, by date',
+              title: l10n.allItems,
+              subtitle: l10n.allItemsSubtitle,
               count: entries.length,
               onTap: () => context.push('/topic/all'),
             ),
             _TopicRow(
               icon: AppIcons.circleDashed,
-              title: 'Without a topic',
-              subtitle: 'Waiting to be sorted',
+              title: l10n.withoutTopic,
+              subtitle: l10n.withoutTopicSubtitle,
               count: unsorted,
               onTap: () => context.push('/topic/unsorted'),
             ),
@@ -72,11 +85,13 @@ class TopicsScreen extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Expanded(child: Text('Your topics', style: AppType.headline)),
+                  Expanded(
+                    child: Text(l10n.yourTopics, style: AppType.headline),
+                  ),
                   TextButton.icon(
                     onPressed: () => showNewTopicDialog(context, ref),
                     icon: const Icon(AppIcons.plus, size: 18),
-                    label: const Text('New topic'),
+                    label: Text(l10n.newTopic),
                   ),
                 ],
               ),
@@ -87,12 +102,7 @@ class TopicsScreen extends ConsumerWidget {
                   horizontal: AppSpace.gutter,
                   vertical: AppSpace.s,
                 ),
-                child: Text(
-                  'Create topics for your projects and interests. '
-                  'Items can then be sorted into them by hand, '
-                  'and later by AI.',
-                  style: AppType.preview,
-                ),
+                child: Text(l10n.topicsEmptyHint, style: AppType.preview),
               ),
             for (final p in projects)
               _TopicRow(

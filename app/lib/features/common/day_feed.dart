@@ -4,16 +4,12 @@ import '../../core/dates.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/item.dart';
 import 'item_row.dart';
+import 'l10n.dart';
 
 /// Items grouped by local day. Each day opens with a large weekday label
 /// ("Today", "Yesterday", "Thursday") and its date; the label stays pinned
 /// while its section scrolls.
-List<Widget> dayFeedSlivers(
-  List<ItemEntry> entries, {
-  DateTime? now,
-  String? highlight,
-}) {
-  final today = now ?? DateTime.now();
+List<Widget> dayFeedSlivers(List<ItemEntry> entries, {String? highlight}) {
   final groups = <DateTime, List<ItemEntry>>{};
   for (final e in entries) {
     groups.putIfAbsent(dayOf(e.item.createdAt), () => []).add(e);
@@ -24,11 +20,7 @@ List<Widget> dayFeedSlivers(
         key: ValueKey(day),
         slivers: [
           PinnedHeaderSliver(
-            child: DayHeader(
-              label: dayLabel(day, today),
-              date: dateLabel(day, today),
-              count: items.length,
-            ),
+            child: DayHeader(day: day, count: items.length),
           ),
           SliverList.separated(
             itemCount: items.length,
@@ -49,15 +41,9 @@ List<Widget> dayFeedSlivers(
 
 /// "Today ............ 6 Dec · 3" — the typographic anchor of the feed.
 class DayHeader extends StatelessWidget {
-  const DayHeader({
-    required this.label,
-    required this.date,
-    required this.count,
-    super.key,
-  });
+  const DayHeader({required this.day, required this.count, super.key});
 
-  final String label;
-  final String date;
+  final DateTime day;
   final int count;
 
   @override
@@ -74,8 +60,11 @@ class DayHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Expanded(child: Text(label, style: AppType.day)),
-          Text(date, style: AppType.label.copyWith(color: AppColors.smoke)),
+          Expanded(child: Text(context.dayLabelOf(day), style: AppType.day)),
+          Text(
+            context.dateLabelOf(day),
+            style: AppType.label.copyWith(color: AppColors.smoke),
+          ),
           const SizedBox(width: AppSpace.s),
           Text('$count', style: AppType.meta),
         ],

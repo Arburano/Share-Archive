@@ -36,7 +36,7 @@ jobs:
         run: ../.github/scripts/run-step.sh 'flutter test' flutter test
 
   android:
-    name: Build debug APK
+    name: Build APK
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -58,6 +58,44 @@ jobs:
           name: share-archive-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+      # Signed release APK, only when the keystore secrets are set
+      # (see docs/signing.md). Installs over earlier signed builds.
+      - name: Decode keystore
+        id: keystore
+        env:
+          SA_KEYSTORE_BASE64: ${{ secrets.SA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SA_KEYSTORE_BASE64" ]; then
+            echo "No SA_KEYSTORE_BASE64 secret: skipping release build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$SA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "present=true" >> "$GITHUB_OUTPUT"
+      - name: Build signed release APK
+        if: steps.keystore.outputs.present == 'true'
+        env:
+          SA_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          SA_KEYSTORE_PASSWORD: ${{ secrets.SA_KEYSTORE_PASSWORD }}
+          SA_KEY_ALIAS: ${{ secrets.SA_KEY_ALIAS }}
+          SA_KEY_PASSWORD: ${{ secrets.SA_KEY_PASSWORD }}
+        run: >-
+          ../.github/scripts/run-step.sh 'build release apk'
+          flutter build apk --release --build-number=${{ github.run_number }}
+      - name: Verify signature
+        if: steps.keystore.outputs.present == 'true'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i "SHA-256"
+      - uses: actions/upload-artifact@v4
+        if: steps.keystore.outputs.present == 'true'
+        with:
+          name: share-archive-release-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
   windows:
     name: Build Windows (debug)

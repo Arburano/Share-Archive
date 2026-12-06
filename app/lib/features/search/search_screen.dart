@@ -6,6 +6,7 @@ import '../../core/design/tokens.dart';
 import '../../vault/item.dart';
 import '../common/day_feed.dart';
 import '../common/kind_icon.dart';
+import '../common/l10n.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import 'local_search.dart';
@@ -42,62 +43,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final entries = ref.watch(itemsProvider).value ?? const <ItemEntry>[];
     final q = _query.text.trim();
+    final l10n = context.l10n;
 
+    // Results on top, the query bar at the bottom within thumb reach;
+    // it rides above the keyboard.
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                AppSpace.l,
-                AppSpace.gutter,
-                AppSpace.m,
-              ),
-              child: _ModeSwitch(
-                mode: _mode,
-                onChanged: (m) => setState(() {
-                  _mode = m;
-                  _asked = '';
-                }),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
-              child: TextField(
-                controller: _query,
-                style: AppType.body,
-                textInputAction: _mode == SearchMode.find
-                    ? TextInputAction.search
-                    : TextInputAction.send,
-                onSubmitted: (v) => setState(() => _asked = v.trim()),
-                decoration: InputDecoration(
-                  hintText: _mode == SearchMode.find
-                      ? 'Words from a title, text or link'
-                      : 'Ask about what you saved',
-                  prefixIcon: Icon(
-                    _mode == SearchMode.find
-                        ? AppIcons.magnifyingGlass
-                        : AppIcons.chatCircleText,
-                    color: AppColors.ash,
-                    size: 20,
-                  ),
-                  suffixIcon: q.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear',
-                          icon: const Icon(AppIcons.x, size: 18),
-                          color: AppColors.ash,
-                          onPressed: () {
-                            _query.clear();
-                            setState(() => _asked = '');
-                          },
-                        ),
-                ),
-              ),
-            ),
             Expanded(
               child: switch (_mode) {
                 SearchMode.find => _FindResults(entries: entries, query: q),
@@ -107,6 +62,77 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
               },
             ),
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: AppColors.black,
+                border: Border(
+                  top: BorderSide(color: AppColors.line, width: 0.5),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.l,
+                  AppSpace.m,
+                  AppSpace.l,
+                  AppSpace.m,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _ModeSwitch(
+                      mode: _mode,
+                      onChanged: (m) => setState(() {
+                        _mode = m;
+                        _asked = '';
+                      }),
+                    ),
+                    const SizedBox(height: AppSpace.s),
+                    TextField(
+                      controller: _query,
+                      style: AppType.body,
+                      textInputAction: _mode == SearchMode.find
+                          ? TextInputAction.search
+                          : TextInputAction.send,
+                      onSubmitted: (v) => setState(() => _asked = v.trim()),
+                      decoration: InputDecoration(
+                        hintText: _mode == SearchMode.find
+                            ? l10n.findHint
+                            : l10n.askHint,
+                        prefixIcon: Icon(
+                          _mode == SearchMode.find
+                              ? AppIcons.magnifyingGlass
+                              : AppIcons.chatCircleText,
+                          color: AppColors.ash,
+                          size: 20,
+                        ),
+                        suffixIcon: _mode == SearchMode.ask && q.isNotEmpty
+                            ? IconButton(
+                                tooltip: l10n.ask,
+                                icon: const Icon(
+                                  AppIcons.arrowUpFill,
+                                  size: 20,
+                                ),
+                                color: AppColors.white,
+                                onPressed: () => setState(() => _asked = q),
+                              )
+                            : q.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l10n.clear,
+                                icon: const Icon(AppIcons.x, size: 18),
+                                color: AppColors.ash,
+                                onPressed: () {
+                                  _query.clear();
+                                  setState(() => _asked = '');
+                                },
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -114,7 +140,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-/// Two text tabs; the active one is bright, the other is ash.
+/// Segmented toggle: Find | Ask. The active half is a graphite pill with
+/// bright text; it slides between halves.
 class _ModeSwitch extends StatelessWidget {
   const _ModeSwitch({required this.mode, required this.onChanged});
 
@@ -123,26 +150,75 @@ class _ModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(SearchMode m, String label) => Semantics(
-      selected: mode == m,
-      button: true,
-      child: GestureDetector(
-        onTap: () => onChanged(m),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.only(right: AppSpace.xl),
-          child: AnimatedDefaultTextStyle(
-            duration: AppMotion.fast,
-            style: AppType.screen.copyWith(
-              color: mode == m ? AppColors.paper : AppColors.ash,
+    final l10n = context.l10n;
+    final duration = AppMotion.reduced(context)
+        ? Duration.zero
+        : AppMotion.base;
+    Widget half(SearchMode m, IconData icon, String label) => Expanded(
+      child: Semantics(
+        selected: mode == m,
+        button: true,
+        child: GestureDetector(
+          onTap: () => onChanged(m),
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            height: 40,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: mode == m ? AppColors.white : AppColors.ash,
+                ),
+                const SizedBox(width: AppSpace.s),
+                AnimatedDefaultTextStyle(
+                  duration: duration,
+                  style: AppType.label.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: mode == m ? AppColors.paper : AppColors.ash,
+                  ),
+                  child: Text(label),
+                ),
+              ],
             ),
-            child: Text(label),
           ),
         ),
       ),
     );
-    return Row(
-      children: [tab(SearchMode.find, 'Find'), tab(SearchMode.ask, 'Ask')],
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.coal,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: duration,
+            curve: AppMotion.curve,
+            alignment: mode == SearchMode.find
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              child: Container(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.graphite,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              half(SearchMode.find, AppIcons.magnifyingGlass, l10n.find),
+              half(SearchMode.ask, AppIcons.sparkle, l10n.ask),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -156,18 +232,18 @@ class _FindResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (query.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: AppIcons.magnifyingGlassLight,
-        title: 'Search everything you saved',
-        body: 'Titles, text, notes, links and file names are searched.',
+        title: context.l10n.findEmptyTitle,
+        body: context.l10n.findEmptyBody,
       );
     }
     final found = findItems(entries, query);
     if (found.isEmpty) {
       return EmptyState(
         icon: AppIcons.magnifyingGlassLight,
-        title: 'No matches',
-        body: 'Nothing contains “$query”. Try fewer or shorter words.',
+        title: context.l10n.noMatchesTitle,
+        body: context.l10n.noMatchesBody(query),
       );
     }
     return CustomScrollView(
@@ -181,7 +257,7 @@ class _FindResults extends StatelessWidget {
           ),
           sliver: SliverToBoxAdapter(
             child: Text(
-              found.length == 1 ? '1 item' : '${found.length} items',
+              context.l10n.itemsCount(found.length),
               style: AppType.meta,
             ),
           ),
@@ -202,20 +278,18 @@ class _AskResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (question.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: AppIcons.chatCircleTextLight,
-        title: 'Ask your archive',
-        body:
-            'For example: “what did I save about auctions?” '
-            'You get the passages from your items that answer it best.',
+        title: context.l10n.askEmptyTitle,
+        body: context.l10n.askEmptyBody,
       );
     }
     final passages = passagesFor(entries, question);
     if (passages.isEmpty) {
       return EmptyState(
         icon: AppIcons.chatCircleTextLight,
-        title: 'Nothing in the archive covers this',
-        body: 'No saved item mentions the words of “$question”.',
+        title: context.l10n.askNothingTitle,
+        body: context.l10n.askNothingBody(question),
       );
     }
     return ListView(
@@ -226,11 +300,7 @@ class _AskResults extends StatelessWidget {
         AppSpace.huge,
       ),
       children: [
-        Text(
-          'Passages that match best. Written answers with citations '
-          'will appear here once AI search is set up.',
-          style: AppType.meta,
-        ),
+        Text(context.l10n.askPassagesNote, style: AppType.meta),
         const SizedBox(height: AppSpace.l),
         for (final (i, p) in passages.indexed) ...[
           _PassageTile(index: i + 1, passage: p),

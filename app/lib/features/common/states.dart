@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/tokens.dart';
+import 'l10n.dart';
 import '../../core/design/icons.dart';
 
 /// Empty screen that tells what to do next.
@@ -55,11 +56,14 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
     icon: AppIcons.warningCircleLight,
-    title: 'Something went wrong',
+    title: context.l10n.somethingWentWrong,
     body: message,
     action: onRetry == null
         ? null
-        : OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+        : OutlinedButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.tryAgain),
+          ),
   );
 }
 

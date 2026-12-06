@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/vault.dart';
 import 'capture_composer.dart';
+import '../common/l10n.dart';
 
 /// Opens the "+" sheet: link field, Paste, Attach files.
 Future<void> showCaptureSheet(BuildContext context) {
@@ -23,7 +24,7 @@ Future<void> showCaptureSheet(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Save to archive', style: AppType.screen),
+            Text(context.l10n.saveToArchive, style: AppType.screen),
             const SizedBox(height: AppSpace.l),
             CaptureComposer(
               autofocus: true,
@@ -47,11 +48,11 @@ void showSaveResult(BuildContext context, CreateResult result) {
   messenger.showSnackBar(
     SnackBar(
       content: Text(switch (result) {
-        Created() => 'Saved',
-        Duplicate() => 'Already saved',
+        Created() => context.l10n.saved,
+        Duplicate() => context.l10n.alreadySaved,
       }),
       action: SnackBarAction(
-        label: 'Open',
+        label: context.l10n.open,
         onPressed: () => context.push('/item/$id'),
       ),
     ),

@@ -15,6 +15,7 @@ import '../../vault/vault.dart';
 import '../common/kind_icon.dart';
 import '../common/providers.dart';
 import '../../core/design/icons.dart';
+import '../common/l10n.dart';
 
 /// A file waiting to be saved, with its size for display.
 class PendingFile {
@@ -74,7 +75,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final value = data?.text?.trim();
     if (value == null || value.isEmpty) {
-      setState(() => _error = 'Clipboard has no text.');
+      setState(() => _error = context.l10n.clipboardEmpty);
       return;
     }
     final current = _text.text.trim();
@@ -100,7 +101,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
     setState(() {
       _files.addAll(added);
       _error = added.length < picked.length
-          ? 'Some files could not be read.'
+          ? context.l10n.someFilesUnreadable
           : null;
     });
   }
@@ -142,7 +143,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
           );
       widget.onSaved(result);
     } on Exception catch (e) {
-      setState(() => _error = 'Not saved: $e');
+      setState(() => _error = context.l10n.notSaved('$e'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -151,6 +152,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
   @override
   Widget build(BuildContext context) {
     final projects = ref.watch(projectsProvider).value ?? const [];
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,9 +164,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
           maxLines: 8,
           keyboardType: TextInputType.multiline,
           style: AppType.body,
-          decoration: const InputDecoration(
-            hintText: 'Paste a link or write something',
-          ),
+          decoration: InputDecoration(hintText: l10n.captureHint),
         ),
         const SizedBox(height: AppSpace.m),
         Row(
@@ -173,7 +173,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
               child: OutlinedButton.icon(
                 onPressed: _paste,
                 icon: const Icon(AppIcons.clipboardText, size: 20),
-                label: const Text('Paste'),
+                label: Text(l10n.paste),
               ),
             ),
             const SizedBox(width: AppSpace.s),
@@ -181,7 +181,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
               child: OutlinedButton.icon(
                 onPressed: _attach,
                 icon: const Icon(AppIcons.paperclip, size: 20),
-                label: const Text('Attach files'),
+                label: Text(l10n.attachFiles),
               ),
             ),
           ],
@@ -203,7 +203,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
             minLines: 1,
             maxLines: 3,
             style: AppType.body,
-            decoration: const InputDecoration(hintText: 'Why you saved this'),
+            decoration: InputDecoration(hintText: l10n.noteHint),
           ).animate().fadeIn(duration: AppMotion.fast)
         else
           Align(
@@ -211,7 +211,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
             child: TextButton.icon(
               onPressed: () => setState(() => _showNote = true),
               icon: const Icon(AppIcons.notePencil, size: 18),
-              label: const Text('Add a note'),
+              label: Text(l10n.addNote),
             ),
           ),
         if (projects.isNotEmpty) ...[
@@ -222,7 +222,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
               scrollDirection: Axis.horizontal,
               children: [
                 _TopicChip(
-                  label: 'Auto topic',
+                  label: l10n.autoTopic,
                   selected: _projectId == null,
                   onTap: () => setState(() => _projectId = null),
                 ),
@@ -251,7 +251,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
                     color: AppColors.black,
                   ),
                 )
-              : const Text('Save'),
+              : Text(l10n.save),
         ),
       ],
     );
@@ -289,7 +289,7 @@ class _FileLine extends StatelessWidget {
           Text(formatBytes(file.bytes), style: AppType.meta),
           IconButton(
             onPressed: onRemove,
-            tooltip: 'Remove',
+            tooltip: context.l10n.remove,
             icon: const Icon(AppIcons.x, size: 18),
             color: AppColors.ash,
           ),

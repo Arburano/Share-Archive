@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,19 +9,29 @@ import '../../platform/share_bridge.dart';
 import '../../vault/item.dart';
 import '../../vault/project.dart';
 import '../../vault/vault.dart';
+import '../settings/settings_state.dart';
 
-/// Location of `Inbox/`. For now an app-owned folder; choosing a shared
-/// folder (SAF / folder picker) is task M0-06.
-final inboxDirProvider = FutureProvider<Directory>((ref) async {
+/// The app-private default for `Inbox/`, used until a folder is chosen in
+/// Settings.
+Future<Directory> defaultInboxDir() async {
   final docs = await getApplicationDocumentsDirectory();
-  final dir = Directory(p.join(docs.path, 'ShareArchive', 'Inbox'));
+  return Directory(p.join(docs.path, 'ShareArchive', 'Inbox'));
+}
+
+/// Location of `Inbox/`: the folder chosen in Settings, or the default.
+final inboxDirProvider = FutureProvider<Directory>((ref) async {
+  final chosen = (await ref.watch(settingsProvider.future)).inboxPath;
+  final dir = chosen == null ? await defaultInboxDir() : Directory(chosen);
   await dir.create(recursive: true);
   return dir;
 });
 
-final vaultProvider = FutureProvider<Vault>(
-  (ref) async => Vault(await ref.watch(inboxDirProvider.future)),
-);
+final vaultProvider = FutureProvider<Vault>((ref) async {
+  final vault = Vault(await ref.watch(inboxDirProvider.future));
+  // Items stay in the trash for 30 days (docs/data-model.md).
+  unawaited(vault.purgeExpiredTrash().catchError((Object _) => 0));
+  return vault;
+});
 
 final shareBridgeProvider = Provider<ShareBridge>((ref) => ShareBridge());
 
@@ -62,6 +73,7 @@ class ItemsNotifier extends AsyncNotifier<List<ItemEntry>> {
   Future<void> delete(String id) async {
     await (await _vault).deleteItem(id);
     await reload();
+    ref.invalidate(trashProvider);
   }
 }
 
@@ -101,4 +113,33 @@ ItemEntry? findEntry(List<ItemEntry> entries, String id) {
     if (e.item.id == id) return e;
   }
   return null;
+}
+
+/// Items in the trash, most recently deleted first.
+final trashProvider = AsyncNotifierProvider<TrashNotifier, List<ItemEntry>>(
+  TrashNotifier.new,
+);
+
+class TrashNotifier extends AsyncNotifier<List<ItemEntry>> {
+  Future<Vault> get _vault => ref.read(vaultProvider.future);
+
+  @override
+  Future<List<ItemEntry>> build() async =>
+      (await ref.watch(vaultProvider.future)).listTrash();
+
+  Future<void> restore(String id) async {
+    await (await _vault).restoreItem(id);
+    state = AsyncData(await (await _vault).listTrash());
+    await ref.read(itemsProvider.notifier).reload();
+  }
+
+  Future<void> purge(String id) async {
+    await (await _vault).purgeItem(id);
+    state = AsyncData(await (await _vault).listTrash());
+  }
+
+  Future<void> empty() async {
+    await (await _vault).emptyTrash();
+    state = const AsyncData([]);
+  }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design/tokens.dart';
 import '../../vault/project.dart';
 import '../common/providers.dart';
+import '../common/l10n.dart';
 
 /// Asks for a name and a description and creates `projects/<slug>.json`.
 Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
@@ -12,7 +13,7 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
   return showDialog<Project>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('New topic'),
+      title: Text(context.l10n.newTopic),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -21,7 +22,7 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
             autofocus: true,
             style: AppType.body,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Name'),
+            decoration: InputDecoration(hintText: context.l10n.topicNameHint),
           ),
           const SizedBox(height: AppSpace.m),
           TextField(
@@ -29,8 +30,8 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
             style: AppType.body,
             minLines: 2,
             maxLines: 4,
-            decoration: const InputDecoration(
-              hintText: 'What belongs here (helps AI sort items later)',
+            decoration: InputDecoration(
+              hintText: context.l10n.topicDescriptionHint,
             ),
           ),
         ],
@@ -38,7 +39,7 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         ListenableBuilder(
           listenable: name,
@@ -51,7 +52,7 @@ Future<Project?> showNewTopicDialog(BuildContext context, WidgetRef ref) {
                         .create(name.text, description: description.text);
                     if (ctx.mounted) Navigator.pop(ctx, p);
                   },
-            child: const Text('Create topic'),
+            child: Text(context.l10n.createTopic),
           ),
         ),
       ],
