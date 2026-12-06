@@ -40,6 +40,8 @@ app/python/          (буде) Python-скрипти, що запускають
 **Dart / Flutter**
 - Flutter stable, Dart 3, null safety, `flutter_lints` + `very_good_analysis`-стиль; `dart format` обов'язковий.
 - Стан: Riverpod. Навігація: go_router. HTTP: dio. БД: drift.
+- Material-віджети — з пакета `material_ui` (`package:material_ui/material_ui.dart`); `package:flutter/material.dart` застарів з Flutter 3.47 і ламає `flutter analyze`. Для базових речей (`runApp`, `Widget`) — `package:flutter/widgets.dart`.
+- CI (`.github/workflows/ci.yml`) при помилці публікує хвіст виводу кроку як анотацію check-run — її видно через `gh api repos/Arburano/share-archive/check-runs/<id>/annotations` без доступу до логів.
 - Структура `app/lib/`: `core/`, `vault/` (файли Inbox), `index/` (drift, FTS, вектори), `providers/` (зовнішні API), `pipeline/` (черга і кроки обробки), `features/<name>/` (UI + логіка фічі). Залежності йдуть лише вниз: `features → pipeline → providers/index/vault → core`.
 - Помилки — типізовані (`sealed class`), без `catch (e) {}` без логування.
 - Час — UTC в ISO 8601. ID — UUIDv7.

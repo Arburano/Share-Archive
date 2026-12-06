@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  check:
+    name: Format, analyze, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - name: Pub get
+        run: ../.github/scripts/run-step.sh 'pub get' flutter pub get
+      - name: Format
+        run: ../.github/scripts/run-step.sh 'dart format' bash -c 'dart format . && git diff --exit-code -U1 -- .'
+      - name: Analyze
+        run: ../.github/scripts/run-step.sh 'flutter analyze' flutter analyze
+      - name: Test
+        run: ../.github/scripts/run-step.sh 'flutter test' flutter test
+
+  android:
+    name: Build debug APK
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build APK
+        run: ../.github/scripts/run-step.sh 'build apk' flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: share-archive-debug-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
+  windows:
+    name: Build Windows (debug)
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build Windows
+        shell: bash
+        run: ../.github/scripts/run-step.sh 'build windows' flutter build windows --debug
