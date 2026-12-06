@@ -20,7 +20,8 @@ val releaseStoreFile = signingValue("storeFile", "SA_KEYSTORE_PATH")
 
 android {
     namespace = "com.arburano.share_archive"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android needs API 37; flutter default is 36.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
