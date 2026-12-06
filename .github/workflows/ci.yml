@@ -103,22 +103,24 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
-          "$ANDROID_HOME/build-tools/"*/apksigner verify --print-certs "$APK" | tee verify-signature.txt
+          APKSIGNER_JAR=$(ls -1 "$ANDROID_HOME"/build-tools/*/lib/apksigner.jar | tail -1)
+          java -jar "$APKSIGNER_JAR" verify --print-certs "$APK" | tee verify-signature.txt
           {
             echo "### Release APK"
             echo
             echo "- Size: $(du -h "$APK" | cut -f1)"
             echo "- versionCode: $GITHUB_RUN_NUMBER"
             echo
-            '```'
+            echo '```'
             cat verify-signature.txt
-            '```'
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: steps.signing.outputs.available == 'true'
+        if: steps.signing.outputs.available == 'true' && !cancelled()
         with:
           name: share-archive-release-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: ignore
           retention-days: 14
 
   windows:
