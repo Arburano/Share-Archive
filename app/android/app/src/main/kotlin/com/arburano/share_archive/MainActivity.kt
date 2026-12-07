@@ -22,6 +22,10 @@ class MainActivity : FlutterActivity(), ShareHostApi {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         ShareHostApi.setUp(messenger, this)
         flutterApi = ShareFlutterApi(messenger)
+        DownloaderHostApi.setUp(
+            messenger,
+            Downloader(applicationContext, DownloaderFlutterApi(messenger)),
+        )
         if (ShareIntents.isShare(intent)) {
             pendingIntent = intent
             createdForShare = true

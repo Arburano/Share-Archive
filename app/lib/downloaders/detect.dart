@@ -86,3 +86,30 @@ Uri canonicalizeUrl(Uri url) {
     queryParameters: params.isEmpty ? null : params,
   );
 }
+
+/// Hosts of video and audio sites yt-dlp handles, beyond the platforms
+/// above (they are saved as `web` / `link`).
+const _ytDlpHosts = {
+  'vimeo.com', 'twitch.tv', 'soundcloud.com', 'dailymotion.com', //
+  'facebook.com', 'fb.watch', 'bilibili.com', 'rumble.com', 'ted.com',
+  'coub.com', 'streamable.com', 'loom.com', 'kick.com', 'bandcamp.com',
+  'mixcloud.com', 'threads.net', 'threads.com', 'bsky.app', 'vk.com',
+  'vkvideo.ru', 'ok.ru', 'odysee.com', 'archive.org',
+};
+
+/// Whether `fetch` should try yt-dlp first (videos, reels, posts with
+/// media); pages without a video fall back to the page fetcher.
+bool prefersYtDlp(Uri url) {
+  final platform = detectSource(url).platform;
+  if (const {
+    'youtube',
+    'tiktok',
+    'instagram',
+    'x',
+    'reddit',
+  }.contains(platform)) {
+    return true;
+  }
+  final host = url.host.toLowerCase().replaceFirst(RegExp(r'^(www|m)\.'), '');
+  return _ytDlpHosts.any((h) => host == h || host.endsWith('.$h'));
+}

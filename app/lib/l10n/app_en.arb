@@ -307,7 +307,7 @@
     }
   },
   "retry": "Retry",
-  "enrichWaitingContent": "AI summary will appear once the page is downloaded",
+  "enrichWaitingContent": "AI summary will appear once the page or video is downloaded",
   "enrichWaitingQuota": "AI summary waits for the free limit to reset",
   "enrichSkipped": "Not sent to AI: the topic is local-only",
   "privateTopic": "Private topic",
@@ -449,5 +449,78 @@
       }
     }
   },
-  "sourcesHelp": "Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read."
+  "sourcesHelp": "Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.",
+  "enrichWaitingTranscript": "AI summary will appear after the transcript",
+  "enrichNeedsContent": "Nothing to summarize yet",
+  "fetchRunning": "Downloading…{percent}",
+  "@fetchRunning": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "fetchQueued": "Download: queued",
+  "fetchWaitingWifi": "The video waits for Wi-Fi",
+  "downloadNow": "Download now",
+  "fetchFailed": "Download failed: {error}",
+  "@fetchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeRunning": "Transcribing…{percent}",
+  "@transcribeRunning": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeWaitingQuota": "Transcript waits for the free Groq limit to reset",
+  "transcribeFailed": "Transcription failed: {error}",
+  "@transcribeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeNoKey": "Add a free Groq key in Settings to get a transcript",
+  "transcribeNoSpeech": "No speech found",
+  "videoDescription": "Video description",
+  "downloadedText": "Downloaded text",
+  "transcript": "Transcript",
+  "showAll": "Show all",
+  "showLess": "Show less",
+  "videos": "Videos",
+  "videosNote": "Links to YouTube, TikTok, Instagram, X and Reddit are downloaded with yt-dlp: description, subtitles, preview and the video itself (up to 720p). Speech without subtitles is transcribed by Groq Whisper (free key).",
+  "videoDownload": "Download videos",
+  "videoModeOff": "Never (text only)",
+  "videoModeWifi": "On Wi-Fi only",
+  "videoModeAlways": "Always",
+  "videoModeOffNote": "Description, subtitles and preview are still saved",
+  "videoModeWifiNote": "On mobile data videos wait; tap Download now on an item to override",
+  "videoModeAlwaysNote": "Also on mobile data",
+  "downloaderVersion": "Downloader (yt-dlp)",
+  "downloaderUpdate": "Update downloader",
+  "downloaderUpdated": "Downloader: {version}",
+  "@downloaderUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderUpdateFailed": "Could not update: {error}",
+  "@downloaderUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderUnavailable": "Video download works on Android only"
 }

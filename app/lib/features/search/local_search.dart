@@ -12,7 +12,7 @@ List<String> tokenize(String s) => RegExp(
 
 String _haystack(ItemEntry e) => [
   e.title ?? '',
-  e.text,
+  e.fullText,
   e.item.userNote ?? '',
   e.item.url ?? '',
   e.item.aiSummary ?? '',
@@ -77,7 +77,7 @@ List<Passage> passagesFor(
   for (final e in entries) {
     final paragraphs = [
       if (e.title != null) e.title!,
-      ...e.text.split(RegExp(r'\n\s*\n')),
+      ...e.fullText.split(RegExp(r'\n\s*\n')),
       if (e.item.userNote != null) e.item.userNote!,
     ].map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
     Passage? best;

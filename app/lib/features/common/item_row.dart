@@ -31,7 +31,9 @@ class ItemRow extends ConsumerWidget {
     final title = entry.title;
     final preview = entry.preview;
     final previewLines = title == null ? 5 : 3;
-    final image = item.media.where((m) => m.isImage).firstOrNull;
+    final image =
+        item.media.where((m) => m.role == 'thumbnail').firstOrNull ??
+        item.media.where((m) => m.isImage).firstOrNull;
 
     final meta = <String>[
       timeLabel(item.createdAt),

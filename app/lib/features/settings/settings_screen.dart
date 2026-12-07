@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/dates.dart';
 import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
+import '../../downloaders/video_downloader.dart';
 import '../../platform/storage_access.dart';
 import '../../providers/gemini/gemini_llm.dart';
 import '../../providers/secrets.dart';
@@ -62,6 +63,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => _editKey(context, ref, s, hasKey: keys[s] ?? false),
             ),
           const _AiSection(),
+          const _VideoSection(),
           _Section(l10n.storage),
           _Row(
             icon: AppIcons.folderSimple,
@@ -607,6 +609,127 @@ class _AiSection extends ConsumerWidget {
                     : null,
                 onTap: () {
                   ref.read(settingsProvider.notifier).setGeminiModel(m.id);
+                  Navigator.pop(ctx);
+                },
+              ),
+            const SizedBox(height: AppSpace.l),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// yt-dlp version; preparing it may update it (at most every 3 days).
+final ytDlpVersionProvider = FutureProvider<String>(
+  (ref) => ref.watch(videoDownloaderProvider).version(),
+);
+
+class _VideoSection extends ConsumerStatefulWidget {
+  const _VideoSection();
+
+  @override
+  ConsumerState<_VideoSection> createState() => _VideoSectionState();
+}
+
+class _VideoSectionState extends ConsumerState<_VideoSection> {
+  bool _updating = false;
+  String? _message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final mode = ref.watch(videoModeProvider).value ?? VideoMode.wifi;
+    final downloader = ref.watch(videoDownloaderProvider);
+    final version = downloader.available
+        ? ref.watch(ytDlpVersionProvider)
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Section(l10n.videos),
+        _Note(l10n.videosNote),
+        _Row(
+          icon: AppIcons.videoCamera,
+          title: l10n.videoDownload,
+          subtitle: _modeNote(l10n, mode),
+          value: _modeName(l10n, mode),
+          onTap: () => _chooseMode(context, mode),
+        ),
+        _Row(
+          icon: _updating ? AppIcons.circleNotch : AppIcons.downloadSimple,
+          title: l10n.downloaderUpdate,
+          subtitle:
+              _message ??
+              (!downloader.available
+                  ? l10n.downloaderUnavailable
+                  : switch (version) {
+                      AsyncData(:final value) when value.isNotEmpty =>
+                        l10n.downloaderUpdated(value),
+                      AsyncError(:final error) => l10n.downloaderUpdateFailed(
+                        '$error',
+                      ),
+                      _ => l10n.downloaderVersion,
+                    }),
+          onTap: !downloader.available || _updating ? null : _update,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _update() async {
+    final l10n = context.l10n;
+    setState(() => _updating = true);
+    String message;
+    try {
+      message = l10n.downloaderUpdated(
+        await ref.read(videoDownloaderProvider).update(),
+      );
+      ref.invalidate(ytDlpVersionProvider);
+    } on Object catch (e) {
+      message = l10n.downloaderUpdateFailed('$e');
+    }
+    if (mounted) {
+      setState(() {
+        _updating = false;
+        _message = message;
+      });
+    }
+  }
+
+  static String _modeName(AppLocalizations l10n, VideoMode m) => switch (m) {
+    VideoMode.off => l10n.videoModeOff,
+    VideoMode.wifi => l10n.videoModeWifi,
+    VideoMode.always => l10n.videoModeAlways,
+  };
+
+  static String _modeNote(AppLocalizations l10n, VideoMode m) => switch (m) {
+    VideoMode.off => l10n.videoModeOffNote,
+    VideoMode.wifi => l10n.videoModeWifiNote,
+    VideoMode.always => l10n.videoModeAlwaysNote,
+  };
+
+  Future<void> _chooseMode(BuildContext context, VideoMode current) async {
+    final l10n = context.l10n;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final m in VideoMode.values)
+              ListTile(
+                title: Text(_modeName(l10n, m), style: AppType.title),
+                subtitle: Text(
+                  _modeNote(l10n, m),
+                  style: AppType.meta.copyWith(color: AppColors.smoke),
+                ),
+                trailing: m == current
+                    ? const Icon(AppIcons.check, color: AppColors.white)
+                    : null,
+                onTap: () {
+                  ref.read(settingsProvider.notifier).setVideoMode(m.name);
                   Navigator.pop(ctx);
                 },
               ),

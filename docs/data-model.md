@@ -24,13 +24,14 @@ Inbox/
         item.json                 # item.schema.json — метадані, статуси, AI-шари
         note.md                   # людиночитана версія: заголовок, саммарі, текст
         raw.txt                   # оригінальний текст із Share (незмінний)
-        transcript.vtt            # якщо є аудіо/відео
+        content.md                # текст сторінки або опис відео від fetch (перезаписується)
+        transcript.vtt            # якщо є аудіо/відео (субтитри або Groq)
         ocr.md                    # якщо був OCR
         chunks.jsonl              # фрагменти для пошуку: {idx, text, tStart?, tEnd?}
         embeddings.bin            # вектори фрагментів (формат нижче)
         media/
-          video.mp4 | img_1.jpg | audio.opus | thumb.jpg
-        source.info.json          # сирі метадані від yt-dlp / gallery-dl / TDLib
+          video.mp4 | img_1.jpg | audio.opus | thumb.jpg | subs.uk.vtt
+        source.info.json          # сирі метадані від yt-dlp / сторінки (пишеться один раз)
         factcheck.json            # AI-шар: результат «Fact check» (перераховується)
   queue/
     <uuidv7>.json                 # задачі для іншого пристрою (напр. runOn: pc)
@@ -47,7 +48,7 @@ Inbox/
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "019a8c3e-7b2d-7c41-9e5a-3f1b2c4d5e6f",
   "createdAt": "2026-12-05T18:20:11Z",
   "createdOn": "phone",
@@ -56,8 +57,16 @@ Inbox/
     "platform": "tiktok",
     "url": "https://www.tiktok.com/@user/video/123",
     "author": "@user",
-    "publishedAt": "2026-12-01T10:00:00Z"
+    "publishedAt": "2026-12-01T10:00:00Z",
+    "title": "Blind auction round",
+    "durationSec": 61,
+    "language": "uk"
   },
+  "media": [
+    { "file": "media/video.mp4", "sha256": "…", "mime": "video/mp4", "bytes": 4810233, "role": "video", "durationSec": 61 },
+    { "file": "media/thumb.jpg", "sha256": "…", "mime": "image/jpeg", "bytes": 48120, "role": "thumbnail" },
+    { "file": "media/subs.uk.vtt", "sha256": "…", "mime": "text/vtt", "bytes": 2210, "role": "subtitles" }
+  ],
   "userNote": "ідея для раунду",
   "status": {
     "fetch": "done",
@@ -92,6 +101,8 @@ Inbox/
 - Кожне змінюване поле верхнього рівня має відмітку часу в `fields` — для злиття конфліктів ([sync.md](sync.md)).
 - `status.<step>`: `pending | running | done | failed | skipped | needs_review | waiting_quota | waiting_pc`.
 - Видалення — `deletedAt` + перенесення в `trash/`.
+- **Версія 2** (крок `fetch`): необов'язкові `source.title`, `source.durationSec`, `source.language` і `media[].role` (`video | audio | thumbnail | subtitles | image` — файли, які додав `fetch`; у файлів від користувача `role` нема). Файли v1 читаються без міграції: нові поля просто відсутні; при наступному записі `schemaVersion` стає 2.
+- `content.md` і `transcript.vtt` — похідні шари: `fetch` / `transcribe` перезаписують їх при повторі, а `enrich` після цього знову стає `pending`.
 
 ## `project.json`
 

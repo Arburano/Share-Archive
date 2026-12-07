@@ -40,6 +40,15 @@ final class BadResponse extends ProviderError {
   const BadResponse(super.message);
 }
 
+/// A downloader (yt-dlp, page fetch) got nothing usable for this URL:
+/// private, removed, not a video, unsupported. Retried only with backoff.
+final class DownloadFailed extends ProviderError {
+  const DownloadFailed(super.message, {this.noVideo = false});
+
+  /// The page exists but has no video (an image post, a text tweet).
+  final bool noVideo;
+}
+
 /// Text generation (Gemini Flash; Mistral as a fallback later).
 abstract interface class Llm {
   /// Model id, recorded next to generated data.

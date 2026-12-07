@@ -33,7 +33,7 @@ void main() {
     final json =
         jsonDecode(File(p.join(item.dirPath, 'item.json')).readAsStringSync())
             as Map<String, Object?>;
-    expect(json['schemaVersion'], 1);
+    expect(json['schemaVersion'], 2);
     expect(json['createdOn'], 'phone');
     expect(
       File(p.join(item.dirPath, 'raw.txt')).readAsStringSync(),

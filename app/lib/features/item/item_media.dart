@@ -1,0 +1,287 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_filex/open_filex.dart';
+
+import '../../core/design/icons.dart';
+import '../../core/design/tokens.dart';
+import '../../pipeline/enrich.dart';
+import '../../pipeline/transcribe.dart';
+import '../../vault/item.dart';
+import '../common/l10n.dart';
+import '../common/pipeline.dart';
+
+/// The downloaded video (or the page's preview image) at the top of an item.
+class ItemCover extends StatelessWidget {
+  const ItemCover({required this.item, super.key});
+
+  final Item item;
+
+  static MediaFile? videoOf(Item item) =>
+      item.media.where((m) => m.isVideo).firstOrNull;
+
+  static MediaFile? thumbnailOf(Item item) =>
+      item.media.where((m) => m.role == 'thumbnail').firstOrNull;
+
+  @override
+  Widget build(BuildContext context) {
+    final video = videoOf(item);
+    final thumb = thumbnailOf(item);
+    if (video == null && thumb == null) return const SizedBox.shrink();
+    final image = thumb == null
+        ? Container(color: AppColors.coal)
+        : Image.file(
+            File(thumb.absolutePath),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Container(color: AppColors.coal),
+          );
+    final duration = item.durationSec;
+    final cover = ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            image,
+            if (video != null) ...[
+              const Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0x99000000),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpace.l),
+                    child: Icon(
+                      AppIcons.playFill,
+                      size: 28,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
+              ),
+              if (duration != null)
+                Positioned(
+                  right: AppSpace.s,
+                  bottom: AppSpace.s,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC000000),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      formatDuration(duration),
+                      style: AppType.meta.copyWith(color: AppColors.white),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (video == null) return cover;
+    return GestureDetector(
+      onTap: () => OpenFilex.open(video.absolutePath, type: video.mime),
+      child: cover,
+    );
+  }
+}
+
+/// `1:05`, `1:02:05`.
+String formatDuration(num seconds) {
+  final s = seconds.round();
+  final h = s ~/ 3600;
+  final m = (s % 3600) ~/ 60;
+  final sec = (s % 60).toString().padLeft(2, '0');
+  return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$sec' : '$m:$sec';
+}
+
+/// A long text (downloaded page, transcript) folded to a few lines.
+class FoldedText extends StatefulWidget {
+  const FoldedText({
+    required this.title,
+    required this.text,
+    this.lines = 8,
+    super.key,
+  });
+
+  final String title;
+  final String text;
+  final int lines;
+
+  @override
+  State<FoldedText> createState() => _FoldedTextState();
+}
+
+class _FoldedTextState extends State<FoldedText> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final long =
+        widget.text.length > 600 ||
+        '\n'.allMatches(widget.text).length > widget.lines;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.title, style: AppType.title),
+          const SizedBox(height: AppSpace.s),
+          Text(
+            widget.text,
+            style: AppType.body,
+            maxLines: _open || !long ? null : widget.lines,
+            overflow: _open || !long ? null : TextOverflow.fade,
+          ),
+          if (long)
+            TextButton(
+              onPressed: () => setState(() => _open = !_open),
+              child: Text(_open ? context.l10n.showLess : context.l10n.showAll),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Body of `content.md` without its first `# title` line (shown above).
+String fetchedBody(String markdown) {
+  final lines = markdown.split('\n');
+  if (lines.isNotEmpty && lines.first.startsWith('# ')) lines.removeAt(0);
+  return lines.join('\n').trim();
+}
+
+/// What each pipeline step is doing with this item: downloading (with
+/// progress), waiting for Wi-Fi, failed (with Retry), and so on.
+class ItemSteps extends ConsumerWidget {
+  const ItemSteps({required this.entry, super.key});
+
+  final ItemEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final item = entry.item;
+    final progress = ref.watch(downloadProgressProvider)[item.id];
+    final metered = ref.watch(meteredProvider);
+    final pipeline = ref.read(pipelineProvider.notifier);
+    String? error(String step) => item.errors[step];
+    String pct() => progress == null ? '' : ' ${progress.round()}%';
+
+    final lines = <Widget>[];
+    void add(String text, {String? action, VoidCallback? onAction}) {
+      lines.add(_StepLine(text: text, action: action, onAction: onAction));
+    }
+
+    switch (item.status['fetch']) {
+      case 'running':
+        add(l10n.fetchRunning(pct()));
+      case 'pending' when metered && item.url != null:
+        add(
+          l10n.fetchWaitingWifi,
+          action: l10n.downloadNow,
+          onAction: () => pipeline.downloadNow(item.id),
+        );
+      case 'pending' when item.url != null:
+        add(l10n.fetchQueued);
+      case 'failed':
+        add(
+          l10n.fetchFailed(error('fetch') ?? '?'),
+          action: l10n.retry,
+          onAction: () => pipeline.retry(item.id, step: 'fetch'),
+        );
+    }
+
+    final transcribe = item.status['transcribe'];
+    switch (transcribe) {
+      case 'running':
+        add(l10n.transcribeRunning(pct()));
+      case 'waiting_quota':
+        add(l10n.transcribeWaitingQuota);
+      case 'failed':
+        add(
+          l10n.transcribeFailed(error('transcribe') ?? '?'),
+          action: l10n.retry,
+          onAction: () => pipeline.retry(item.id, step: 'transcribe'),
+        );
+      case 'skipped' when error('transcribe') == TranscribeRunner.noKey:
+        add(l10n.transcribeNoKey);
+      case 'skipped' when error('transcribe') == TranscribeRunner.noSpeech:
+        add(l10n.transcribeNoSpeech);
+    }
+
+    final enrich = item.status['enrich'];
+    switch (enrich) {
+      case 'failed':
+        add(
+          l10n.enrichFailed(error('enrich') ?? '?'),
+          action: l10n.retry,
+          onAction: () => pipeline.retry(item.id),
+        );
+      case 'waiting_quota':
+        add(l10n.enrichWaitingQuota);
+      case 'skipped':
+        add(l10n.enrichSkipped);
+      case 'pending':
+        switch (EnrichStep.readiness(entry)) {
+          case EnrichReadiness.waitingForDownload:
+            add(l10n.enrichWaitingContent);
+          case EnrichReadiness.waitingForTranscript:
+            add(l10n.enrichWaitingTranscript);
+          case EnrichReadiness.needsContent:
+            add(l10n.enrichNeedsContent);
+          case EnrichReadiness.ready:
+            break;
+        }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(_summary(l10n, item.status), style: AppType.meta),
+        ...lines,
+      ],
+    );
+  }
+
+  static String _summary(AppLocalizations l10n, Map<String, String> status) {
+    if (status.isEmpty) return l10n.processingNotStarted;
+    final pending = status.values.where((s) => s == 'pending').length;
+    if (pending == status.length) return l10n.processingQueued;
+    final done = status.values.where((s) => s == 'done' || s == 'skipped');
+    return l10n.processingSteps(done.length, status.length);
+  }
+}
+
+class _StepLine extends StatelessWidget {
+  const _StepLine({required this.text, this.action, this.onAction});
+
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.s),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: AppType.meta.copyWith(color: AppColors.smoke),
+          ),
+        ),
+        if (action != null)
+          TextButton(onPressed: onAction, child: Text(action!)),
+      ],
+    ),
+  );
+}

@@ -32,6 +32,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   xml: ^7.2.0
+  html: ^0.15.7
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4

@@ -1028,7 +1028,7 @@ abstract class AppLocalizations {
   /// No description provided for @enrichWaitingContent.
   ///
   /// In en, this message translates to:
-  /// **'AI summary will appear once the page is downloaded'**
+  /// **'AI summary will appear once the page or video is downloaded'**
   String get enrichWaitingContent;
 
   /// No description provided for @enrichWaitingQuota.
@@ -1504,6 +1504,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.'**
   String get sourcesHelp;
+
+  /// No description provided for @enrichWaitingTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary will appear after the transcript'**
+  String get enrichWaitingTranscript;
+
+  /// No description provided for @enrichNeedsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to summarize yet'**
+  String get enrichNeedsContent;
+
+  /// No description provided for @fetchRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…{percent}'**
+  String fetchRunning(String percent);
+
+  /// No description provided for @fetchQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Download: queued'**
+  String get fetchQueued;
+
+  /// No description provided for @fetchWaitingWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'The video waits for Wi-Fi'**
+  String get fetchWaitingWifi;
+
+  /// No description provided for @downloadNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Download now'**
+  String get downloadNow;
+
+  /// No description provided for @fetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String fetchFailed(String error);
+
+  /// No description provided for @transcribeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…{percent}'**
+  String transcribeRunning(String percent);
+
+  /// No description provided for @transcribeWaitingQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript waits for the free Groq limit to reset'**
+  String get transcribeWaitingQuota;
+
+  /// No description provided for @transcribeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription failed: {error}'**
+  String transcribeFailed(String error);
+
+  /// No description provided for @transcribeNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a free Groq key in Settings to get a transcript'**
+  String get transcribeNoKey;
+
+  /// No description provided for @transcribeNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech found'**
+  String get transcribeNoSpeech;
+
+  /// No description provided for @videoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Video description'**
+  String get videoDescription;
+
+  /// No description provided for @downloadedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded text'**
+  String get downloadedText;
+
+  /// No description provided for @transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get transcript;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get videos;
+
+  /// No description provided for @videosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Links to YouTube, TikTok, Instagram, X and Reddit are downloaded with yt-dlp: description, subtitles, preview and the video itself (up to 720p). Speech without subtitles is transcribed by Groq Whisper (free key).'**
+  String get videosNote;
+
+  /// No description provided for @videoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download videos'**
+  String get videoDownload;
+
+  /// No description provided for @videoModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Never (text only)'**
+  String get videoModeOff;
+
+  /// No description provided for @videoModeWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi only'**
+  String get videoModeWifi;
+
+  /// No description provided for @videoModeAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get videoModeAlways;
+
+  /// No description provided for @videoModeOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Description, subtitles and preview are still saved'**
+  String get videoModeOffNote;
+
+  /// No description provided for @videoModeWifiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On mobile data videos wait; tap Download now on an item to override'**
+  String get videoModeWifiNote;
+
+  /// No description provided for @videoModeAlwaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Also on mobile data'**
+  String get videoModeAlwaysNote;
+
+  /// No description provided for @downloaderVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloader (yt-dlp)'**
+  String get downloaderVersion;
+
+  /// No description provided for @downloaderUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloader'**
+  String get downloaderUpdate;
+
+  /// No description provided for @downloaderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloader: {version}'**
+  String downloaderUpdated(String version);
+
+  /// No description provided for @downloaderUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update: {error}'**
+  String downloaderUpdateFailed(String error);
+
+  /// No description provided for @downloaderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video download works on Android only'**
+  String get downloaderUnavailable;
 }
 
 class _AppLocalizationsDelegate

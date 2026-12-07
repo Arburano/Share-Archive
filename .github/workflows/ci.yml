@@ -56,12 +56,14 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Build APK
-        run: ../.github/scripts/run-step.sh 'build apk' flutter build apk --debug
+        run: ../.github/scripts/run-step.sh 'build apk' flutter build apk --debug --split-per-abi --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: share-archive-debug-apk
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
           retention-days: 14
+      # yt-dlp + ffmpeg add ~50 MB per ABI: one APK per ABI keeps the
+      # download near 70 MB (arm64 fits almost every phone).
       # Signed release APK, only when the keystore secrets are set
       # (see docs/signing.md). Installs over earlier signed builds.
       - name: Decode keystore
@@ -85,17 +87,24 @@ jobs:
           SA_KEY_PASSWORD: ${{ secrets.SA_KEY_PASSWORD }}
         run: >-
           ../.github/scripts/run-step.sh 'build release apk'
-          flutter build apk --release --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
       - name: Verify signature
         if: steps.keystore.outputs.present == 'true'
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i "SHA-256"
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@v4
         if: steps.keystore.outputs.present == 'true'
         with:
           name: share-archive-release-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          retention-days: 30
+      # Older 32-bit phones only.
+      - uses: actions/upload-artifact@v4
+        if: steps.keystore.outputs.present == 'true'
+        with:
+          name: share-archive-release-apk-armv7
+          path: app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
           retention-days: 30
       - name: Remove keystore
         if: always()

@@ -23,6 +23,15 @@ class Item {
   String? get canonicalUrl => _source['canonicalUrl'] as String? ?? url;
   String? get platform => _source['platform'] as String?;
 
+  /// Title of the page or video, set by the `fetch` step.
+  String? get sourceTitle => _source['title'] as String?;
+  String? get author => _source['author'] as String?;
+  DateTime? get publishedAt =>
+      DateTime.tryParse(_source['publishedAt'] as String? ?? '');
+
+  /// Length of the fetched video or audio.
+  double? get durationSec => (_source['durationSec'] as num?)?.toDouble();
+
   String? get userNote => json['userNote'] as String?;
 
   Map<String, Object?> get _ai =>
@@ -64,6 +73,7 @@ class MediaFile {
     required this.absolutePath,
     this.mime,
     this.bytes,
+    this.role,
   });
 
   factory MediaFile.fromJson(Map<String, Object?> j, String dirPath) =>
@@ -72,6 +82,7 @@ class MediaFile {
         sha256: j['sha256']! as String,
         mime: j['mime'] as String?,
         bytes: (j['bytes'] as num?)?.toInt(),
+        role: j['role'] as String?,
         absolutePath: p.join(dirPath, j['file']! as String),
       );
 
@@ -81,6 +92,13 @@ class MediaFile {
   final int? bytes;
   final String absolutePath;
 
+  /// What `fetch` saved the file as: `video`, `audio`, `thumbnail`,
+  /// `subtitles` or `image`. Null for files the user shared.
+  final String? role;
+
+  bool get fetched => role != null;
+  bool get isSubtitles => role == 'subtitles' || extension == '.vtt';
+
   String get name => p.basename(file);
   String get extension => p.extension(file).toLowerCase();
 
@@ -89,6 +107,7 @@ class MediaFile {
 
   bool get isImage => (mime ?? '').startsWith('image/');
   bool get isVideo => (mime ?? '').startsWith('video/');
+  bool get isAudio => (mime ?? '').startsWith('audio/');
   bool get isPdf => extension == '.pdf' || mime == 'application/pdf';
 
   static const textExtensions = {
@@ -108,17 +127,37 @@ class MediaFile {
 
 /// [Item] plus its readable text, loaded for the feed and search.
 class ItemEntry {
-  const ItemEntry(this.item, this.text);
+  const ItemEntry(
+    this.item,
+    this.text, {
+    this.fetched = '',
+    this.transcript = '',
+  });
 
   final Item item;
 
   /// Contents of `raw.txt`, or of the first text-like media file.
   final String text;
 
+  /// Page text or video description saved by `fetch` (`content.md`).
+  final String fetched;
+
+  /// Plain text of `transcript.vtt`.
+  final String transcript;
+
+  /// Everything readable about the item, for search and AI.
+  String get fullText => [
+    text,
+    fetched,
+    transcript,
+  ].where((s) => s.trim().isNotEmpty).join('\n\n');
+
   /// Title to show: AI title, otherwise derived from the content.
   String? get title {
     final ai = item.aiTitle;
     if (ai != null && ai.trim().isNotEmpty) return ai.trim();
+    final fetchedTitle = item.sourceTitle?.trim();
+    if (fetchedTitle != null && fetchedTitle.isNotEmpty) return fetchedTitle;
     final url = item.url;
     final trimmed = text.trim();
     if (url != null && (trimmed.isEmpty || trimmed == url)) {
@@ -134,11 +173,21 @@ class ItemEntry {
     return null;
   }
 
-  /// Text preview without a duplicated URL-only body.
+  /// Text preview without a duplicated URL-only body; for a bare link,
+  /// the fetched description.
   String get preview {
     final t = text.trim();
-    if (item.url != null && t == item.url) return '';
+    if (item.url != null && t == item.url) return _fetchedPreview;
     return t;
+  }
+
+  String get _fetchedPreview {
+    // content.md starts with "# title"; the title is shown separately.
+    final lines = fetched
+        .split('\n')
+        .where((l) => l.trim().isNotEmpty && !l.startsWith('# '))
+        .take(6);
+    return lines.join('\n').trim();
   }
 
   static String _titleFromUrl(Uri u) {

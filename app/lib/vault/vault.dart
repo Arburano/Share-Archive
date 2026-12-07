@@ -9,6 +9,33 @@ import '../downloaders/detect.dart';
 import 'item.dart';
 import 'project.dart';
 import 'source.dart';
+import 'vtt.dart';
+
+/// `schemaVersion` written to `item.json`. v2 adds optional fields only
+/// (`source.title`, `source.durationSec`, `source.language`, `media[].role`),
+/// so v1 files are read as they are and upgraded on the next write.
+const itemSchemaVersion = 2;
+
+/// A file the `fetch` step downloaded into a staging folder.
+class FetchedFile {
+  const FetchedFile({
+    required this.path,
+    required this.name,
+    required this.role,
+    this.mime,
+    this.durationSec,
+  });
+
+  final String path;
+
+  /// File name inside `media/`, e.g. `video.mp4`.
+  final String name;
+
+  /// `video`, `audio`, `thumbnail`, `subtitles` or `image`.
+  final String role;
+  final String? mime;
+  final double? durationSec;
+}
 
 /// Content handed to [Vault.createItem]: whatever came from Share, the
 /// clipboard, the link field or the file picker.
@@ -152,10 +179,14 @@ class Vault {
 
     final detected = url == null ? null : detectSource(url);
     final kind = _kindFor(text: text, media: media, detected: detected);
+    final hasAv = media.any((m) {
+      final mime = (m['mime'] as String?) ?? '';
+      return mime.startsWith('video/') || mime.startsWith('audio/');
+    });
 
     final note = input.note?.trim();
     final json = <String, Object?>{
-      'schemaVersion': 1,
+      'schemaVersion': itemSchemaVersion,
       'id': id,
       'createdAt': now,
       'createdOn': deviceKind,
@@ -170,7 +201,12 @@ class Vault {
       else if (kind == 'answer')
         'source': {'platform': 'ai_chat'},
       if (note != null && note.isNotEmpty) 'userNote': note,
-      'status': {for (final s in _steps) s: 'pending'},
+      'status': {
+        for (final s in _steps) s: 'pending',
+        // Nothing to download or to listen to.
+        if (url == null) 'fetch': 'skipped',
+        if (url == null && !hasAv) 'transcribe': 'skipped',
+      },
       if (media.isNotEmpty) 'media': media,
       if (input.projectId != null)
         'projects': [
@@ -196,7 +232,7 @@ class Vault {
       if (f is! File || p.basename(f.path) != 'item.json') continue;
       final item = await _readItemFile(f);
       if (item == null || item.deleted) continue;
-      entries.add(ItemEntry(item, await _readText(item)));
+      entries.add(await _entry(item));
     }
     entries.sort((a, b) {
       final byTime = b.item.createdAt.compareTo(a.item.createdAt);
@@ -240,18 +276,24 @@ class Vault {
       fields[k] = now;
     });
     json['fields'] = fields;
+    // v1 → v2 only added optional fields: upgrading is just the number.
+    json['schemaVersion'] = itemSchemaVersion;
     await _writeJson(file, json);
     return Item(json, dirPath: dir);
   }
 
   /// Sets pipeline [step] to [state] (with the last [error], if any) and
   /// any extra top-level [changes], in one write.
+  ///
+  /// [otherSteps] sets more step states in the same write, e.g. sends
+  /// `enrich` back to `pending` when new content arrived.
   Future<Item> setStep(
     String id,
     String step,
     String state, {
     String? error,
     Map<String, Object?> changes = const {},
+    Map<String, String> otherSteps = const {},
   }) async {
     final item = await readItem(id);
     if (item == null) throw StateError('Item $id not found');
@@ -261,9 +303,116 @@ class Vault {
     error == null ? errors.remove(step) : errors[step] = error;
     return updateItem(id, {
       ...changes,
-      'status': {...item.status, step: state},
+      'status': {...item.status, ...otherSteps, step: state},
       'errors': errors,
     });
+  }
+
+  /// Reads one item with its texts, or null.
+  Future<ItemEntry?> readEntry(String id) async {
+    final item = await readItem(id);
+    return item == null ? null : _entry(item);
+  }
+
+  /// Stores what the `fetch` step got: files moved from a staging folder
+  /// into `media/` (never overwriting the user's files), the readable text
+  /// as `content.md`, trimmed metadata as `source.info.json`, and
+  /// [source] fields merged into `item.source`. Marks `fetch` done.
+  Future<Item> saveFetched(
+    String id, {
+    List<FetchedFile> files = const [],
+    String? content,
+    Map<String, Object?>? info,
+    Map<String, Object?> source = const {},
+    String? kind,
+  }) async {
+    final item = await readItem(id);
+    if (item == null) throw StateError('Item $id not found');
+    final media = [
+      for (final e in (item.json['media'] as List?) ?? const <Object?>[])
+        (e! as Map).cast<String, Object?>(),
+    ];
+    if (files.isNotEmpty) {
+      final mediaDir = Directory(p.join(item.dirPath, 'media'));
+      await mediaDir.create(recursive: true);
+      final used = {
+        for (final m in media) p.basename(m['file']! as String).toLowerCase(),
+      };
+      for (final f in files) {
+        final name = _uniqueName(_safeName(f.name), used);
+        final target = File(p.join(mediaDir.path, name));
+        await _moveFile(File(f.path), target);
+        media.add({
+          'file': 'media/$name',
+          'sha256': (await sha256.bind(target.openRead()).first).toString(),
+          'mime': ?(f.mime ?? _mimeFor(name)),
+          'bytes': await target.length(),
+          'role': f.role,
+          'durationSec': ?f.durationSec,
+        });
+      }
+    }
+    if (content != null && content.trim().isNotEmpty) {
+      await _writeAtomic(
+        File(p.join(item.dirPath, 'content.md')),
+        '${content.trim()}\n',
+      );
+    }
+    final infoFile = File(p.join(item.dirPath, 'source.info.json'));
+    if (info != null && !infoFile.existsSync()) {
+      await _writeJson(infoFile, info);
+    }
+    final mergedSource = {
+      ...?(item.json['source'] as Map?)?.cast<String, Object?>(),
+      for (final e in source.entries)
+        if (e.value != null) e.key: e.value,
+    };
+    return setStep(
+      id,
+      'fetch',
+      'done',
+      changes: {
+        if (media.isNotEmpty) 'media': media,
+        'source': mergedSource,
+        'kind': ?kind,
+      },
+      otherSteps: _reopen(item, 'enrich'),
+    );
+  }
+
+  /// Writes `transcript.vtt` (a derived layer, replaced on every run) and
+  /// marks `transcribe` done; a finished `enrich` runs again with it.
+  Future<Item> saveTranscript(String id, String vtt, {String? language}) async {
+    final item = await readItem(id);
+    if (item == null) throw StateError('Item $id not found');
+    await _writeAtomic(File(p.join(item.dirPath, 'transcript.vtt')), vtt);
+    return setStep(
+      id,
+      'transcribe',
+      'done',
+      changes: {
+        if (language != null)
+          'source': {
+            ...?(item.json['source'] as Map?)?.cast<String, Object?>(),
+            'language': language,
+          },
+      },
+      otherSteps: _reopen(item, 'enrich'),
+    );
+  }
+
+  /// [step] back to `pending` when it already ran on older content.
+  static Map<String, String> _reopen(Item item, String step) =>
+      item.status[step] == 'done' ? {step: 'pending'} : const {};
+
+  static Future<void> _moveFile(File from, File to) async {
+    try {
+      await from.rename(to.path);
+    } on FileSystemException {
+      // Across file systems (app cache → shared storage).
+      await from.copy(to.path);
+      await from.delete();
+    }
   }
 
   Future<Item> setPinned(String id, {required bool pinned}) =>
@@ -296,7 +445,7 @@ class Vault {
     await for (final d in dir.list()) {
       if (d is! Directory) continue;
       final item = await _readItemFile(File(p.join(d.path, 'item.json')));
-      if (item != null) out.add(ItemEntry(item, await _readText(item)));
+      if (item != null) out.add(await _entry(item));
     }
     out.sort((a, b) => _deletedAt(b.item).compareTo(_deletedAt(a.item)));
     return out;
@@ -556,6 +705,25 @@ class Vault {
     }
   }
 
+  Future<ItemEntry> _entry(Item item) async {
+    Future<String> read(String name, int max) async {
+      final f = File(p.join(item.dirPath, name));
+      if (!f.existsSync()) return '';
+      final bytes = await f
+          .openRead(0, max)
+          .fold<List<int>>(<int>[], (acc, chunk) => acc..addAll(chunk));
+      return utf8.decode(bytes, allowMalformed: true);
+    }
+
+    final vtt = await read('transcript.vtt', 2 * 1024 * 1024);
+    return ItemEntry(
+      item,
+      await _readText(item),
+      fetched: await read('content.md', 256 * 1024),
+      transcript: vtt.isEmpty ? '' : vttToText(vtt),
+    );
+  }
+
   /// `raw.txt`, else the first text-like media file (capped at 64 KB).
   Future<String> _readText(Item item) async {
     final raw = File(p.join(item.dirPath, 'raw.txt'));
@@ -640,6 +808,8 @@ class Vault {
     '.m4a': 'audio/mp4',
     '.ogg': 'audio/ogg',
     '.opus': 'audio/opus',
+    '.mkv': 'video/x-matroska',
+    '.vtt': 'text/vtt',
     '.docx':
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     '.epub': 'application/epub+zip',

@@ -7,7 +7,7 @@
   "required": ["schemaVersion", "id", "createdAt", "createdOn", "kind", "status", "fields"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "enum": [1, 2], "description": "2 adds source.title/durationSec/language and media[].role; v1 files are read as is" },
     "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "UUIDv7" },
     "createdAt": { "type": "string", "format": "date-time" },
     "createdOn": { "enum": ["phone", "pc"] },
@@ -21,7 +21,10 @@
         "canonicalUrl": { "type": "string", "format": "uri" },
         "author": { "type": "string" },
         "publishedAt": { "type": "string", "format": "date-time" },
-        "sourceId": { "type": "string", "description": "id from Inbox/sources/ if the item came from a known source" }
+        "sourceId": { "type": "string", "description": "id from Inbox/sources/ if the item came from a known source" },
+        "title": { "type": "string", "description": "page or video title found by fetch (v2)" },
+        "durationSec": { "type": "number", "description": "length of the video or audio (v2)" },
+        "language": { "type": "string", "description": "ISO 639-1 language of the speech or page (v2)" }
       }
     },
     "userNote": { "type": "string" },
@@ -91,7 +94,8 @@
           "sha256": { "type": "string" },
           "mime": { "type": "string" },
           "bytes": { "type": "integer" },
-          "durationSec": { "type": "number" }
+          "durationSec": { "type": "number" },
+          "role": { "enum": ["video", "audio", "thumbnail", "subtitles", "image"], "description": "set for files saved by fetch (v2); absent for files the user shared" }
         }
       }
     },

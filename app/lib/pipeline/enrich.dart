@@ -5,7 +5,13 @@ import '../vault/item.dart';
 enum EnrichReadiness {
   ready,
 
-  /// Only a link or media without text: waits for fetch / OCR / transcribe.
+  /// The page or video is still downloading.
+  waitingForDownload,
+
+  /// Speech is still being turned into text.
+  waitingForTranscript,
+
+  /// Only a link or media without text, and nothing more is coming yet.
   needsContent,
 }
 
@@ -33,11 +39,24 @@ class EnrichStep {
     'discussion',
   ];
 
+  static const _busy = {'pending', 'running', 'waiting_quota'};
+
   static EnrichReadiness readiness(ItemEntry entry) {
-    final url = entry.item.url;
+    final item = entry.item;
+    final url = item.url;
+    if (url != null && _busy.contains(item.status['fetch'] ?? 'pending')) {
+      return EnrichReadiness.waitingForDownload;
+    }
+    if (_busy.contains(item.status['transcribe'] ?? 'skipped')) {
+      return EnrichReadiness.waitingForTranscript;
+    }
     var text = entry.text;
     if (url != null) text = text.replaceAll(url, '');
-    final own = text.trim().length + (entry.item.userNote?.trim().length ?? 0);
+    final own =
+        text.trim().length +
+        (item.userNote?.trim().length ?? 0) +
+        entry.fetched.trim().length +
+        entry.transcript.trim().length;
     return own >= minChars
         ? EnrichReadiness.ready
         : EnrichReadiness.needsContent;
@@ -89,18 +108,33 @@ but describe the content itself. Never invent facts that are not in it.''';
     final item = entry.item;
     final b = StringBuffer()..writeln('Kind: ${item.kind}');
     if (item.url != null) b.writeln('URL: ${item.url}');
-    final files = item.media.map((m) => m.name).toList();
+    if (item.author != null) b.writeln('Author: ${item.author}');
+    final files = item.media
+        .where((m) => !m.fetched)
+        .map((m) => m.name)
+        .toList();
     if (files.isNotEmpty) b.writeln('Files: ${files.join(', ')}');
     if (item.userNote != null) b.writeln('User note: ${item.userNote}');
-    var text = entry.text.trim();
-    if (text.length > maxChars) {
-      text = '${text.substring(0, maxChars)}\n[…truncated]';
+
+    var budget = maxChars;
+    void section(String label, String text) {
+      var t = text.trim();
+      if (t.isEmpty || budget <= 0) return;
+      if (t.length > budget) t = '${t.substring(0, budget)}\n[…truncated]';
+      budget -= t.length;
+      b
+        ..writeln('$label:')
+        ..writeln('"""')
+        ..writeln(t)
+        ..writeln('"""');
     }
-    b
-      ..writeln('Content:')
-      ..writeln('"""')
-      ..writeln(text)
-      ..writeln('"""');
+
+    final own = item.url != null && entry.text.trim() == item.url
+        ? ''
+        : entry.text;
+    section('Content', own);
+    section('Downloaded page or video description', entry.fetched);
+    section('Transcript of the video or audio', entry.transcript);
     return b.toString();
   }
 

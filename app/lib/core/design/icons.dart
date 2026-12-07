@@ -98,6 +98,7 @@ abstract final class AppIcons {
   static const notePencil = IconData(0xe34c, fontFamily: 'PhosphorRegular');
   static const paperclip = IconData(0xe39a, fontFamily: 'PhosphorRegular');
   static const pinterestLogo = IconData(0xe64e, fontFamily: 'PhosphorRegular');
+  static const playFill = IconData(0xe3d0, fontFamily: 'PhosphorFill');
   static const plus = IconData(0xe3d4, fontFamily: 'PhosphorRegular');
   static const plusBold = IconData(0xe3d4, fontFamily: 'PhosphorBold');
   static const question = IconData(0xe3e8, fontFamily: 'PhosphorRegular');

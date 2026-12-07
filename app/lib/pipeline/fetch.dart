@@ -1,0 +1,213 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import '../downloaders/detect.dart';
+import '../downloaders/page_fetcher.dart';
+import '../downloaders/video_downloader.dart';
+import '../providers/llm.dart';
+import '../vault/item.dart';
+import '../vault/vault.dart';
+import 'step_queue.dart';
+
+/// `fetch` step: downloads what a saved link points to (docs/ingestion.md).
+///
+/// - videos, reels and posts with media → yt-dlp: metadata, description,
+///   thumbnail, subtitles and (per [videoMode]) the video, ≤720p;
+/// - other pages (and posts without a video) → [PageFetcher]: title,
+///   author, date, main text and the preview image.
+///
+/// Files are staged in [staging] (app cache) and moved into the item by
+/// the vault, the only writer of `Inbox/`.
+class FetchRunner extends StepRunner {
+  FetchRunner({
+    required this.vault,
+    required this.pages,
+    required this.videos,
+    required this.staging,
+    this.videoMode = VideoMode.wifi,
+    this.forced = const {},
+    this.onProgress,
+  });
+
+  final Vault vault;
+  final PageFetcher pages;
+  final VideoDownloader videos;
+  final Directory staging;
+  final VideoMode videoMode;
+
+  /// Items the user asked to download now, even on mobile data.
+  final Set<String> forced;
+
+  final void Function(String itemId, double percent)? onProgress;
+
+  bool _metered = false;
+
+  /// Whether the last [prepare] found a metered network (videos wait).
+  bool get metered => _metered;
+
+  @override
+  String get step => 'fetch';
+
+  /// Downloading public pages sends nothing private to AI services.
+  @override
+  bool get skipsPrivate => false;
+
+  @override
+  bool get marksRunning => true;
+
+  @override
+  Future<void> prepare() async {
+    if (!videos.available || videoMode != VideoMode.wifi) return;
+    try {
+      _metered = await videos.isMetered();
+    } on Object {
+      _metered = false;
+    }
+  }
+
+  static Uri? _url(Item item) {
+    final u = item.url;
+    return u == null ? null : Uri.tryParse(u);
+  }
+
+  /// Whether [item] waits for Wi-Fi to download its video.
+  bool waitsForWifi(Item item) {
+    final url = _url(item);
+    return url != null &&
+        _metered &&
+        !forced.contains(item.id) &&
+        videos.available &&
+        prefersYtDlp(url);
+  }
+
+  @override
+  StepPlan plan(ItemEntry entry) {
+    final url = _url(entry.item);
+    if (url == null || !url.scheme.startsWith('http')) return const SkipStep();
+    if (waitsForWifi(entry.item)) {
+      return WaitStep(DateTime.now().toUtc().add(const Duration(minutes: 15)));
+    }
+    return const RunStep();
+  }
+
+  @override
+  Future<void> run(ItemEntry entry) async {
+    final item = entry.item;
+    final url = _url(item)!;
+    final dir = Directory(p.join(staging.path, item.id));
+    if (dir.existsSync()) await dir.delete(recursive: true);
+    await dir.create(recursive: true);
+    try {
+      if (videos.available && prefersYtDlp(url)) {
+        try {
+          final video = await videos.fetch(
+            url.toString(),
+            dir,
+            withVideo: videoMode != VideoMode.off,
+            onProgress: onProgress == null
+                ? null
+                : (pct) => onProgress!(item.id, pct),
+          );
+          await _saveVideo(item, video);
+          return;
+        } on DownloadFailed catch (e) {
+          // Image posts and text tweets have no video: read the page.
+          if (!e.noVideo) rethrow;
+        }
+      }
+      await _savePage(item, url, dir);
+    } finally {
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    }
+  }
+
+  Future<void> _saveVideo(Item item, VideoFetch v) async {
+    final subs = YtDlp.bestSubtitles(v.subtitles, v.language);
+    final video = v.video;
+    final thumb = v.thumbnail;
+    await vault.saveFetched(
+      item.id,
+      files: [
+        if (video != null)
+          FetchedFile(
+            path: video.path,
+            name: 'video${p.extension(video.path)}',
+            role: 'video',
+            durationSec: v.durationSec,
+          ),
+        if (thumb != null)
+          FetchedFile(
+            path: thumb.path,
+            name: 'thumb${p.extension(thumb.path)}',
+            role: 'thumbnail',
+          ),
+        if (subs != null)
+          FetchedFile(
+            path: subs.path,
+            name: p.basename(subs.path),
+            role: 'subtitles',
+            mime: 'text/vtt',
+          ),
+      ],
+      content: v.toMarkdown(),
+      info: v.info,
+      source: {
+        'title': v.title,
+        'author': v.author,
+        'publishedAt': v.publishedAt?.toIso8601String(),
+        'durationSec': v.durationSec,
+        'language': v.language,
+      },
+      kind: video != null || v.durationSec != null ? 'video' : null,
+    );
+  }
+
+  Future<void> _savePage(Item item, Uri url, Directory dir) async {
+    final page = await pages.fetch(url);
+    final files = <FetchedFile>[];
+    final image = page.imageUrl;
+    if (image != null) {
+      final target = File(p.join(dir.path, 'thumb'));
+      final mime = await pages.downloadImage(image, target);
+      if (mime != null) {
+        final ext = switch (mime) {
+          'image/png' => '.png',
+          'image/webp' => '.webp',
+          'image/gif' => '.gif',
+          _ => '.jpg',
+        };
+        files.add(
+          FetchedFile(
+            path: target.path,
+            name: 'thumb$ext',
+            role: 'thumbnail',
+            mime: mime,
+          ),
+        );
+      }
+    }
+    final markdown = page.toMarkdown();
+    await vault.saveFetched(
+      item.id,
+      files: files,
+      content: markdown,
+      info: {
+        'url': page.url.toString(),
+        'title': ?page.title,
+        'description': ?page.description,
+        'siteName': ?page.siteName,
+        'author': ?page.author,
+        'publishedAt': ?page.publishedAt?.toIso8601String(),
+        'image': ?page.imageUrl,
+      },
+      source: {
+        'title': page.title,
+        'author': page.author,
+        'publishedAt': page.publishedAt?.toIso8601String(),
+      },
+      // A bare link to a readable page is an article.
+      kind: item.kind == 'link' && page.text.length >= 500 ? 'article' : null,
+    );
+  }
+}

@@ -560,7 +560,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enrichWaitingContent =>
-      'Саммарі AI з\'явиться, коли сторінку буде завантажено';
+      'AI-опис з\'явиться, коли сторінку чи відео буде завантажено';
 
   @override
   String get enrichWaitingQuota =>
@@ -828,4 +828,115 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sourcesHelp =>
       'Джерела зберігаються в папці архіву (sources/) і синхронізуються з нею. Вимкнені джерела лишаються, але не читаються.';
+
+  @override
+  String get enrichWaitingTranscript => 'AI-опис з\'явиться після транскрипції';
+
+  @override
+  String get enrichNeedsContent => 'Поки нема що описувати';
+
+  @override
+  String fetchRunning(String percent) {
+    return 'Завантаження…$percent';
+  }
+
+  @override
+  String get fetchQueued => 'Завантаження: у черзі';
+
+  @override
+  String get fetchWaitingWifi => 'Відео чекає на Wi-Fi';
+
+  @override
+  String get downloadNow => 'Завантажити зараз';
+
+  @override
+  String fetchFailed(String error) {
+    return 'Не вдалося завантажити: $error';
+  }
+
+  @override
+  String transcribeRunning(String percent) {
+    return 'Транскрипція…$percent';
+  }
+
+  @override
+  String get transcribeWaitingQuota =>
+      'Транскрипція чекає, доки оновиться безкоштовний ліміт Groq';
+
+  @override
+  String transcribeFailed(String error) {
+    return 'Не вдалося транскрибувати: $error';
+  }
+
+  @override
+  String get transcribeNoKey =>
+      'Додайте безкоштовний ключ Groq у Налаштуваннях, щоб отримати транскрипт';
+
+  @override
+  String get transcribeNoSpeech => 'Мовлення не знайдено';
+
+  @override
+  String get videoDescription => 'Опис відео';
+
+  @override
+  String get downloadedText => 'Завантажений текст';
+
+  @override
+  String get transcript => 'Транскрипт';
+
+  @override
+  String get showAll => 'Показати все';
+
+  @override
+  String get showLess => 'Згорнути';
+
+  @override
+  String get videos => 'Відео';
+
+  @override
+  String get videosNote =>
+      'Посилання на YouTube, TikTok, Instagram, X і Reddit завантажуються через yt-dlp: опис, субтитри, прев\'ю і саме відео (до 720p). Мовлення без субтитрів транскрибує Groq Whisper (безкоштовний ключ).';
+
+  @override
+  String get videoDownload => 'Завантажувати відео';
+
+  @override
+  String get videoModeOff => 'Ніколи (лише текст)';
+
+  @override
+  String get videoModeWifi => 'Лише через Wi-Fi';
+
+  @override
+  String get videoModeAlways => 'Завжди';
+
+  @override
+  String get videoModeOffNote =>
+      'Опис, субтитри і прев\'ю все одно зберігаються';
+
+  @override
+  String get videoModeWifiNote =>
+      'На мобільних даних відео чекають; «Завантажити зараз» у записі — щоб не чекати';
+
+  @override
+  String get videoModeAlwaysNote => 'Також через мобільні дані';
+
+  @override
+  String get downloaderVersion => 'Завантажувач (yt-dlp)';
+
+  @override
+  String get downloaderUpdate => 'Оновити завантажувач';
+
+  @override
+  String downloaderUpdated(String version) {
+    return 'Завантажувач: $version';
+  }
+
+  @override
+  String downloaderUpdateFailed(String error) {
+    return 'Не вдалося оновити: $error';
+  }
+
+  @override
+  String get downloaderUnavailable =>
+      'Завантаження відео працює лише на Android';
 }

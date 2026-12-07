@@ -13,6 +13,7 @@ class AppSettings {
     this.inboxPath,
     this.aiAuto = true,
     this.geminiModel,
+    this.videoMode,
   });
 
   /// `en`, `uk`, or null to follow the system.
@@ -26,6 +27,9 @@ class AppSettings {
 
   /// Gemini model id (`GeminiModel.id`), or null for the default.
   final String? geminiModel;
+
+  /// `VideoMode.name`: `off`, `wifi` (default) or `always`.
+  final String? videoMode;
 }
 
 final sharedPrefsProvider = FutureProvider<SharedPreferences>(
@@ -41,6 +45,7 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   static const _inboxPath = 'settings.inboxPath';
   static const _aiAuto = 'settings.aiAuto';
   static const _geminiModel = 'settings.geminiModel';
+  static const _videoMode = 'settings.videoMode';
 
   @override
   Future<AppSettings> build() async {
@@ -50,6 +55,7 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
       inboxPath: prefs.getString(_inboxPath),
       aiAuto: prefs.getBool(_aiAuto) ?? true,
       geminiModel: prefs.getString(_geminiModel),
+      videoMode: prefs.getString(_videoMode),
     );
   }
 
@@ -64,6 +70,8 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   Future<void> setInboxPath(String? path) => _setString(_inboxPath, path);
 
   Future<void> setGeminiModel(String? id) => _setString(_geminiModel, id);
+
+  Future<void> setVideoMode(String mode) => _setString(_videoMode, mode);
 
   Future<void> setAiAuto({required bool on}) async {
     final prefs = await ref.read(sharedPrefsProvider.future);

@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/dates.dart';
 import '../../core/design/tokens.dart';
-import '../../pipeline/enrich.dart';
 import '../../vault/item.dart';
 import '../../vault/project.dart';
 import '../common/kind_icon.dart';
@@ -20,6 +19,7 @@ import '../common/states.dart';
 import '../topics/new_topic_dialog.dart';
 import '../../core/design/icons.dart';
 import '../common/l10n.dart';
+import 'item_media.dart';
 
 /// One item: its text, link, files, note, topics; bookmark and delete.
 class ItemScreen extends ConsumerWidget {
@@ -48,6 +48,8 @@ class ItemScreen extends ConsumerWidget {
     final notifier = ref.read(itemsProvider.notifier);
     final title = entry.title;
     final body = entry.preview;
+    final fetched = fetchedBody(entry.fetched);
+    final bodyFromFetched = item.url != null && entry.text.trim() == item.url;
     final l10n = context.l10n;
 
     return Scaffold(
@@ -187,7 +189,13 @@ class ItemScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpace.l),
             ],
-            for (final m in item.media.where((m) => m.isImage)) ...[
+            ItemCover(item: item),
+            if (ItemCover.videoOf(item) != null ||
+                ItemCover.thumbnailOf(item) != null)
+              const SizedBox(height: AppSpace.m),
+            for (final m in item.media.where(
+              (m) => m.isImage && m.role != 'thumbnail',
+            )) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.control),
                 child: Image.file(
@@ -198,12 +206,24 @@ class ItemScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpace.m),
             ],
-            for (final m in item.media.where((m) => !m.isImage))
+            for (final m in item.media.where(
+              (m) => !m.isImage && !m.isSubtitles && m.role != 'video',
+            ))
               _FileTile(media: m),
-            if (body.isNotEmpty) ...[
+            if (body.isNotEmpty && !bodyFromFetched) ...[
               const SizedBox(height: AppSpace.s),
               Text(body, style: AppType.body),
             ],
+            if (fetched.isNotEmpty)
+              FoldedText(
+                title: item.kind == 'video'
+                    ? l10n.videoDescription
+                    : l10n.downloadedText,
+                text: fetched,
+                lines: bodyFromFetched ? 14 : 6,
+              ),
+            if (entry.transcript.isNotEmpty)
+              FoldedText(title: l10n.transcript, text: entry.transcript),
             const SizedBox(height: AppSpace.xxxl),
             const Divider(),
             const SizedBox(height: AppSpace.l),
@@ -264,8 +284,7 @@ class ItemScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpace.xxl),
             _SavedFactCheck(entry: entry),
-            Text(_statusSummary(l10n, item.status), style: AppType.meta),
-            _EnrichNotice(entry: entry),
+            ItemSteps(entry: entry),
           ],
         ),
       ),
@@ -281,17 +300,6 @@ class ItemScreen extends ConsumerWidget {
       return;
     }
     showFactCheckSheet(context, e);
-  }
-
-  static String _statusSummary(
-    AppLocalizations l10n,
-    Map<String, String> status,
-  ) {
-    if (status.isEmpty) return l10n.processingNotStarted;
-    final pending = status.values.where((s) => s == 'pending').length;
-    if (pending == status.length) return l10n.processingQueued;
-    final done = status.values.where((s) => s == 'done' || s == 'skipped');
-    return l10n.processingSteps(done.length, status.length);
   }
 }
 
@@ -364,49 +372,6 @@ class _FileTile extends StatelessWidget {
               Text(formatBytes(media.bytes!), style: AppType.meta),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Why an item has no AI summary yet, with Retry after a failure.
-class _EnrichNotice extends ConsumerWidget {
-  const _EnrichNotice({required this.entry});
-
-  final ItemEntry entry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final item = entry.item;
-    final state = item.status['enrich'];
-    final text = switch (state) {
-      'failed' => l10n.enrichFailed(item.errors['enrich'] ?? '?'),
-      'waiting_quota' => l10n.enrichWaitingQuota,
-      'skipped' => l10n.enrichSkipped,
-      'pending'
-          when EnrichStep.readiness(entry) == EnrichReadiness.needsContent =>
-        l10n.enrichWaitingContent,
-      _ => null,
-    };
-    if (text == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.s),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: AppType.meta.copyWith(color: AppColors.smoke),
-            ),
-          ),
-          if (state == 'failed')
-            TextButton(
-              onPressed: () =>
-                  ref.read(pipelineProvider.notifier).retry(item.id),
-              child: Text(l10n.retry),
-            ),
-        ],
       ),
     );
   }

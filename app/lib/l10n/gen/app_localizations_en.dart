@@ -553,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enrichWaitingContent =>
-      'AI summary will appear once the page is downloaded';
+      'AI summary will appear once the page or video is downloaded';
 
   @override
   String get enrichWaitingQuota =>
@@ -819,4 +819,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourcesHelp =>
       'Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.';
+
+  @override
+  String get enrichWaitingTranscript =>
+      'AI summary will appear after the transcript';
+
+  @override
+  String get enrichNeedsContent => 'Nothing to summarize yet';
+
+  @override
+  String fetchRunning(String percent) {
+    return 'Downloading…$percent';
+  }
+
+  @override
+  String get fetchQueued => 'Download: queued';
+
+  @override
+  String get fetchWaitingWifi => 'The video waits for Wi-Fi';
+
+  @override
+  String get downloadNow => 'Download now';
+
+  @override
+  String fetchFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String transcribeRunning(String percent) {
+    return 'Transcribing…$percent';
+  }
+
+  @override
+  String get transcribeWaitingQuota =>
+      'Transcript waits for the free Groq limit to reset';
+
+  @override
+  String transcribeFailed(String error) {
+    return 'Transcription failed: $error';
+  }
+
+  @override
+  String get transcribeNoKey =>
+      'Add a free Groq key in Settings to get a transcript';
+
+  @override
+  String get transcribeNoSpeech => 'No speech found';
+
+  @override
+  String get videoDescription => 'Video description';
+
+  @override
+  String get downloadedText => 'Downloaded text';
+
+  @override
+  String get transcript => 'Transcript';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get videos => 'Videos';
+
+  @override
+  String get videosNote =>
+      'Links to YouTube, TikTok, Instagram, X and Reddit are downloaded with yt-dlp: description, subtitles, preview and the video itself (up to 720p). Speech without subtitles is transcribed by Groq Whisper (free key).';
+
+  @override
+  String get videoDownload => 'Download videos';
+
+  @override
+  String get videoModeOff => 'Never (text only)';
+
+  @override
+  String get videoModeWifi => 'On Wi-Fi only';
+
+  @override
+  String get videoModeAlways => 'Always';
+
+  @override
+  String get videoModeOffNote =>
+      'Description, subtitles and preview are still saved';
+
+  @override
+  String get videoModeWifiNote =>
+      'On mobile data videos wait; tap Download now on an item to override';
+
+  @override
+  String get videoModeAlwaysNote => 'Also on mobile data';
+
+  @override
+  String get downloaderVersion => 'Downloader (yt-dlp)';
+
+  @override
+  String get downloaderUpdate => 'Update downloader';
+
+  @override
+  String downloaderUpdated(String version) {
+    return 'Downloader: $version';
+  }
+
+  @override
+  String downloaderUpdateFailed(String error) {
+    return 'Could not update: $error';
+  }
+
+  @override
+  String get downloaderUnavailable => 'Video download works on Android only';
 }

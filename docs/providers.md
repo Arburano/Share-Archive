@@ -26,8 +26,14 @@
 
 ### Groq (free)
 - `POST https://api.groq.com/openai/v1/audio/transcriptions`, моделі `whisper-large-v3-turbo` / `whisper-large-v3`.
-- Файл до 25 МБ на free tier → Opus 16 кГц моно (див. [ingestion.md](ingestion.md)).
-- Ліміти за запитами й секундами аудіо — у консолі Groq; на 429 читати заголовки `retry-after` / `x-ratelimit-*`.
+- Файл до 25 МБ на free tier → MP3 32 кбіт/с 16 кГц моно (див. [ingestion.md](ingestion.md)).
+- Ліміти free tier: 20 запитів/хв, 2000/день (rate limiter, ключ `groq.whisper-large-v3-turbo`), а також 7200 с аудіо/год і 28 800 с/день — на 429 читаємо `retry-after` і блокуємо провайдера до цього часу (`waiting_quota`).
+- Реалізація: `app/lib/providers/groq/groq_transcriber.dart` за інтерфейсом `Transcriber`; `verbose_json` → сегменти → `transcript.vtt`, назва мови → ISO-код.
+
+### yt-dlp (youtubedl-android)
+- Не API, а завантажувач у APK: `io.github.junkfood02.youtubedl-android:library` + `:ffmpeg` (Python 3.12, yt-dlp, ffmpeg; ~50 МБ на ABI → CI збирає окремі APK на ABI).
+- Інтерфейс `VideoDownloader` (`app/lib/downloaders/video_downloader.dart`): `fetch` (метадані, опис, субтитри, прев'ю, відео ≤ 720p), `audioForTranscript`, `update`, `isMetered`. На Windows поки `NoVideoDownloader` — сторінки читаються, відео ні.
+- Ключів не потребує; HTTP 429 від платформи → `waiting_quota` на 30 хв.
 
 ### Mistral (план Experiment)
 - Voxtral Mini Transcribe (таймкоди по словах, діаризація), OCR, Mistral Embed, чат-моделі.
