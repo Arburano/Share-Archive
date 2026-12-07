@@ -164,8 +164,42 @@ class FetchRunner extends StepRunner {
     );
   }
 
+  /// The page of [url]; for Instagram posts the embed view when the post
+  /// itself shows a login wall. Throws [DownloadFailed] when nothing
+  /// readable came back, so the item can be retried instead of looking done.
+  Future<FetchedPage> _page(Uri url) async {
+    FetchedPage? page;
+    ProviderError? error;
+    try {
+      page = await pages.fetch(url);
+    } on BadResponse catch (e) {
+      error = e;
+    }
+    final embed = PageFetcher.instagramEmbed(url);
+    if (embed != null && (page == null || !PageFetcher.readable(page))) {
+      try {
+        final (html, finalUrl) = await pages.fetchHtml(embed);
+        final post = PageFetcher.extractInstagramEmbed(html, finalUrl);
+        if (PageFetcher.readable(post)) return post;
+      } on BadResponse catch (e) {
+        error = e;
+      }
+      throw DownloadFailed(
+        'Instagram did not show this post without login'
+        '${error == null ? '' : ' (${error.message})'}',
+      );
+    }
+    if (page == null) throw error!;
+    if (!PageFetcher.readable(page)) {
+      throw const DownloadFailed('Nothing readable at this link');
+    }
+    return page;
+  }
+
   Future<void> _savePage(Item item, Uri url, Directory dir) async {
-    final page = await pages.fetch(url);
+    final page = await _page(url);
+    // A post's picture is content (moodboard); a page's is a preview.
+    final post = PageFetcher.instagramEmbed(url) != null;
     final files = <FetchedFile>[];
     final image = page.imageUrl;
     if (image != null) {
@@ -181,8 +215,8 @@ class FetchRunner extends StepRunner {
         files.add(
           FetchedFile(
             path: target.path,
-            name: 'thumb$ext',
-            role: 'thumbnail',
+            name: post ? 'image$ext' : 'thumb$ext',
+            role: post ? 'image' : 'thumbnail',
             mime: mime,
           ),
         );
@@ -208,7 +242,11 @@ class FetchRunner extends StepRunner {
         'publishedAt': page.publishedAt?.toIso8601String(),
       },
       // A bare link to a readable page is an article.
-      kind: item.kind == 'link' && page.text.length >= 500 ? 'article' : null,
+      kind: post
+          ? 'post'
+          : item.kind == 'link' && page.text.length >= 500
+          ? 'article'
+          : null,
     );
   }
 }

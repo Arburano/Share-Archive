@@ -88,7 +88,17 @@ class FakePages extends PageFetcher {
   @override
   Future<FetchedPage> fetch(Uri url) async {
     fetched.add(url);
+    if (url.host.contains('instagram')) {
+      return PageFetcher.extract(_loginWall, url);
+    }
+    if (url.host == 'empty.example') return PageFetcher.extract('<html/>', url);
     return PageFetcher.extract(_articleHtml, url);
+  }
+
+  @override
+  Future<(String, Uri)> fetchHtml(Uri url) async {
+    fetched.add(url);
+    return (_igEmbed, url);
   }
 
   @override
@@ -116,6 +126,21 @@ class FakeTranscriber implements Transcriber {
     ], language: 'en');
   }
 }
+
+const _loginWall =
+    '<html><head><title>Instagram</title></head><body><div id="root">'
+    '</div></body></html>';
+
+const _igEmbed = '''
+<html><body><div class="Embed">
+<div class="Header"><span class="UsernameText">stage.design</span></div>
+<div class="EmbeddedMedia"><img class="EmbeddedMediaImage" alt="Photo"
+ src="https://scontent.cdninstagram.com/v/t51/a.jpg"></div>
+<div class="Caption"><a class="CaptionUsername" href="#">stage.design</a>
+<br/>Light tunnel for the final round<br/>#stage #lighting
+<div class="CaptionComments">View all 12 comments</div></div>
+</div></body></html>
+''';
 
 final _paragraph =
     'The blind auction is a game show format where players bid on '
@@ -215,6 +240,7 @@ void main() {
       final withVideo = YtDlp.fetchArgs(dir, withVideo: true);
       expect(withVideo, contains('--write-info-json'));
       expect(withVideo, contains('--no-playlist'));
+      expect(withVideo, contains('--ignore-errors'));
       expect(withVideo.join(' '), contains('res:720'));
       expect(withVideo, isNot(contains('--skip-download')));
       final noVideo = YtDlp.fetchArgs(dir, withVideo: false);
@@ -364,6 +390,37 @@ void main() {
       expect(entry.fetched, contains('## Rules'));
       expect(entry.item.author, 'Ann Writer');
     });
+
+    test('an Instagram photo post is read from its embed view', () async {
+      final r = await vault.createItem(
+        const CaptureInput(text: 'https://www.instagram.com/p/Df7VyEPiCtL/'),
+      );
+      final pages = FakePages();
+      await fetchQueue(FakeVideos(noVideo: true), pages).run();
+      final entry = (await vault.readEntry(r.item.id))!;
+      expect(entry.item.status['fetch'], 'done');
+      expect(
+        pages.fetched.last.toString(),
+        'https://www.instagram.com/p/Df7VyEPiCtL/embed/captioned/',
+      );
+      expect(entry.item.author, 'stage.design');
+      expect(entry.fetched, contains('Light tunnel for the final round'));
+      expect(entry.fetched, isNot(contains('View all')));
+      expect(entry.item.kind, 'post');
+    });
+
+    test(
+      'a link with nothing readable fails instead of looking done',
+      () async {
+        final r = await vault.createItem(
+          const CaptureInput(text: 'https://empty.example/a'),
+        );
+        await fetchQueue(FakeVideos(), FakePages()).run();
+        final item = (await vault.readEntry(r.item.id))!.item;
+        expect(item.status['fetch'], 'failed');
+        expect(item.errors['fetch'], 'Nothing readable at this link');
+      },
+    );
 
     test('an article link is read as a page and becomes an article', () async {
       final r = await vault.createItem(

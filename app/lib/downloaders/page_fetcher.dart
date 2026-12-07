@@ -69,6 +69,12 @@ class PageFetcher {
   /// Downloads [url] and extracts it. Throws [NetworkError] when offline and
   /// [BadResponse] for HTTP errors or non-HTML responses.
   Future<FetchedPage> fetch(Uri url) async {
+    final (html, finalUrl) = await fetchHtml(url);
+    return extract(html, finalUrl);
+  }
+
+  /// The decoded HTML of [url] and the URL after redirects.
+  Future<(String, Uri)> fetchHtml(Uri url) async {
     final Response<List<int>> res;
     try {
       res = await _dio.getUri<List<int>>(
@@ -101,7 +107,74 @@ class PageFetcher {
     final body = String.fromCharCodes(
       bytes.length > maxBytes ? bytes.sublist(0, maxBytes) : bytes,
     );
-    return extract(_decode(bytes, type, body), res.realUri);
+    return (_decode(bytes, type, body), res.realUri);
+  }
+
+  /// Whether the page gave anything worth keeping (not a login wall).
+  static bool readable(FetchedPage page) =>
+      page.text.trim().length >= 80 ||
+      (page.description?.trim().length ?? 0) >= 20 ||
+      page.imageUrl != null;
+
+  /// `instagram.com/p|reel|tv/<code>/embed/captioned/`: Instagram shows
+  /// photo posts to logged-out visitors only in this embed view.
+  static Uri? instagramEmbed(Uri url) {
+    final host = url.host.toLowerCase();
+    if (!host.endsWith('instagram.com')) return null;
+    final s = url.pathSegments.where((x) => x.isNotEmpty).toList();
+    final i = s.indexWhere((x) => x == 'p' || x == 'reel' || x == 'tv');
+    if (i < 0 || i + 1 >= s.length) return null;
+    return Uri.https('www.instagram.com', '/p/${s[i + 1]}/embed/captioned/');
+  }
+
+  /// Caption, author and picture of an Instagram embed page.
+  static FetchedPage extractInstagramEmbed(String source, Uri url) {
+    final doc = html.parse(source);
+    final img = doc.querySelector('img.EmbeddedMediaImage');
+    var image = img?.attributes['src'];
+    final user =
+        doc.querySelector('.UsernameText')?.text.trim() ??
+        doc.querySelector('.CaptionUsername')?.text.trim();
+    String? caption;
+    final cap = doc.querySelector('.Caption');
+    if (cap != null) {
+      cap
+          .querySelectorAll('.CaptionUsername, .CaptionComments')
+          .forEach((e) => e.remove());
+      for (final br in cap.querySelectorAll('br')) {
+        br.replaceWith(Text('\n'));
+      }
+      caption = cap.text
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .join('\n');
+    }
+    // Newer embeds carry the post as (escaped) JSON instead.
+    final json = source.replaceAll(r'\"', '"').replaceAll(r'\/', '/');
+    image ??= RegExp(r'"display_url":"([^"]+)"').firstMatch(json)?.group(1);
+    if (caption == null || caption.isEmpty) {
+      final m = RegExp(
+        r'"edge_media_to_caption":\{"edges":\[\{"node":\{"text":"((?:[^"\\]|\\.)*)"',
+      ).firstMatch(json);
+      if (m != null) {
+        try {
+          caption = jsonDecode('"${m.group(1)}"') as String;
+        } on FormatException {
+          caption = m.group(1);
+        }
+      }
+    }
+    final text = caption ?? '';
+    return FetchedPage(
+      url: url,
+      title: user == null ? 'Instagram' : 'Instagram: $user',
+      siteName: 'Instagram',
+      author: user,
+      description: text.isEmpty ? null : text,
+      imageUrl: image,
+      text: text,
+    );
   }
 
   /// Downloads an image (the page's `og:image`) to [target]. Returns the

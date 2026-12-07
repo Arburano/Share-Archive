@@ -137,6 +137,9 @@ abstract final class YtDlp {
     '--newline',
     '--no-colors',
     '--ignore-config',
+    // A failed subtitle (YouTube often answers 429) must not stop the
+    // video and description from downloading.
+    '--ignore-errors',
     '--socket-timeout',
     '30',
     '--retries',
@@ -327,8 +330,25 @@ class AndroidVideoDownloader implements VideoDownloader, DownloaderFlutterApi {
   }) async {
     await dir.create(recursive: true);
     await version();
-    await _run(url, YtDlp.fetchArgs(dir, withVideo: withVideo), onProgress);
+    try {
+      await _run(url, YtDlp.fetchArgs(dir, withVideo: withVideo), onProgress);
+    } on DownloadFailed catch (e) {
+      // Partial success (e.g. only subtitles failed): keep what came.
+      if (e.noVideo) rethrow;
+      final got = _partial(dir, withVideo: withVideo);
+      if (got == null) rethrow;
+      return got;
+    }
     return YtDlp.collect(dir);
+  }
+
+  static VideoFetch? _partial(Directory dir, {required bool withVideo}) {
+    try {
+      final v = YtDlp.collect(dir);
+      return !withVideo || v.video != null ? v : null;
+    } on DownloadFailed {
+      return null;
+    }
   }
 
   @override
@@ -356,13 +376,39 @@ class AndroidVideoDownloader implements VideoDownloader, DownloaderFlutterApi {
     void Function(double)? onProgress,
   ) async {
     final job = 'job${_jobs++}';
-    if (onProgress != null) _listeners[job] = onProgress;
+    var last = DateTime.now();
+    _listeners[job] = (pct) {
+      last = DateTime.now();
+      onProgress?.call(pct);
+    };
+    // yt-dlp prints a line at least every few seconds while it works; a
+    // run that stays silent is stuck (a hung connection, a slow challenge)
+    // and would block the queue forever.
+    var timedOut = false;
+    final started = DateTime.now();
+    final watchdog = Timer.periodic(const Duration(seconds: 20), (_) {
+      final now = DateTime.now();
+      if (now.difference(last) > idleTimeout ||
+          now.difference(started) > runTimeout) {
+        timedOut = true;
+        _api.cancel(job);
+      }
+    });
     try {
       await _call(() => _api.run(job, url, args));
+    } on ProviderError {
+      if (timedOut) throw const DownloadFailed(timeoutMessage);
+      rethrow;
     } finally {
+      watchdog.cancel();
       _listeners.remove(job);
     }
   }
+
+  static const idleTimeout = Duration(minutes: 4);
+  static const runTimeout = Duration(minutes: 45);
+  static const timeoutMessage =
+      'The download stopped responding and was cancelled';
 
   static Future<T> _call<T>(Future<T> Function() body) async {
     try {

@@ -200,7 +200,9 @@ class ItemSteps extends ConsumerWidget {
     final metered = ref.watch(meteredProvider);
     final pipeline = ref.read(pipelineProvider.notifier);
     String? error(String step) => item.errors[step];
-    String pct() => progress == null ? '' : ' ${progress.round()}%';
+    // yt-dlp reports -1 while it reads the page or merges files.
+    String pct() =>
+        progress == null || progress < 0 ? '' : ' ${progress.round()}%';
 
     final lines = <Widget>[];
     void add(String text, {String? action, VoidCallback? onAction}) {
