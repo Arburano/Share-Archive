@@ -29,8 +29,16 @@ class Downloader(
     private suspend fun ensureInit() = initLock.withLock {
         if (ready) return@withLock
         withContext(Dispatchers.IO) {
-            YoutubeDL.getInstance().init(context)
-            FFmpeg.getInstance().init(context)
+            try {
+                YoutubeDL.getInstance().init(context)
+                FFmpeg.getInstance().init(context)
+            } catch (e: YoutubeDLException) {
+                throw e
+            } catch (e: Throwable) {
+                // Linkage errors (a class stripped from the release build)
+                // would otherwise escape as raw Java errors.
+                throw YoutubeDLException("yt-dlp failed to start: $e", e)
+            }
         }
         ready = true
     }
