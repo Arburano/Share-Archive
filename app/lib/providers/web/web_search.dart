@@ -102,16 +102,45 @@ abstract class JsonWebSearch implements WebSearch {
     throw BadResponse('$id: not a JSON object');
   }
 
-  static String plain(String? html) => (html ?? '')
-      .replaceAll(RegExp('<[^>]+>'), ' ')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#x27;', "'")
-      .replaceAll('&#39;', "'")
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  static String plain(String? html) => decodeEntities(
+    (html ?? '').replaceAll(RegExp('<[^>]+>'), ' '),
+  ).replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  static const _entities = {
+    'amp': '&',
+    'lt': '<',
+    'gt': '>',
+    'quot': '"',
+    'apos': "'",
+    'nbsp': ' ',
+    'ndash': '–',
+    'mdash': '—',
+    'hellip': '…',
+    'laquo': '«',
+    'raquo': '»',
+    'lsquo': '‘',
+    'rsquo': '’',
+    'ldquo': '“',
+    'rdquo': '”',
+    'copy': '©',
+  };
+
+  /// Named (common ones) and numeric HTML entities.
+  static String decodeEntities(String s) =>
+      s.replaceAllMapped(RegExp(r'&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);'), (m) {
+        final e = m.group(1)!;
+        int? code;
+        if (e.startsWith('#x') || e.startsWith('#X')) {
+          code = int.tryParse(e.substring(2), radix: 16);
+        } else if (e.startsWith('#')) {
+          code = int.tryParse(e.substring(1));
+        } else {
+          return _entities[e] ?? m.group(0)!;
+        }
+        return code == null || code > 0x10FFFF
+            ? m.group(0)!
+            : String.fromCharCode(code);
+      });
 
   static String clip(String s, int max) =>
       s.length <= max ? s : '${s.substring(0, max - 1).trimRight()}…';

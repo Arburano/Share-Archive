@@ -52,6 +52,35 @@ void main() {
     expect(e.single.image, 'https://example.com/thumb.jpg');
   });
 
+  test('RSS with BOM, empty description and content:encoded', () {
+    const body =
+        '\uFEFF\n<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss version="2.0" '
+        'xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+        '<channel><item><title>Поліція пояснила</title>'
+        '<link>https://www.pravda.com.ua/news/1/</link>'
+        '<pubDate>Mon, 07 Dec 2026 12:04:00 +0200</pubDate>'
+        '<content:encoded><![CDATA[<p>Поліцейські &laquo;наголошують&raquo;'
+        '&#33;</p>]]></content:encoded><description/></item></channel></rss>';
+    final e = HttpFeedReader.parseXmlFeed(body, 'up').single;
+    expect(e.summary, 'Поліцейські «наголошують»!');
+    expect(e.publishedAt, DateTime.utc(2026, 12, 7, 10, 4));
+  });
+
+  test('a site page points to its feed', () {
+    const html =
+        '<!DOCTYPE html><html><head>'
+        '<link rel="stylesheet" href="/a.css">'
+        '<link rel="alternate" type="application/rss+xml" title="Feed" '
+        'href="/feed/?a=1&amp;b=2"></head><body></body></html>';
+    expect(HttpFeedReader.looksLikeHtml(html), isTrue);
+    expect(
+      HttpFeedReader.discoverFeed(html, Uri.parse('https://dou.ua/lenta/')),
+      Uri.parse('https://dou.ua/feed/?a=1&b=2'),
+    );
+    expect(HttpFeedReader.looksLikeHtml('<?xml version="1.0"?><rss/>'), false);
+  });
+
   test('Atom / YouTube channel feed', () {
     final e = HttpFeedReader.parseXmlFeed(_fixture('youtube.xml'), 'yt');
     expect(e.single.url, 'https://www.youtube.com/watch?v=abc123');

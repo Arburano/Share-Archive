@@ -44,8 +44,8 @@
 | --- | --- | --- | --- |
 | `wikipedia` | `WebSearch` | MediaWiki `action=query&generator=search&prop=extracts` (мова UI) | 60/хв, 5000/доба |
 | `hackernews` | `WebSearch` | HN Algolia `search` | 60/хв, 5000/доба |
-| `reddit` | `WebSearch` | `reddit.com/search.json` | 10/хв, 1000/доба (Reddit може відповідати 403/429 без авторизації) |
-| `feeds` | `FeedReader` | RSS/Atom, YouTube channel Atom, `r/<sub>/top.json`, HN Algolia `front_page`, `t.me/s/<channel>` | 30/хв, 2000/доба |
+| `reddit` | `WebSearch`, `FeedReader` | `reddit.com/search.json`; сабредіти — `r/<sub>/top/.rss`, запасний `top.json` | 10/хв, 1000/доба (Reddit може відповідати 403/429 без авторизації) |
+| `feeds` | `FeedReader` | RSS/Atom (адреса сайту → `<link rel="alternate">`), YouTube channel Atom, HN Algolia `front_page`, `t.me/s/<channel>` | 30/хв, 2000/доба |
 
 Реалізації: `providers/web/web_search.dart` (`WikipediaSearch`, `HackerNewsSearch`, `RedditSearch`), `providers/feeds/feed_reader.dart` (`HttpFeedReader`). User-Agent — загальний `ShareArchive/0.1 (personal archive app)`, без даних користувача. 429 → `QuotaExceeded`, ключ блокується на хвилину. Тести — на fixtures у `app/test/fixtures/web/` і `app/test/fixtures/feeds/`.
 

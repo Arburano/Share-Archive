@@ -78,22 +78,45 @@ class HttpFeedReader implements FeedReader {
     switch (source.type) {
       case 'rss':
       case 'site':
-        return parseXmlFeed(await _get(h, 'feeds'), source.id);
+        final url = h.startsWith('http') ? h : 'https://$h';
+        final body = await _get(url, 'feeds');
+        if (!looksLikeHtml(body)) return parseXmlFeed(body, source.id);
+        // A site address: follow its <link rel="alternate"> feed.
+        final feed = discoverFeed(body, Uri.parse(url));
+        if (feed == null) {
+          throw const BadResponse('No RSS or Atom feed found on this page');
+        }
+        return parseXmlFeed(await _get(feed.toString(), 'feeds'), source.id);
       case 'youtube_channel':
         final url = h.startsWith('http')
             ? h
             : 'https://www.youtube.com/feeds/videos.xml?channel_id=$h';
         return parseXmlFeed(await _get(url, 'feeds'), source.id);
       case 'subreddit':
-        final name = h.replaceFirst(RegExp('^/?r/'), '');
-        final body = await _get(
-          'https://www.reddit.com/r/$name/top.json?t=day&limit=25&raw_json=1',
-          'reddit',
-        );
-        return [
-          for (final r in RedditSearch.parseListing(_json(body)))
-            _fromWeb(r, source.id),
-        ];
+        final name = h
+            .replaceFirst(RegExp(r'^https?://(www\.|old\.)?reddit\.com'), '')
+            .replaceFirst(RegExp('^/?r/'), '')
+            .replaceAll('/', '');
+        // RSS is less often blocked for clients without an account than
+        // the JSON API; JSON is the fallback.
+        try {
+          return parseXmlFeed(
+            await _get(
+              'https://www.reddit.com/r/$name/top/.rss?t=day',
+              'reddit',
+            ),
+            source.id,
+          );
+        } on BadResponse {
+          final body = await _get(
+            'https://www.reddit.com/r/$name/top.json?t=day&limit=25&raw_json=1',
+            'reddit',
+          );
+          return [
+            for (final r in RedditSearch.parseListing(_json(body)))
+              _fromWeb(r, source.id),
+          ];
+        }
       case 'hackernews':
         final body = await _get(
           'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30',
@@ -139,7 +162,12 @@ class HttpFeedReader implements FeedReader {
       res = await _dio.get<String>(
         url,
         options: Options(
-          headers: {'User-Agent': JsonWebSearch.userAgent},
+          headers: {
+            'User-Agent': JsonWebSearch.userAgent,
+            'Accept':
+                'application/rss+xml, application/atom+xml, '
+                'application/xml;q=0.9, text/html;q=0.8, */*;q=0.5',
+          },
           responseType: ResponseType.plain,
           validateStatus: (_) => true,
           receiveTimeout: const Duration(seconds: 20),
@@ -159,6 +187,32 @@ class HttpFeedReader implements FeedReader {
     return res.data ?? '';
   }
 
+  static bool looksLikeHtml(String body) {
+    final head = body.substring(0, body.length.clamp(0, 2000)).toLowerCase();
+    return head.contains('<html') || head.contains('<!doctype html');
+  }
+
+  /// The first RSS/Atom feed a page advertises in its `<head>`.
+  static Uri? discoverFeed(String html, Uri page) {
+    for (final m in RegExp(
+      '<link[^>]+>',
+      caseSensitive: false,
+    ).allMatches(html)) {
+      final tag = m.group(0)!;
+      String? attr(String name) => RegExp(
+        '$name\\s*=\\s*["\']([^"\']+)["\']',
+        caseSensitive: false,
+      ).firstMatch(tag)?.group(1);
+      final type = attr('type')?.toLowerCase() ?? '';
+      if ((attr('rel')?.toLowerCase() ?? '') != 'alternate') continue;
+      if (!type.contains('rss') && !type.contains('atom')) continue;
+      final href = attr('href');
+      if (href == null) continue;
+      return page.resolve(JsonWebSearch.decodeEntities(href));
+    }
+    return null;
+  }
+
   static Map<String, Object?> _json(String body) {
     try {
       final j = jsonDecode(body);
@@ -173,7 +227,7 @@ class HttpFeedReader implements FeedReader {
   static List<FeedEntry> parseXmlFeed(String body, String sourceId) {
     final XmlDocument doc;
     try {
-      doc = XmlDocument.parse(body);
+      doc = XmlDocument.parse(body.replaceFirst('\uFEFF', '').trimLeft());
     } on XmlException catch (e) {
       throw BadResponse('Not a feed: ${e.message}');
     }
@@ -211,7 +265,9 @@ class HttpFeedReader implements FeedReader {
           title: JsonWebSearch.plain(title),
           url: link,
           summary: JsonWebSearch.clip(
-            JsonWebSearch.plain(text(item, 'description')),
+            JsonWebSearch.plain(
+              text(item, 'description') ?? text(item, 'content:encoded'),
+            ),
             600,
           ),
           publishedAt: _date(text(item, 'pubDate') ?? text(item, 'dc:date')),

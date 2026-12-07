@@ -2,6 +2,10 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- The archive folder (Inbox/) lives in shared storage so Syncthing can
          sync it: "All files access" on Android 11+, storage on older. -->
+    <!-- Gemini, Groq, news feeds, page fetch and video downloads. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- "Download videos on Wi-Fi only" checks whether the network is metered. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"

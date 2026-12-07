@@ -29,7 +29,7 @@
 ## Вкладка News (реалізовано)
 
 Стрічка новин зі своїх джерел, ідея — як у [ClawFeed](https://github.com/kevinho/clawfeed): багато джерел → одна стрічка → AI-дайджест за період. Див. [ADR-0009](decisions/0009-news-feed-local-cache.md).
-- **Джерела** — ті самі `Inbox/sources/*.json` (синхронізуються). Типи, які читаються зараз: `rss`, `site` (RSS-адреса), `youtube_channel` (id каналу → Atom), `subreddit` (`top.json?t=day`), `hackernews` (головна через Algolia), `tg_channel` (публічний `t.me/s/`). Екран **Sources**: додати (тип + handle + назва + опис), вимкнути (`watch: off`), видалити свайпом; «Popular sources» — пресети в один дотик.
+- **Джерела** — ті самі `Inbox/sources/*.json` (синхронізуються). Типи, які читаються зараз: `rss`, `site` (RSS-адреса або адреса сайту — стрічку знайдено за `<link rel="alternate">`), `youtube_channel` (id каналу → Atom), `subreddit` (`top/.rss?t=day`, запасний `top.json`), `hackernews` (головна через Algolia), `tg_channel` (публічний `t.me/s/`). Екран **Sources**: додати (тип + handle + назва + опис), вимкнути (`watch: off`), видалити свайпом; «Popular sources» — пресети в один дотик.
 - **Оновлення** — при відкритті вкладки, якщо минуло > 30 хв, і кнопкою. Джерела читаються паралельно через ліміт `feeds`; збій одного джерела показується рядком «N sources failed», решта працює.
 - **Кеш** — `news_cache.json` поза `Inbox/` ([data-model.md](data-model.md)).
 - **Дайджест** — періоди 4 год / день / тиждень / місяць. Кнопка «Make digest» — один виклик Gemini Flash (до 80 найновіших записів періоду): одне речення-підсумок і розділи з пунктами, кожен з посиланнями `[n]` на записи. Мова — мова UI.
