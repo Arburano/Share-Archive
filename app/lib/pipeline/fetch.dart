@@ -76,6 +76,7 @@ class FetchRunner extends StepRunner {
     final url = _url(item);
     return url != null &&
         _metered &&
+        !item.skipVideo &&
         !forced.contains(item.id) &&
         videos.available &&
         prefersYtDlp(url);
@@ -104,8 +105,11 @@ class FetchRunner extends StepRunner {
           final video = await videos.fetch(
             url.toString(),
             dir,
-            // "Download video" on an item overrides Never.
-            withVideo: videoMode != VideoMode.off || forced.contains(item.id),
+            // "Download video" on an item overrides Never and
+            // "Don't download".
+            withVideo:
+                forced.contains(item.id) ||
+                videoMode != VideoMode.off && !item.skipVideo,
             onProgress: onProgress == null
                 ? null
                 : (pct) => onProgress!(item.id, pct),

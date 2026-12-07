@@ -7,7 +7,7 @@
   "required": ["schemaVersion", "id", "createdAt", "createdOn", "kind", "status", "fields"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "enum": [1, 2, 3], "description": "2 adds source.title/durationSec/language and media[].role; 3 adds ai.outline; older files are read as is" },
+    "schemaVersion": { "enum": [1, 2, 3, 4], "description": "2 adds source.title/durationSec/language and media[].role; 3 adds ai.outline; 4 adds skipVideo; older files are read as is" },
     "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "UUIDv7" },
     "createdAt": { "type": "string", "format": "date-time" },
     "createdOn": { "enum": ["phone", "pc"] },
@@ -128,6 +128,7 @@
       }
     },
     "pinned": { "type": "boolean" },
+    "skipVideo": { "type": "boolean", "description": "Saved with \"Don't download\": fetch keeps the preview, description and subtitles of a video link but not the video file, until the user asks to download it" },
     "fields": {
       "type": "object",
       "description": "Last-modified timestamp per mutable top-level field, used for sync conflict merge",

@@ -173,6 +173,19 @@ String fetchedBody(String markdown) {
   return lines.join('\n').trim();
 }
 
+/// Whether the downloaded `content.md` says anything beyond its title:
+/// a login wall read as a page leaves only `# Instagram`.
+bool hasFetchedText(String markdown) {
+  final title = markdown.split('\n').first.replaceFirst('# ', '').trim();
+  final words = fetchedBody(markdown)
+      .split('\n')
+      .where((l) => l.trim() != title)
+      .join(' ')
+      .split(RegExp(r'\s+'))
+      .where((w) => RegExp(r'\w', unicode: true).hasMatch(w));
+  return words.length >= 3;
+}
+
 /// A video link whose video file is not saved: the mode was Never, the
 /// download was skipped, or the item was saved before videos were
 /// downloaded. Image posts read as pages do not count.
@@ -234,7 +247,7 @@ class ItemSteps extends ConsumerWidget {
         );
       case 'done' || 'skipped'
           when item.url != null &&
-              entry.fetched.trim().isEmpty &&
+              !hasFetchedText(entry.fetched) &&
               !item.media.any((m) => m.fetched):
         add(
           l10n.nothingDownloaded,

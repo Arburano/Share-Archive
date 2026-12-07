@@ -1033,4 +1033,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadAgain => 'Download again';
+
+  @override
+  String get dontDownloadVideo => 'Don\'t download video';
+
+  @override
+  String get dontDownloadVideoHint => 'Keep only the preview and description';
+
+  @override
+  String get playbackSpeed => 'Playback speed';
 }

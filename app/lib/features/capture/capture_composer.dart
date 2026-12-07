@@ -52,8 +52,13 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
   late final List<PendingFile> _files = [...widget.initialFiles];
   String? _projectId;
   bool _showNote = false;
+  bool _skipVideo = false;
   bool _saving = false;
   String? _error;
+
+  static final _link = RegExp(r'https?://', caseSensitive: false);
+
+  bool get _hasLink => _link.hasMatch(_text.text);
 
   bool get _canSave =>
       !_saving && (_text.text.trim().isNotEmpty || _files.isNotEmpty);
@@ -139,6 +144,7 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
               files: [for (final f in _files) f.file],
               note: _note.text,
               projectId: _projectId,
+              skipVideo: _skipVideo && _hasLink,
             ),
           );
       widget.onSaved(result);
@@ -213,6 +219,14 @@ class _CaptureComposerState extends ConsumerState<CaptureComposer> {
               icon: const Icon(AppIcons.notePencil, size: 18),
               label: Text(l10n.addNote),
             ),
+          ),
+        if (_hasLink)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _skipVideo,
+            onChanged: (v) => setState(() => _skipVideo = v),
+            title: Text(l10n.dontDownloadVideo, style: AppType.label),
+            subtitle: Text(l10n.dontDownloadVideoHint, style: AppType.meta),
           ),
         if (projects.isNotEmpty) ...[
           const SizedBox(height: AppSpace.m),

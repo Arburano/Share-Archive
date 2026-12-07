@@ -104,6 +104,7 @@ Inbox/
 - `status.<step>`: `pending | running | done | failed | skipped | needs_review | waiting_quota | waiting_pc`.
 - Видалення — `deletedAt` + перенесення в `trash/`.
 - **Версія 2** (крок `fetch`): необов'язкові `source.title`, `source.durationSec`, `source.language` і `media[].role` (`video | audio | thumbnail | subtitles | image` — файли, які додав `fetch`; у файлів від користувача `role` нема). Файли v1 читаються без міграції: нові поля просто відсутні; при наступному записі `schemaVersion` стає 2.
+- **Версія 4**: необов'язкове `skipVideo: true` — запис збережено з перемикачем «Не скачувати»: крок `fetch` бере з відеопосилання лише прев'ю, опис і субтитри, без відеофайлу й без очікування Wi-Fi. Кнопка «Скачати відео» в записі це перекриває. Старі файли читаються як є.
 - **Версія 3**: необов'язкове `ai.outline` — розділи довгих записів (`heading`, до 4 `points`, до 6 розділів), які `enrich` робить для транскриптів і статей довших за ~1500 символів. Старі файли читаються як є.
 - `content.md` і `transcript.vtt` — похідні шари: `fetch` / `transcribe` перезаписують їх при повторі, а `enrich` після цього знову стає `pending`.
 

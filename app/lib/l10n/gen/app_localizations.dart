@@ -1888,6 +1888,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download again'**
   String get downloadAgain;
+
+  /// No description provided for @dontDownloadVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t download video'**
+  String get dontDownloadVideo;
+
+  /// No description provided for @dontDownloadVideoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep only the preview and description'**
+  String get dontDownloadVideoHint;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
 }
 
 class _AppLocalizationsDelegate

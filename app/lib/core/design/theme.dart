@@ -144,6 +144,8 @@ ThemeData buildAppTheme() {
       contentTextStyle: AppType.label.copyWith(color: AppColors.black),
       actionTextColor: AppColors.black,
       behavior: SnackBarBehavior.floating,
+      // Swipe left or right to dismiss.
+      dismissDirection: DismissDirection.horizontal,
       shape: controlShape,
     ),
     navigationBarTheme: NavigationBarThemeData(

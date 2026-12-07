@@ -15,7 +15,9 @@ import 'vtt.dart';
 /// `schemaVersion` written to `item.json`. v2 adds optional fields only
 /// (`source.title`, `source.durationSec`, `source.language`, `media[].role`),
 /// so v1 files are read as they are and upgraded on the next write.
-const itemSchemaVersion = 3;
+///
+/// v3 adds `ai.outline`; v4 adds `skipVideo` (saved with "Don't download").
+const itemSchemaVersion = 4;
 
 /// A file the `fetch` step downloaded into a staging folder.
 class FetchedFile {
@@ -46,6 +48,7 @@ class CaptureInput {
     this.files = const [],
     this.note,
     this.projectId,
+    this.skipVideo = false,
   });
 
   /// Text or URL, stored verbatim in `raw.txt`.
@@ -59,6 +62,10 @@ class CaptureInput {
 
   /// Topic chosen by hand; null means "Auto" (left to the classifier).
   final String? projectId;
+
+  /// "Don't download": keep only the preview and description of a video
+  /// link, never the video file itself.
+  final bool skipVideo;
 
   bool get isEmpty => (text?.trim().isEmpty ?? true) && files.isEmpty;
 }
@@ -214,6 +221,7 @@ class Vault {
         'projects': [
           {'id': input.projectId, 'primary': true, 'by': 'user'},
         ],
+      if (input.skipVideo && url != null) 'skipVideo': true,
       'pinned': false,
       'fields': {
         if (note != null && note.isNotEmpty) 'userNote': now,

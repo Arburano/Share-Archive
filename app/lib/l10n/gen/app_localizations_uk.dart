@@ -1042,4 +1042,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get downloadAgain => 'Завантажити ще раз';
+
+  @override
+  String get dontDownloadVideo => 'Не скачувати відео';
+
+  @override
+  String get dontDownloadVideoHint => 'Зберегти лише прев\'ю та опис';
+
+  @override
+  String get playbackSpeed => 'Швидкість відтворення';
 }

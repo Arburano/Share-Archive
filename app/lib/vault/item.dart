@@ -58,6 +58,10 @@ class Item {
       (_ai['tags'] as List?)?.cast<String>() ?? const <String>[];
 
   bool get pinned => json['pinned'] == true;
+
+  /// Saved with "Don't download": the fetch step keeps the preview and
+  /// description only, until the user taps "Download video".
+  bool get skipVideo => json['skipVideo'] == true;
   bool get deleted => json['deletedAt'] != null;
 
   /// Ids of projects (topics) the item belongs to.

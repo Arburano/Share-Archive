@@ -555,5 +555,8 @@
   "videoNotDownloaded": "The video is not downloaded",
   "downloadVideo": "Download video",
   "nothingDownloaded": "Nothing was downloaded from the link",
-  "downloadAgain": "Download again"
+  "downloadAgain": "Download again",
+  "dontDownloadVideo": "Don't download video",
+  "dontDownloadVideoHint": "Keep only the preview and description",
+  "playbackSpeed": "Playback speed"
 }

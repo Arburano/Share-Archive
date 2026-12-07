@@ -47,6 +47,9 @@ void showSaveResult(BuildContext context, CreateResult result) {
   final id = result.item.id;
   messenger.showSnackBar(
     SnackBar(
+      // A bar with an action stays until closed unless told otherwise.
+      persist: false,
+      duration: const Duration(seconds: 4),
       content: Text(switch (result) {
         Created() => context.l10n.saved,
         Duplicate() => context.l10n.alreadySaved,

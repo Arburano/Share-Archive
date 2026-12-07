@@ -452,6 +452,28 @@ void main() {
       expect(entry.item.status['fetch'], 'pending');
     });
 
+    test("Don't download: preview only, even on mobile data", () async {
+      final r = await vault.createItem(
+        const CaptureInput(text: 'https://youtu.be/abc', skipVideo: true),
+      );
+      expect(r.item.skipVideo, isTrue);
+      final videos = FakeVideos(metered: true);
+      await fetchQueue(videos, FakePages(), mode: VideoMode.wifi).run();
+      expect(videos.lastWithVideo, isFalse);
+      final item = (await vault.readEntry(r.item.id))!.item;
+      expect(item.status['fetch'], 'done');
+      expect(item.media.where((m) => m.isVideo), isEmpty);
+      expect(item.media.any((m) => m.role == 'thumbnail'), isTrue);
+      expect(missingVideo(item), isTrue);
+    });
+
+    test('a page with only its title counts as nothing downloaded', () {
+      expect(hasFetchedText('# Instagram'), isFalse);
+      expect(hasFetchedText('# Instagram\n\nInstagram'), isFalse);
+      expect(hasFetchedText(''), isFalse);
+      expect(hasFetchedText('# Post\n\nA blind auction explained.'), isTrue);
+    });
+
     test('video mode off still saves the description', () async {
       final r = await vault.createItem(
         const CaptureInput(text: 'https://youtu.be/abc'),

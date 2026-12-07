@@ -298,5 +298,8 @@
   "videoNotDownloaded": "Відео не завантажене",
   "downloadVideo": "Завантажити відео",
   "nothingDownloaded": "З посилання нічого не завантажилось",
-  "downloadAgain": "Завантажити ще раз"
+  "downloadAgain": "Завантажити ще раз",
+  "dontDownloadVideo": "Не скачувати відео",
+  "dontDownloadVideoHint": "Зберегти лише прев'ю та опис",
+  "playbackSpeed": "Швидкість відтворення"
 }
