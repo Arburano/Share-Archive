@@ -551,5 +551,9 @@
   "moodGroupHint": "Group name, e.g. Stage",
   "moodCanvasHint": "Add a group, then drag pictures and videos into it. Pinch to zoom",
   "moodEmptyTitle": "No pictures or videos yet",
-  "moodEmptyBody": "Photos and downloaded videos of this topic's items appear here"
+  "moodEmptyBody": "Photos and downloaded videos of this topic's items appear here",
+  "videoNotDownloaded": "The video is not downloaded",
+  "downloadVideo": "Download video",
+  "nothingDownloaded": "Nothing was downloaded from the link",
+  "downloadAgain": "Download again"
 }

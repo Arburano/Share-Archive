@@ -340,7 +340,16 @@ class Vault {
       final used = {
         for (final m in media) p.basename(m['file']! as String).toLowerCase(),
       };
+      final roles = {for (final m in media) m['role']};
       for (final f in files) {
+        // Downloading again adds only what is missing (e.g. the video);
+        // files already saved stay as they are.
+        if (roles.contains(f.role)) {
+          final staged = File(f.path);
+          if (staged.existsSync()) await staged.delete();
+          continue;
+        }
+        roles.add(f.role);
         final name = _uniqueName(_safeName(f.name), used);
         final target = File(p.join(mediaDir.path, name));
         await _moveFile(File(f.path), target);

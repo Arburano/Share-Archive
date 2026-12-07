@@ -1864,6 +1864,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos and downloaded videos of this topic\'s items appear here'**
   String get moodEmptyBody;
+
+  /// No description provided for @videoNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The video is not downloaded'**
+  String get videoNotDownloaded;
+
+  /// No description provided for @downloadVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Download video'**
+  String get downloadVideo;
+
+  /// No description provided for @nothingDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was downloaded from the link'**
+  String get nothingDownloaded;
+
+  /// No description provided for @downloadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get downloadAgain;
 }
 
 class _AppLocalizationsDelegate

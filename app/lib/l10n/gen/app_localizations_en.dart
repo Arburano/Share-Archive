@@ -1021,4 +1021,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moodEmptyBody =>
       'Photos and downloaded videos of this topic\'s items appear here';
+
+  @override
+  String get videoNotDownloaded => 'The video is not downloaded';
+
+  @override
+  String get downloadVideo => 'Download video';
+
+  @override
+  String get nothingDownloaded => 'Nothing was downloaded from the link';
+
+  @override
+  String get downloadAgain => 'Download again';
 }

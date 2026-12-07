@@ -104,7 +104,8 @@ class FetchRunner extends StepRunner {
           final video = await videos.fetch(
             url.toString(),
             dir,
-            withVideo: videoMode != VideoMode.off,
+            // "Download video" on an item overrides Never.
+            withVideo: videoMode != VideoMode.off || forced.contains(item.id),
             onProgress: onProgress == null
                 ? null
                 : (pct) => onProgress!(item.id, pct),

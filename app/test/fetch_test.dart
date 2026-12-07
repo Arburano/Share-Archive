@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_archive/downloaders/page_fetcher.dart';
 import 'package:share_archive/downloaders/video_downloader.dart';
+import 'package:share_archive/features/item/item_media.dart';
 import 'package:share_archive/pipeline/fetch.dart';
 import 'package:share_archive/pipeline/step_queue.dart';
 import 'package:share_archive/pipeline/transcribe.dart';
@@ -404,6 +405,30 @@ void main() {
       final item = (await vault.readEntry(r.item.id))!.item;
       expect(item.media.where((m) => m.isVideo), isEmpty);
       expect(item.sourceTitle, 'Blind auction');
+      expect(missingVideo(item), isTrue);
+
+      // "Download video": forced items get the video even in mode Never,
+      // and files saved before are not duplicated.
+      await vault.setStep(r.item.id, 'fetch', 'pending');
+      await StepQueue(
+        vault: vault,
+        runner: FetchRunner(
+          vault: vault,
+          pages: FakePages(),
+          videos: videos,
+          staging: staging,
+          videoMode: VideoMode.off,
+          forced: {r.item.id},
+        ),
+      ).run();
+      expect(videos.lastWithVideo, isTrue);
+      final again = (await vault.readEntry(r.item.id))!.item;
+      expect(again.media.map((m) => m.role).toList()..sort(), [
+        'subtitles',
+        'thumbnail',
+        'video',
+      ]);
+      expect(missingVideo(again), isFalse);
     });
 
     test('without subtitles speech goes to the transcriber; without a key '

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
+import '../../downloaders/detect.dart';
 import '../../pipeline/enrich.dart';
 import '../../pipeline/enrich_queue.dart';
 import '../../pipeline/transcribe.dart';
@@ -172,6 +173,18 @@ String fetchedBody(String markdown) {
   return lines.join('\n').trim();
 }
 
+/// A video link whose video file is not saved: the mode was Never, the
+/// download was skipped, or the item was saved before videos were
+/// downloaded. Image posts read as pages do not count.
+bool missingVideo(Item item) {
+  final url = item.url == null ? null : Uri.tryParse(item.url!);
+  if (url == null || !prefersYtDlp(url)) return false;
+  if (item.media.any((m) => m.isVideo)) return false;
+  return item.status['fetch'] == 'skipped' ||
+      item.kind == 'video' ||
+      item.durationSec != null;
+}
+
 /// What each pipeline step is doing with this item: downloading (with
 /// progress), waiting for Wi-Fi, failed (with Retry), and so on.
 class ItemSteps extends ConsumerWidget {
@@ -210,6 +223,21 @@ class ItemSteps extends ConsumerWidget {
           l10n.fetchFailed(error('fetch') ?? '?'),
           action: l10n.retry,
           onAction: () => pipeline.retry(item.id, step: 'fetch'),
+        );
+      case 'done' || 'skipped' when missingVideo(item):
+        add(
+          l10n.videoNotDownloaded,
+          action: l10n.downloadVideo,
+          onAction: () => pipeline.downloadNow(item.id),
+        );
+      case 'done' || 'skipped'
+          when item.url != null &&
+              entry.fetched.trim().isEmpty &&
+              !item.media.any((m) => m.fetched):
+        add(
+          l10n.nothingDownloaded,
+          action: l10n.downloadAgain,
+          onAction: () => pipeline.downloadNow(item.id),
         );
     }
 

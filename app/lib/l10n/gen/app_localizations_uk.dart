@@ -1030,4 +1030,16 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get moodEmptyBody =>
       'Тут з\'являться фото і завантажені відео записів цієї теми';
+
+  @override
+  String get videoNotDownloaded => 'Відео не завантажене';
+
+  @override
+  String get downloadVideo => 'Завантажити відео';
+
+  @override
+  String get nothingDownloaded => 'З посилання нічого не завантажилось';
+
+  @override
+  String get downloadAgain => 'Завантажити ще раз';
 }
