@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:share_archive/downloaders/instagram.dart';
 import 'package:share_archive/downloaders/page_fetcher.dart';
 import 'package:share_archive/downloaders/video_downloader.dart';
 import 'package:share_archive/features/item/item_media.dart';
@@ -23,6 +24,7 @@ class FakeVideos implements VideoDownloader {
   final bool metered;
   final fetched = <String>[];
   bool? lastWithVideo;
+  String? lastCookies;
 
   @override
   bool get available => true;
@@ -41,10 +43,12 @@ class FakeVideos implements VideoDownloader {
     String url,
     Directory dir, {
     required bool withVideo,
+    File? cookies,
     void Function(double percent)? onProgress,
   }) async {
     fetched.add(url);
     lastWithVideo = withVideo;
+    lastCookies = cookies?.readAsStringSync();
     if (noVideo) {
       throw const DownloadFailed('There is no video', noVideo: true);
     }
@@ -83,7 +87,22 @@ class FakeVideos implements VideoDownloader {
 }
 
 class FakePages extends PageFetcher {
+  FakePages({this.post, this.sessionEnded = false, this.embed = _igEmbed});
+
   final fetched = <Uri>[];
+
+  /// What Instagram's API answers with a session.
+  final InstagramPost? post;
+  final bool sessionEnded;
+  final String embed;
+  final apiCalls = <(String, String)>[];
+
+  @override
+  Future<InstagramPost> instagramPost(String shortcode, String cookies) async {
+    apiCalls.add((shortcode, cookies));
+    if (sessionEnded) throw const InstagramSignInNeeded();
+    return post ?? (throw const BadResponse('no post'));
+  }
 
   @override
   Future<FetchedPage> fetch(Uri url) async {
@@ -98,11 +117,16 @@ class FakePages extends PageFetcher {
   @override
   Future<(String, Uri)> fetchHtml(Uri url) async {
     fetched.add(url);
-    return (_igEmbed, url);
+    return (embed, url);
   }
 
+  /// CDN pictures of the fake post: a different file per URL.
   @override
-  Future<String?> downloadImage(String url, File target) async => null;
+  Future<String?> downloadImage(String url, File target) async {
+    if (!url.contains('cdninstagram')) return null;
+    await target.writeAsString('jpeg of $url');
+    return 'image/jpeg';
+  }
 }
 
 class FakeTranscriber implements Transcriber {
@@ -319,6 +343,7 @@ void main() {
       FakeVideos videos,
       FakePages pages, {
       VideoMode mode = VideoMode.always,
+      String? cookies,
     }) => StepQueue(
       vault: vault,
       runner: FetchRunner(
@@ -327,6 +352,7 @@ void main() {
         videos: videos,
         staging: staging,
         videoMode: mode,
+        instagramCookies: cookies,
       ),
     );
 
@@ -407,6 +433,87 @@ void main() {
       expect(entry.fetched, contains('Light tunnel for the final round'));
       expect(entry.fetched, isNot(contains('View all')));
       expect(entry.item.kind, 'post');
+    });
+
+    const session = 'sessionid=42%3Aabc; csrftoken=tok; ds_user_id=42';
+    const carousel = InstagramPost(
+      code: 'Df7VyEPiCtL',
+      username: 'stage.design',
+      caption: 'Light tunnel for the final round',
+      images: [
+        'https://scontent.cdninstagram.com/v/1.jpg',
+        'https://scontent.cdninstagram.com/v/2.jpg',
+      ],
+    );
+
+    test('signed in: every picture of a photo post, without yt-dlp', () async {
+      final r = await vault.createItem(
+        const CaptureInput(text: 'https://www.instagram.com/p/Df7VyEPiCtL/'),
+      );
+      final videos = FakeVideos();
+      final pages = FakePages(post: carousel);
+      await fetchQueue(videos, pages, cookies: session).run();
+      final entry = (await vault.readEntry(r.item.id))!;
+      expect(entry.item.status['fetch'], 'done');
+      expect(pages.apiCalls.single, ('Df7VyEPiCtL', session));
+      expect(videos.fetched, isEmpty);
+      final images = entry.item.media.where((m) => m.role == 'image');
+      expect(images.map((m) => m.file), [
+        'media/image1.jpg',
+        'media/image2.jpg',
+      ]);
+      expect(entry.item.kind, 'post');
+      expect(entry.item.author, 'stage.design');
+      expect(entry.fetched, contains('Light tunnel for the final round'));
+      // The session stays out of the item and the staging folder.
+      expect(staging.listSync(), isEmpty);
+      for (final f in Directory(entry.item.dirPath).listSync(recursive: true)) {
+        if (f is File && !f.path.endsWith('.jpg')) {
+          expect(f.readAsStringSync(), isNot(contains('sessionid')));
+        }
+      }
+
+      // Downloading again does not duplicate the pictures.
+      await vault.setStep(r.item.id, 'fetch', 'pending');
+      await fetchQueue(videos, pages, cookies: session).run();
+      final again = (await vault.readEntry(r.item.id))!.item;
+      expect(again.media.where((m) => m.role == 'image'), hasLength(2));
+    });
+
+    test('signed in: a video post goes to yt-dlp with the session', () async {
+      await vault.createItem(
+        const CaptureInput(text: 'https://www.instagram.com/reel/Df7VyEPiCtL/'),
+      );
+      final videos = FakeVideos();
+      final pages = FakePages(
+        post: const InstagramPost(code: 'Df7VyEPiCtL', hasVideo: true),
+      );
+      await fetchQueue(videos, pages, cookies: session).run();
+      expect(videos.fetched, hasLength(1));
+      expect(videos.lastCookies, contains('\tsessionid\t42%3Aabc'));
+      expect(staging.listSync(), isEmpty);
+    });
+
+    test('without a session a hidden post asks to sign in', () async {
+      final r = await vault.createItem(
+        const CaptureInput(text: 'https://www.instagram.com/p/Df7VyEPiCtL/'),
+      );
+      final videos = FakeVideos(noVideo: true);
+      await fetchQueue(videos, FakePages(embed: _loginWall)).run();
+      var item = (await vault.readEntry(r.item.id))!.item;
+      expect(item.status['fetch'], 'failed');
+      expect(item.errors['fetch'], startsWith(FetchRunner.instagramSignIn));
+      expect(videos.lastCookies, isNull);
+
+      // An ended session says so.
+      await vault.setStep(r.item.id, 'fetch', 'pending');
+      await fetchQueue(
+        videos,
+        FakePages(embed: _loginWall, sessionEnded: true),
+        cookies: session,
+      ).run();
+      item = (await vault.readEntry(r.item.id))!.item;
+      expect(item.errors['fetch'], FetchRunner.instagramSessionEnded);
     });
 
     test(

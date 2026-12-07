@@ -9,6 +9,7 @@ import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html;
 
 import '../providers/llm.dart';
+import 'instagram.dart';
 import '../providers/web/web_search.dart';
 
 /// What a page says about itself, plus its main text.
@@ -175,6 +176,48 @@ class PageFetcher {
       imageUrl: image,
       text: text,
     );
+  }
+
+  /// One Instagram post through the website's API with the user's own
+  /// session [cookies]. Throws [InstagramSignInNeeded] when the session is
+  /// not accepted, [BadResponse] / [NetworkError] otherwise.
+  Future<InstagramPost> instagramPost(String shortcode, String cookies) async {
+    final Response<Object?> res;
+    try {
+      res = await _dio.getUri<Object?>(
+        Instagram.infoUrl(shortcode),
+        options: Options(
+          headers: {
+            'User-Agent': userAgent,
+            ...Instagram.apiHeaders(cookies, shortcode),
+          },
+          responseType: ResponseType.json,
+          validateStatus: (_) => true,
+          receiveTimeout: const Duration(seconds: 30),
+          // A login redirect means the session ended.
+          followRedirects: false,
+        ),
+      );
+    } on DioException catch (e) {
+      throw NetworkError(e.message ?? e.type.name);
+    }
+    final status = res.statusCode ?? 0;
+    final data = res.data;
+    final body = data is Map ? data.cast<String, Object?>() : null;
+    if (status == 401 ||
+        status == 403 ||
+        (status >= 300 && status < 400) ||
+        body?['require_login'] == true ||
+        body?['message'] == 'login_required') {
+      throw const InstagramSignInNeeded();
+    }
+    if (status == 429) throw const BadResponse('Instagram: too many requests');
+    if (status >= 400 || body == null) {
+      throw BadResponse('HTTP $status from Instagram');
+    }
+    final post = Instagram.parseInfo(shortcode, body);
+    if (post == null) throw const BadResponse('Instagram sent no post');
+    return post;
   }
 
   /// Downloads an image (the page's `og:image`) to [target]. Returns the

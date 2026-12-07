@@ -20,5 +20,7 @@
   Підсумок: `GroqTranscriber`, ліміт 20/хв і 2000/день через rate limiter; субтитри мають пріоритет; без ключа — `skipped` з підказкою.
 - [ ] **M3-11 Mistral Transcriber** — Voxtral як запасний; ланцюжок Groq → Mistral → `waiting_pc`.
 - [ ] **M3-12 OCR** — Mistral OCR для скріншотів/PDF, запасний — Gemini vision → `ocr.md`.
+- [x] **M3-14 Instagram через власний акаунт** — вхід у вбудованому браузері або вставлені cookies, фото-пости й каруселі через веб-API з сесією, відео — yt-dlp `--cookies` ([ADR-0012](../docs/decisions/0012-instagram-own-session.md)).
+  Підсумок: `downloaders/instagram.dart`, `settings/instagram_login_screen.dart`, `CookieStore` у `providers/secrets.dart`, Pigeon `webCookies` / `clearWebCookies`; автоповтор записів Instagram після входу.
 - [~] **M3-13 Обробка збоїв** — зрозумілі причини в картці запису, «повторити», автооновлення завантажувачів раз на тиждень.
   Зараз: причина й «Retry» для кожного кроку в записі, автоповтор 2 хв → 24 год, автооновлення yt-dlp.

@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../downloaders/detect.dart';
+import '../downloaders/instagram.dart';
 import '../downloaders/page_fetcher.dart';
 import '../downloaders/video_downloader.dart';
 import '../providers/llm.dart';
 import '../vault/item.dart';
 import '../vault/vault.dart';
+import 'enrich.dart';
 import 'step_queue.dart';
 
 /// `fetch` step: downloads what a saved link points to (docs/ingestion.md).
@@ -17,6 +19,19 @@ import 'step_queue.dart';
 /// - other pages (and posts without a video) → [PageFetcher]: title,
 ///   author, date, main text and the preview image.
 ///
+/// Whether the downloaded `content.md` says anything beyond its title:
+/// a login wall read as a page leaves only `# Instagram`.
+bool hasFetchedText(String markdown) {
+  final title = markdown.split('\n').first.replaceFirst('# ', '').trim();
+  final words = EnrichStep.fetchedBody(markdown)
+      .split('\n')
+      .where((l) => l.trim() != title)
+      .join(' ')
+      .split(RegExp(r'\s+'))
+      .where((w) => RegExp(r'\w', unicode: true).hasMatch(w));
+  return words.length >= 3;
+}
+
 /// Files are staged in [staging] (app cache) and moved into the item by
 /// the vault, the only writer of `Inbox/`.
 class FetchRunner extends StepRunner {
@@ -27,8 +42,26 @@ class FetchRunner extends StepRunner {
     required this.staging,
     this.videoMode = VideoMode.wifi,
     this.forced = const {},
+    this.instagramCookies,
     this.onProgress,
   });
+
+  /// Shown when Instagram hides a post from logged-out visitors.
+  static const instagramSignIn =
+      'Instagram did not show this post without login';
+
+  /// Shown when the saved Instagram session stopped working.
+  static const instagramSessionEnded = 'Instagram session ended';
+
+  /// A link item whose download left nothing: no text beyond a title and
+  /// no file (a login wall read as a page).
+  static bool gotNothing(ItemEntry entry) =>
+      entry.item.url != null &&
+      !hasFetchedText(entry.fetched) &&
+      !entry.item.media.any((m) => m.fetched);
+
+  /// At most this many pictures of one carousel are saved.
+  static const maxPostImages = 20;
 
   final Vault vault;
   final PageFetcher pages;
@@ -38,6 +71,14 @@ class FetchRunner extends StepRunner {
 
   /// Items the user asked to download now, even on mobile data.
   final Set<String> forced;
+
+  /// The user's own Instagram session (`Cookie` header), if signed in.
+  final String? instagramCookies;
+
+  String? get _igSession {
+    final c = instagramCookies;
+    return c != null && Instagram.hasSession(c) ? c : null;
+  }
 
   final void Function(String itemId, double percent)? onProgress;
 
@@ -99,12 +140,42 @@ class FetchRunner extends StepRunner {
     final dir = Directory(p.join(staging.path, item.id));
     if (dir.existsSync()) await dir.delete(recursive: true);
     await dir.create(recursive: true);
+    // The session goes to yt-dlp as a file in the app cache, removed after
+    // the run; never into the item.
+    final session = Instagram.isInstagram(url) ? _igSession : null;
+    final cookies = session == null
+        ? null
+        : File(p.join(staging.path, '${item.id}.cookies.txt'));
     try {
+      // With the session the post itself says whether it has a video;
+      // photo posts are saved without yt-dlp.
+      final code = Instagram.shortcode(url);
+      InstagramPost? post;
+      var sessionEnded = false;
+      if (session != null && code != null) {
+        try {
+          post = await pages.instagramPost(code, session);
+        } on InstagramSignInNeeded {
+          sessionEnded = true;
+        } on BadResponse {
+          // yt-dlp, the page and the embed view below.
+        }
+      }
+      if (post != null &&
+          !post.hasVideo &&
+          (post.images.isNotEmpty || post.caption != null)) {
+        await _savePost(item, url, post, dir);
+        return;
+      }
+      if (cookies != null && !sessionEnded) {
+        await cookies.writeAsString(Instagram.netscape(session!), flush: true);
+      }
       if (videos.available && prefersYtDlp(url)) {
         try {
           final video = await videos.fetch(
             url.toString(),
             dir,
+            cookies: cookies != null && cookies.existsSync() ? cookies : null,
             // "Download video" on an item overrides Never and
             // "Don't download".
             withVideo:
@@ -121,9 +192,14 @@ class FetchRunner extends StepRunner {
           if (!e.noVideo) rethrow;
         }
       }
-      await _savePage(item, url, dir);
+      if (post != null && (post.images.isNotEmpty || post.caption != null)) {
+        await _savePost(item, url, post, dir);
+        return;
+      }
+      await _savePage(item, url, dir, sessionEnded: sessionEnded);
     } finally {
       if (dir.existsSync()) await dir.delete(recursive: true);
+      if (cookies != null && cookies.existsSync()) await cookies.delete();
     }
   }
 
@@ -171,7 +247,7 @@ class FetchRunner extends StepRunner {
   /// The page of [url]; for Instagram posts the embed view when the post
   /// itself shows a login wall. Throws [DownloadFailed] when nothing
   /// readable came back, so the item can be retried instead of looking done.
-  Future<FetchedPage> _page(Uri url) async {
+  Future<FetchedPage> _page(Uri url, {bool sessionEnded = false}) async {
     FetchedPage? page;
     ProviderError? error;
     try {
@@ -189,8 +265,9 @@ class FetchRunner extends StepRunner {
         error = e;
       }
       throw DownloadFailed(
-        'Instagram did not show this post without login'
-        '${error == null ? '' : ' (${error.message})'}',
+        sessionEnded
+            ? instagramSessionEnded
+            : '$instagramSignIn${error == null ? '' : ' (${error.message})'}',
       );
     }
     if (page == null) throw error!;
@@ -200,22 +277,35 @@ class FetchRunner extends StepRunner {
     return page;
   }
 
-  Future<void> _savePage(Item item, Uri url, Directory dir) async {
-    final page = await _page(url);
+  /// Downloads [url] to [target]; returns its MIME type and extension.
+  Future<(String, String)?> _image(String url, File target) async {
+    final mime = await pages.downloadImage(url, target);
+    if (mime == null) return null;
+    final ext = switch (mime) {
+      'image/png' => '.png',
+      'image/webp' => '.webp',
+      'image/gif' => '.gif',
+      _ => '.jpg',
+    };
+    return (mime, ext);
+  }
+
+  Future<void> _savePage(
+    Item item,
+    Uri url,
+    Directory dir, {
+    bool sessionEnded = false,
+  }) async {
+    final page = await _page(url, sessionEnded: sessionEnded);
     // A post's picture is content (moodboard); a page's is a preview.
     final post = PageFetcher.instagramEmbed(url) != null;
     final files = <FetchedFile>[];
     final image = page.imageUrl;
     if (image != null) {
       final target = File(p.join(dir.path, 'thumb'));
-      final mime = await pages.downloadImage(image, target);
-      if (mime != null) {
-        final ext = switch (mime) {
-          'image/png' => '.png',
-          'image/webp' => '.webp',
-          'image/gif' => '.gif',
-          _ => '.jpg',
-        };
+      final got = await _image(image, target);
+      if (got != null) {
+        final (mime, ext) = got;
         files.add(
           FetchedFile(
             path: target.path,
@@ -251,6 +341,51 @@ class FetchRunner extends StepRunner {
           : item.kind == 'link' && page.text.length >= 500
           ? 'article'
           : null,
+    );
+  }
+
+  /// An Instagram post read with the user's session: every picture of a
+  /// carousel, the caption and the author.
+  Future<void> _savePost(
+    Item item,
+    Uri url,
+    InstagramPost post,
+    Directory dir,
+  ) async {
+    final files = <FetchedFile>[];
+    for (final (i, image) in post.images.take(maxPostImages).indexed) {
+      final target = File(p.join(dir.path, 'image$i'));
+      final got = await _image(image, target);
+      if (got == null) continue;
+      final (mime, ext) = got;
+      final n = post.images.length > 1 ? '${i + 1}' : '';
+      files.add(
+        FetchedFile(
+          path: target.path,
+          name: 'image$n$ext',
+          role: 'image',
+          mime: mime,
+        ),
+      );
+    }
+    await vault.saveFetched(
+      item.id,
+      files: files,
+      content: Instagram.markdown(post),
+      info: {
+        'url': url.toString(),
+        'title': post.title,
+        'author': ?post.username,
+        'description': ?post.caption,
+        'publishedAt': ?post.takenAt?.toIso8601String(),
+        'images': post.images.length,
+      },
+      source: {
+        'title': post.title,
+        'author': post.username,
+        'publishedAt': post.takenAt?.toIso8601String(),
+      },
+      kind: 'post',
     );
   }
 }

@@ -57,3 +57,49 @@ class MemorySecretStore implements SecretStore {
   @override
   Future<void> delete(ApiService service) async => _values.remove(service);
 }
+
+/// The user's own accounts whose session the app may use to download what
+/// that account can see (AGENTS.md: cookies of the user's accounts only).
+enum Account { instagram }
+
+/// Session cookies (a `Cookie` header) in the platform keystore, like API
+/// keys: never in `Inbox/`, logs or git.
+abstract interface class CookieStore {
+  Future<String?> read(Account account);
+  Future<void> write(Account account, String cookies);
+  Future<void> delete(Account account);
+}
+
+class SecureCookieStore implements CookieStore {
+  SecureCookieStore([FlutterSecureStorage? storage])
+    : _storage = storage ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+
+  static String _key(Account a) => 'cookies.${a.name}';
+
+  @override
+  Future<String?> read(Account account) => _storage.read(key: _key(account));
+
+  @override
+  Future<void> write(Account account, String cookies) =>
+      _storage.write(key: _key(account), value: cookies.trim());
+
+  @override
+  Future<void> delete(Account account) => _storage.delete(key: _key(account));
+}
+
+/// In-memory store for tests.
+class MemoryCookieStore implements CookieStore {
+  final _values = <Account, String>{};
+
+  @override
+  Future<String?> read(Account account) async => _values[account];
+
+  @override
+  Future<void> write(Account account, String cookies) async =>
+      _values[account] = cookies.trim();
+
+  @override
+  Future<void> delete(Account account) async => _values.remove(account);
+}

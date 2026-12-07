@@ -120,6 +120,8 @@ abstract final class AppIcons {
   static const scroll = IconData(0xeb7a, fontFamily: 'PhosphorRegular');
   static const sealCheck = IconData(0xe606, fontFamily: 'PhosphorRegular');
   static const sealCheckLight = IconData(0xe606, fontFamily: 'PhosphorLight');
+  static const signIn = IconData(0xe428, fontFamily: 'PhosphorRegular');
+  static const signOut = IconData(0xe42a, fontFamily: 'PhosphorRegular');
   static const sortAscending = IconData(0xe444, fontFamily: 'PhosphorRegular');
   static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorRegular');
   static const speakerSimpleHigh = IconData(

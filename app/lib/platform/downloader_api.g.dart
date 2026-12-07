@@ -311,6 +311,46 @@ class DownloaderHostApi {
     );
     return pigeonVar_replyValue! as bool;
   }
+
+  /// The in-app WebView's cookies for [url] as a `Cookie` header (HttpOnly
+  /// ones included), after the user signed in to their own account there.
+  Future<String> webCookies(String url) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.share_archive.DownloaderHostApi.webCookies$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[url],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as String;
+  }
+
+  /// Forgets every cookie of the in-app WebView (sign out).
+  Future<void> clearWebCookies() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.share_archive.DownloaderHostApi.clearWebCookies$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 abstract class DownloaderFlutterApi {

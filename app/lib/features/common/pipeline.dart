@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/rate_limiter.dart';
+import '../../downloaders/instagram.dart';
 import '../../downloaders/page_fetcher.dart';
 import '../../downloaders/video_downloader.dart';
 import '../../pipeline/enrich.dart';
@@ -22,6 +23,7 @@ import '../../providers/llm.dart';
 import '../../providers/secrets.dart';
 import '../../providers/transcriber.dart';
 import '../../providers/web/web_search.dart';
+import '../../vault/item.dart';
 import '../settings/settings_state.dart';
 import 'providers.dart';
 
@@ -235,6 +237,9 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
           staging: await ref.read(stagingDirProvider.future),
           videoMode: await ref.read(videoModeProvider.future),
           forced: Set.of(_forced),
+          instagramCookies: await ref
+              .read(cookieStoreProvider)
+              .read(Account.instagram),
           onProgress: onProgress,
         );
       case 'transcribe':
@@ -350,6 +355,32 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
   Future<void> downloadNow(String itemId) async {
     _forced.add(itemId);
     await retry(itemId, step: 'fetch');
+  }
+
+  /// After signing in to Instagram: downloads again the Instagram items
+  /// that failed or came back empty. Returns how many.
+  Future<int> retryInstagram() async {
+    final vault = await ref.read(vaultProvider.future);
+    final counters = await ref.read(counterStoreProvider.future);
+    final entries = ref.read(itemsProvider).value ?? const <ItemEntry>[];
+    var n = 0;
+    for (final e in entries) {
+      final url = Uri.tryParse(e.item.url ?? '');
+      if (url == null || !Instagram.isInstagram(url)) continue;
+      final fetch = e.item.status['fetch'];
+      final redo =
+          fetch == 'failed' ||
+          (fetch == 'done' || fetch == 'skipped') && FetchRunner.gotNothing(e);
+      if (!redo) continue;
+      counters.write(StepQueue.retryKey('fetch', e.item.id), 0);
+      await vault.setStep(e.item.id, 'fetch', 'pending');
+      n++;
+    }
+    if (n > 0) {
+      await ref.read(itemsProvider.notifier).reload();
+      await _lane('fetch', force: true);
+    }
+    return n;
   }
 }
 

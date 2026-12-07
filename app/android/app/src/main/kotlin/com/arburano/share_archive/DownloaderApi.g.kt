@@ -294,6 +294,13 @@ interface DownloaderHostApi {
   fun cancel(jobId: String): Boolean
   /** True on mobile data or a metered Wi-Fi. */
   fun isMetered(): Boolean
+  /**
+   * The in-app WebView's cookies for [url] as a `Cookie` header (HttpOnly
+   * ones included), after the user signed in to their own account there.
+   */
+  fun webCookies(url: String): String
+  /** Forgets every cookie of the in-app WebView (sign out). */
+  suspend fun clearWebCookies()
 
   companion object {
     /** The codec used by DownloaderHostApi. */
@@ -388,6 +395,41 @@ interface DownloaderHostApi {
               DownloaderApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.share_archive.DownloaderHostApi.webCookies$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val urlArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.webCookies(urlArg))
+            } catch (exception: Throwable) {
+              DownloaderApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.share_archive.DownloaderHostApi.clearWebCookies$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.clearWebCookies()
+                listOf(null)
+              } catch (exception: Throwable) {
+                DownloaderApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

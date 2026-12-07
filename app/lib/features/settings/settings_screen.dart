@@ -20,6 +20,7 @@ import '../../vault/archive_tools.dart';
 import '../common/l10n.dart';
 import '../common/pipeline.dart';
 import '../common/providers.dart';
+import 'instagram_login_screen.dart';
 import 'settings_state.dart';
 
 final packageInfoProvider = FutureProvider<PackageInfo>(
@@ -64,6 +65,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           const _AiSection(),
           const _VideoSection(),
+          const _InstagramSection(),
           _Section(l10n.storage),
           _Row(
             icon: AppIcons.folderSimple,
@@ -738,5 +740,122 @@ class _VideoSectionState extends ConsumerState<_VideoSection> {
         ),
       ),
     );
+  }
+}
+
+/// The user's own Instagram account: photo posts are hidden from
+/// logged-out visitors, so downloads use its session (ADR-0012).
+class _InstagramSection extends ConsumerWidget {
+  const _InstagramSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final signedIn = ref.watch(instagramSessionProvider).value ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Section(l10n.instagram),
+        _Note(l10n.instagramNote),
+        if (Platform.isAndroid)
+          _Row(
+            icon: AppIcons.signIn,
+            title: signedIn ? l10n.instagramSignInAgain : l10n.instagramSignIn,
+            value: signedIn ? l10n.instagramSignedIn : l10n.instagramSignedOut,
+            valueBright: signedIn,
+            onTap: () => _signIn(context, ref),
+          ),
+        _Row(
+          icon: AppIcons.clipboardText,
+          title: l10n.instagramPasteCookies,
+          subtitle: l10n.instagramPasteCookiesNote,
+          value: Platform.isAndroid
+              ? null
+              : signedIn
+              ? l10n.instagramSignedIn
+              : l10n.instagramSignedOut,
+          valueBright: signedIn,
+          onTap: () => _paste(context, ref),
+        ),
+        if (signedIn)
+          _Row(
+            icon: AppIcons.signOut,
+            title: l10n.instagramSignOut,
+            onTap: () => _signOut(context, ref),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _signIn(BuildContext context, WidgetRef ref) async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const InstagramLoginScreen()),
+    );
+    if (ok ?? false) {
+      if (context.mounted) await _afterSignIn(context, ref);
+    }
+  }
+
+  Future<void> _paste(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController();
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.instagramPasteCookies),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 8,
+          style: AppType.meta,
+          decoration: InputDecoration(hintText: l10n.instagramCookiesHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (raw == null || raw.trim().isEmpty) return;
+    final ok = await ref.read(instagramSessionProvider.notifier).save(raw);
+    if (!context.mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.instagramNoSession)));
+      return;
+    }
+    await _afterSignIn(context, ref);
+  }
+
+  /// Instagram items that failed or came back empty are downloaded again.
+  Future<void> _afterSignIn(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final n = await ref.read(pipelineProvider.notifier).retryInstagram();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          n == 0 ? l10n.instagramSignedInNote : l10n.instagramRetrying(n),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    await ref.read(instagramSessionProvider.notifier).signOut();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.instagramSignedOutNote)),
+      );
+    }
   }
 }

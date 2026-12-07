@@ -50,6 +50,14 @@ abstract class DownloaderHostApi {
 
   /// True on mobile data or a metered Wi-Fi.
   bool isMetered();
+
+  /// The in-app WebView's cookies for [url] as a `Cookie` header (HttpOnly
+  /// ones included), after the user signed in to their own account there.
+  String webCookies(String url);
+
+  /// Forgets every cookie of the in-app WebView (sign out).
+  @async
+  void clearWebCookies();
 }
 
 @FlutterApi()

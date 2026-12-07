@@ -105,11 +105,14 @@ abstract interface class VideoDownloader {
   Future<bool> isMetered();
 
   /// Metadata, thumbnail, subtitles and (when [withVideo]) the video of
-  /// [url], written into [dir]. Throws [DownloadFailed], [NetworkError].
+  /// [url], written into [dir]. [cookies] is a Netscape `cookies.txt` of
+  /// the user's own account for the site, if signed in.
+  /// Throws [DownloadFailed], [NetworkError].
   Future<VideoFetch> fetch(
     String url,
     Directory dir, {
     required bool withVideo,
+    File? cookies,
     void Function(double percent)? onProgress,
   });
 
@@ -131,7 +134,12 @@ abstract final class YtDlp {
   /// Subtitle languages tried, original-language auto captions included.
   static const subLangs = 'uk.*,en.*,ru.*,-live_chat';
 
-  static List<String> fetchArgs(Directory dir, {required bool withVideo}) => [
+  static List<String> fetchArgs(
+    Directory dir, {
+    required bool withVideo,
+    File? cookies,
+  }) => [
+    if (cookies != null) ...['--cookies', cookies.path],
     '--no-playlist',
     '--no-mtime',
     '--newline',
@@ -326,12 +334,17 @@ class AndroidVideoDownloader implements VideoDownloader, DownloaderFlutterApi {
     String url,
     Directory dir, {
     required bool withVideo,
+    File? cookies,
     void Function(double percent)? onProgress,
   }) async {
     await dir.create(recursive: true);
     await version();
     try {
-      await _run(url, YtDlp.fetchArgs(dir, withVideo: withVideo), onProgress);
+      await _run(
+        url,
+        YtDlp.fetchArgs(dir, withVideo: withVideo, cookies: cookies),
+        onProgress,
+      );
     } on DownloadFailed catch (e) {
       // Partial success (e.g. only subtitles failed): keep what came.
       if (e.noVideo) rethrow;
@@ -442,6 +455,7 @@ class NoVideoDownloader implements VideoDownloader {
     String url,
     Directory dir, {
     required bool withVideo,
+    File? cookies,
     void Function(double percent)? onProgress,
   }) => throw const DownloadFailed('Video download needs the Android app');
 

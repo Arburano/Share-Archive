@@ -349,21 +349,28 @@ class Vault {
         for (final m in media) p.basename(m['file']! as String).toLowerCase(),
       };
       final roles = {for (final m in media) m['role']};
+      final hashes = {for (final m in media) m['sha256']};
       for (final f in files) {
+        final staged = File(f.path);
+        final digest = (await sha256.bind(staged.openRead()).first).toString();
         // Downloading again adds only what is missing (e.g. the video);
-        // files already saved stay as they are.
-        if (roles.contains(f.role)) {
-          final staged = File(f.path);
+        // files already saved stay as they are. A post has many pictures:
+        // those are told apart by their content.
+        final seen = f.role == 'image'
+            ? hashes.contains(digest)
+            : roles.contains(f.role);
+        if (seen) {
           if (staged.existsSync()) await staged.delete();
           continue;
         }
         roles.add(f.role);
+        hashes.add(digest);
         final name = _uniqueName(_safeName(f.name), used);
         final target = File(p.join(mediaDir.path, name));
-        await _moveFile(File(f.path), target);
+        await _moveFile(staged, target);
         media.add({
           'file': 'media/$name',
-          'sha256': (await sha256.bind(target.openRead()).first).toString(),
+          'sha256': digest,
           'mime': ?(f.mime ?? _mimeFor(name)),
           'bytes': await target.length(),
           'role': f.role,

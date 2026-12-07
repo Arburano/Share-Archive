@@ -1051,4 +1051,66 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get playbackSpeed => 'Швидкість відтворення';
+
+  @override
+  String get instagram => 'Instagram';
+
+  @override
+  String get instagramNote =>
+      'Instagram показує фото-пости лише тим, хто увійшов. Увійди тут у власний акаунт: додаток зберігає лише сесію, зашифровано на цьому пристрої, і використовує її тільки для завантаження збережених посилань Instagram. Ніколи — у папці архіву чи резервних копіях.';
+
+  @override
+  String get instagramSignIn => 'Увійти в Instagram';
+
+  @override
+  String get instagramSignInAgain => 'Увійти знову';
+
+  @override
+  String get instagramSignInNote =>
+      'Увійди у власний акаунт. Вікно закриється саме, щойно вхід вдасться.';
+
+  @override
+  String get instagramSignedIn => 'Вхід виконано';
+
+  @override
+  String get instagramSignedOut => 'Не увійдено';
+
+  @override
+  String get instagramPasteCookies => 'Вставити cookies';
+
+  @override
+  String get instagramPasteCookiesNote =>
+      'З браузера, де ти увійшов: заголовок Cookie, cookies.txt або JSON-експорт';
+
+  @override
+  String get instagramCookiesHint => 'sessionid=…; csrftoken=…';
+
+  @override
+  String get instagramNoSession =>
+      'У вставленому немає сесії Instagram (sessionid)';
+
+  @override
+  String get instagramSignedInNote => 'Вхід в Instagram виконано';
+
+  @override
+  String instagramRetrying(int count) {
+    return 'Вхід виконано. Завантажую знову: $count';
+  }
+
+  @override
+  String get instagramSignOut => 'Вийти з Instagram';
+
+  @override
+  String get instagramSignedOutNote => 'Вихід з Instagram виконано';
+
+  @override
+  String get instagramSessionEnded =>
+      'Сесія Instagram завершилась. Увійди знову в Налаштуваннях';
+
+  @override
+  String get instagramNeedsSignIn =>
+      'Instagram показує цей пост лише тим, хто увійшов';
+
+  @override
+  String get signIn => 'Увійти';
 }

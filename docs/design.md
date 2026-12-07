@@ -154,6 +154,7 @@ Share Archive — це стос прочитаного й збереженого
 - **Language** — системна / English / Українська (`shared_preferences`).
 - **API keys** — Gemini, Groq, Mistral, Trawl: статус, для чого ключ, лист із прихованим полем, Paste, Save, Delete і посиланням на сторінку отримання ключа. Ключі — лише у `flutter_secure_storage`.
 - **AI processing** — перемикач автообробки, вибір моделі (Flash / Flash-Lite з денним лімітом), «Process now» зі станом черги (оброблено / обробка / пауза / потрібен ключ / ключ відхилено / ліміт до HH:MM / немає мережі) і лічильником «Today: N of M requests».
+- **Instagram** — пояснення, що фото-пости видно лише після входу і що сесія зберігається зашифровано лише на пристрої; «Sign in to Instagram» (Android: вбудований браузер зі сторінкою входу Instagram, закривається сам після входу), «Paste cookies» (заголовок / cookies.txt / JSON), «Sign out of Instagram»; стан «Signed in / Not signed in».
 - **Videos** — пояснення, що завантажує yt-dlp; «Download videos»: Never (лише текст) / On Wi-Fi only (дефолт) / Always — лист із поясненням кожного; «Update downloader» з версією yt-dlp або причиною помилки.
 - **Storage** — папка архіву: внутрішня папка додатка (дефолт) або спільна `Documents/ShareArchive/Inbox` / будь-яка вибрана тека (див. [ADR-0008](decisions/0008-shared-archive-folder.md)). При зміні наявні записи копіюються в нову папку (без перезапису), стара не видаляється.
 - **Sync** — підказка про Syncthing, тип пристрою, кнопка «Write .stignore».

@@ -2,6 +2,7 @@ package com.arburano.share_archive
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.webkit.CookieManager
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
@@ -12,6 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 /**
  * Thin runner for yt-dlp (youtubedl-android: bundled Python, yt-dlp, ffmpeg).
@@ -122,6 +125,19 @@ class Downloader(
     override fun isMetered(): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         return cm.isActiveNetworkMetered
+    }
+
+    override fun webCookies(url: String): String =
+        CookieManager.getInstance().getCookie(url) ?: ""
+
+    override suspend fun clearWebCookies() = withContext(Dispatchers.Main) {
+        val cookies = CookieManager.getInstance()
+        suspendCoroutine { done ->
+            cookies.removeAllCookies {
+                cookies.flush()
+                done.resume(Unit)
+            }
+        }
     }
 
     private companion object {

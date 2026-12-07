@@ -1042,4 +1042,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playbackSpeed => 'Playback speed';
+
+  @override
+  String get instagram => 'Instagram';
+
+  @override
+  String get instagramNote =>
+      'Instagram shows photo posts only to signed-in people. Sign in to your own account here: the app keeps only the session, encrypted on this device, and uses it only to download Instagram links you save. Never in the archive folder or backups.';
+
+  @override
+  String get instagramSignIn => 'Sign in to Instagram';
+
+  @override
+  String get instagramSignInAgain => 'Sign in again';
+
+  @override
+  String get instagramSignInNote =>
+      'Sign in to your own account. The window closes by itself once you are in.';
+
+  @override
+  String get instagramSignedIn => 'Signed in';
+
+  @override
+  String get instagramSignedOut => 'Not signed in';
+
+  @override
+  String get instagramPasteCookies => 'Paste cookies';
+
+  @override
+  String get instagramPasteCookiesNote =>
+      'From your browser where you are signed in: a Cookie header, cookies.txt or a JSON export';
+
+  @override
+  String get instagramCookiesHint => 'sessionid=…; csrftoken=…';
+
+  @override
+  String get instagramNoSession =>
+      'No Instagram session (sessionid) in what you pasted';
+
+  @override
+  String get instagramSignedInNote => 'Signed in to Instagram';
+
+  @override
+  String instagramRetrying(int count) {
+    return 'Signed in. Downloading again: $count';
+  }
+
+  @override
+  String get instagramSignOut => 'Sign out of Instagram';
+
+  @override
+  String get instagramSignedOutNote => 'Signed out of Instagram';
+
+  @override
+  String get instagramSessionEnded =>
+      'The Instagram session ended. Sign in again in Settings';
+
+  @override
+  String get instagramNeedsSignIn =>
+      'Instagram shows this post only to signed-in people';
+
+  @override
+  String get signIn => 'Sign in';
 }

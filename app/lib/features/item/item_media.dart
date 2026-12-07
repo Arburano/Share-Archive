@@ -8,12 +8,14 @@ import '../../core/design/tokens.dart';
 import '../../downloaders/detect.dart';
 import '../../pipeline/enrich.dart';
 import '../../pipeline/enrich_queue.dart';
+import '../../pipeline/fetch.dart';
 import '../../pipeline/transcribe.dart';
 import '../../vault/item.dart';
 import '../common/l10n.dart';
 import '../common/markdown_text.dart';
 import '../common/pipeline.dart';
 import '../research/ai_error.dart';
+import '../settings/instagram_login_screen.dart';
 import 'video_screen.dart';
 
 /// The downloaded video (or the page's preview image) at the top of an item.
@@ -173,19 +175,6 @@ String fetchedBody(String markdown) {
   return lines.join('\n').trim();
 }
 
-/// Whether the downloaded `content.md` says anything beyond its title:
-/// a login wall read as a page leaves only `# Instagram`.
-bool hasFetchedText(String markdown) {
-  final title = markdown.split('\n').first.replaceFirst('# ', '').trim();
-  final words = fetchedBody(markdown)
-      .split('\n')
-      .where((l) => l.trim() != title)
-      .join(' ')
-      .split(RegExp(r'\s+'))
-      .where((w) => RegExp(r'\w', unicode: true).hasMatch(w));
-  return words.length >= 3;
-}
-
 /// A video link whose video file is not saved: the mode was Never, the
 /// download was skipped, or the item was saved before videos were
 /// downloaded. Image posts read as pages do not count.
@@ -233,6 +222,22 @@ class ItemSteps extends ConsumerWidget {
         );
       case 'pending' when item.url != null:
         add(l10n.fetchQueued);
+      case 'failed'
+          when Platform.isAndroid &&
+              (error('fetch') ?? '').startsWith(FetchRunner.instagramSignIn):
+        add(
+          l10n.instagramNeedsSignIn,
+          action: l10n.signIn,
+          onAction: () => _signIn(context, ref),
+        );
+      case 'failed'
+          when Platform.isAndroid &&
+              error('fetch') == FetchRunner.instagramSessionEnded:
+        add(
+          l10n.instagramSessionEnded,
+          action: l10n.signIn,
+          onAction: () => _signIn(context, ref),
+        );
       case 'failed':
         add(
           l10n.fetchFailed(error('fetch') ?? '?'),
@@ -245,10 +250,7 @@ class ItemSteps extends ConsumerWidget {
           action: l10n.downloadVideo,
           onAction: () => pipeline.downloadNow(item.id),
         );
-      case 'done' || 'skipped'
-          when item.url != null &&
-              !hasFetchedText(entry.fetched) &&
-              !item.media.any((m) => m.fetched):
+      case 'done' || 'skipped' when FetchRunner.gotNothing(entry):
         add(
           l10n.nothingDownloaded,
           action: l10n.downloadAgain,
@@ -310,6 +312,17 @@ class ItemSteps extends ConsumerWidget {
         ...lines,
       ],
     );
+  }
+
+  /// Instagram login in the app, then this and other Instagram items are
+  /// downloaded again.
+  static Future<void> _signIn(BuildContext context, WidgetRef ref) async {
+    final ok = await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute(builder: (_) => const InstagramLoginScreen()),
+    );
+    if (ok ?? false) {
+      await ref.read(pipelineProvider.notifier).retryInstagram();
+    }
   }
 
   static String _summary(AppLocalizations l10n, Map<String, String> status) {

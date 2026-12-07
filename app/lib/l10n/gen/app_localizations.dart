@@ -1906,6 +1906,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playback speed'**
   String get playbackSpeed;
+
+  /// No description provided for @instagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get instagram;
+
+  /// No description provided for @instagramNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram shows photo posts only to signed-in people. Sign in to your own account here: the app keeps only the session, encrypted on this device, and uses it only to download Instagram links you save. Never in the archive folder or backups.'**
+  String get instagramNote;
+
+  /// No description provided for @instagramSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Instagram'**
+  String get instagramSignIn;
+
+  /// No description provided for @instagramSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get instagramSignInAgain;
+
+  /// No description provided for @instagramSignInNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your own account. The window closes by itself once you are in.'**
+  String get instagramSignInNote;
+
+  /// No description provided for @instagramSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get instagramSignedIn;
+
+  /// No description provided for @instagramSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get instagramSignedOut;
+
+  /// No description provided for @instagramPasteCookies.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste cookies'**
+  String get instagramPasteCookies;
+
+  /// No description provided for @instagramPasteCookiesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From your browser where you are signed in: a Cookie header, cookies.txt or a JSON export'**
+  String get instagramPasteCookiesNote;
+
+  /// No description provided for @instagramCookiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'sessionid=…; csrftoken=…'**
+  String get instagramCookiesHint;
+
+  /// No description provided for @instagramNoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'No Instagram session (sessionid) in what you pasted'**
+  String get instagramNoSession;
+
+  /// No description provided for @instagramSignedInNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to Instagram'**
+  String get instagramSignedInNote;
+
+  /// No description provided for @instagramRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Downloading again: {count}'**
+  String instagramRetrying(int count);
+
+  /// No description provided for @instagramSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Instagram'**
+  String get instagramSignOut;
+
+  /// No description provided for @instagramSignedOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of Instagram'**
+  String get instagramSignedOutNote;
+
+  /// No description provided for @instagramSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The Instagram session ended. Sign in again in Settings'**
+  String get instagramSessionEnded;
+
+  /// No description provided for @instagramNeedsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram shows this post only to signed-in people'**
+  String get instagramNeedsSignIn;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
 }
 
 class _AppLocalizationsDelegate

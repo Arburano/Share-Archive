@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/rate_limiter.dart';
+import '../../downloaders/instagram.dart';
+import '../../platform/downloader_api.g.dart';
 import '../../providers/secrets.dart';
 
 /// User preferences that live on this device only (not in `Inbox/`).
@@ -96,6 +100,45 @@ class PrefsCounterStore implements CounterStore {
 }
 
 final secretStoreProvider = Provider<SecretStore>((ref) => SecureSecretStore());
+
+final cookieStoreProvider = Provider<CookieStore>((ref) => SecureCookieStore());
+
+/// Whether the user signed in to their own Instagram account in the app.
+final instagramSessionProvider =
+    AsyncNotifierProvider<InstagramSessionNotifier, bool>(
+      InstagramSessionNotifier.new,
+    );
+
+class InstagramSessionNotifier extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() async {
+    final c = await ref.read(cookieStoreProvider).read(Account.instagram);
+    return c != null && Instagram.hasSession(c);
+  }
+
+  /// Keeps [raw] cookies (header, `cookies.txt` or JSON export) when they
+  /// hold a session. Returns false when they do not.
+  Future<bool> save(String raw) async {
+    final cookies = Instagram.normalizeCookies(raw);
+    if (!Instagram.hasSession(cookies)) return false;
+    await ref.read(cookieStoreProvider).write(Account.instagram, cookies);
+    state = const AsyncData(true);
+    return true;
+  }
+
+  /// Forgets the session here and in the in-app browser.
+  Future<void> signOut() async {
+    await ref.read(cookieStoreProvider).delete(Account.instagram);
+    if (Platform.isAndroid) {
+      try {
+        await DownloaderHostApi().clearWebCookies();
+      } on PlatformException {
+        // The saved copy is gone; the browser's is cleared next sign-in.
+      }
+    }
+    state = const AsyncData(false);
+  }
+}
 
 /// Which services have a key saved.
 final apiKeysProvider =
