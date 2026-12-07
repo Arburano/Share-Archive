@@ -14,6 +14,7 @@ import '../../vault/source.dart';
 import '../../vault/vault.dart';
 import '../common/day_feed.dart';
 import '../common/l10n.dart';
+import 'reader_screen.dart';
 import '../common/providers.dart';
 import '../common/states.dart';
 import '../research/ai_error.dart';
@@ -363,9 +364,9 @@ class _DigestCard extends StatelessWidget {
                             ),
                             for (final r in pt.refs)
                               InkWell(
-                                onTap: () => launchUrl(
-                                  Uri.parse(d.entryUrls[r - 1]),
-                                  mode: LaunchMode.externalApplication,
+                                onTap: () => openReader(
+                                  context,
+                                  url: d.entryUrls[r - 1],
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -446,8 +447,15 @@ class _NewsRowState extends ConsumerState<NewsRow> {
     final l10n = context.l10n;
     final source = widget.source;
     return InkWell(
-      onTap: () =>
-          launchUrl(Uri.parse(e.url), mode: LaunchMode.externalApplication),
+      onTap: () => openReader(
+        context,
+        url: e.url,
+        title: e.title,
+        summary: e.summary,
+        note: widget.source == null
+            ? null
+            : context.l10n.fromSource(widget.source!.name),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpace.gutter,

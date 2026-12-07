@@ -2,15 +2,18 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
 import '../../pipeline/enrich.dart';
+import '../../pipeline/enrich_queue.dart';
 import '../../pipeline/transcribe.dart';
 import '../../vault/item.dart';
 import '../common/l10n.dart';
+import '../common/markdown_text.dart';
 import '../common/pipeline.dart';
+import '../research/ai_error.dart';
+import 'video_screen.dart';
 
 /// The downloaded video (or the page's preview image) at the top of an item.
 class ItemCover extends StatelessWidget {
@@ -88,7 +91,7 @@ class ItemCover extends StatelessWidget {
     );
     if (video == null) return cover;
     return GestureDetector(
-      onTap: () => OpenFilex.open(video.absolutePath, type: video.mime),
+      onTap: () => openVideo(context, video.absolutePath, mime: video.mime),
       child: cover,
     );
   }
@@ -109,12 +112,16 @@ class FoldedText extends StatefulWidget {
     required this.title,
     required this.text,
     this.lines = 8,
+    this.markdown = false,
     super.key,
   });
 
   final String title;
   final String text;
   final int lines;
+
+  /// Render `##` headings, lists and quotes (downloaded pages).
+  final bool markdown;
 
   @override
   State<FoldedText> createState() => _FoldedTextState();
@@ -135,12 +142,18 @@ class _FoldedTextState extends State<FoldedText> {
         children: [
           Text(widget.title, style: AppType.title),
           const SizedBox(height: AppSpace.s),
-          Text(
-            widget.text,
-            style: AppType.body,
-            maxLines: _open || !long ? null : widget.lines,
-            overflow: _open || !long ? null : TextOverflow.fade,
-          ),
+          if (widget.markdown)
+            MarkdownText(
+              widget.text,
+              maxBlocks: _open || !long ? null : (widget.lines / 2).ceil(),
+            )
+          else
+            Text(
+              widget.text,
+              style: AppType.body,
+              maxLines: _open || !long ? null : widget.lines,
+              overflow: _open || !long ? null : TextOverflow.fade,
+            ),
           if (long)
             TextButton(
               onPressed: () => setState(() => _open = !_open),
@@ -228,6 +241,8 @@ class ItemSteps extends ConsumerWidget {
         );
       case 'waiting_quota':
         add(l10n.enrichWaitingQuota);
+      case 'skipped' when error('enrich') == EnrichRunner.noSpeech:
+        add(l10n.enrichNoSpeech);
       case 'skipped':
         add(l10n.enrichSkipped);
       case 'pending':
@@ -238,6 +253,8 @@ class ItemSteps extends ConsumerWidget {
             add(l10n.enrichWaitingTranscript);
           case EnrichReadiness.needsContent:
             add(l10n.enrichNeedsContent);
+          case EnrichReadiness.noSpeech:
+            add(l10n.enrichNoSpeech);
           case EnrichReadiness.ready:
             break;
         }
@@ -284,4 +301,70 @@ class _StepLine extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Runs the AI summary of one item now: the first one, or again with a
+/// structured outline after a long transcript arrived.
+class SummarizeButton extends ConsumerStatefulWidget {
+  const SummarizeButton({required this.entry, super.key});
+
+  final ItemEntry entry;
+
+  @override
+  ConsumerState<SummarizeButton> createState() => _SummarizeButtonState();
+}
+
+class _SummarizeButtonState extends ConsumerState<SummarizeButton> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final item = widget.entry.item;
+    final running =
+        _busy ||
+        ref.watch(pipelineProvider) is PipelineRunning &&
+            item.status['enrich'] == 'running';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        onPressed: running ? null : _run,
+        icon: running
+            ? const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(AppIcons.sparkle, size: 18),
+        label: Text(
+          running
+              ? l10n.summarizing
+              : item.aiSummary == null
+              ? l10n.summarize
+              : l10n.summarizeAgain,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _run() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final item = widget.entry.item;
+    if (item.projectIds.any(ref.read(privateTopicIdsProvider).contains)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.privateItemNoAi)));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref.read(pipelineProvider.notifier).summarize(item.id);
+    } on Object catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(aiErrorText(context, e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 }

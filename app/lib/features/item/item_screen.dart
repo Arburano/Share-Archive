@@ -182,6 +182,22 @@ class ItemScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: AppSpace.l),
             ],
+            for (final section in item.outline) ...[
+              Text(section.heading, style: AppType.title),
+              const SizedBox(height: AppSpace.s),
+              for (final point in section.points)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.xs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•  ', style: AppType.body),
+                      Expanded(child: Text(point, style: AppType.body)),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: AppSpace.l),
+            ],
             if (item.tags.isNotEmpty) ...[
               Text(
                 item.tags.map((t) => '#$t').join('  '),
@@ -221,6 +237,7 @@ class ItemScreen extends ConsumerWidget {
                     : l10n.downloadedText,
                 text: fetched,
                 lines: bodyFromFetched ? 14 : 6,
+                markdown: true,
               ),
             if (entry.transcript.isNotEmpty)
               FoldedText(title: l10n.transcript, text: entry.transcript),
@@ -284,6 +301,8 @@ class ItemScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpace.xxl),
             _SavedFactCheck(entry: entry),
+            SummarizeButton(entry: entry),
+            const SizedBox(height: AppSpace.l),
             ItemSteps(entry: entry),
           ],
         ),

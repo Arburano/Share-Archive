@@ -38,6 +38,20 @@ class Item {
       (json['ai'] as Map?)?.cast<String, Object?>() ?? const {};
   String? get aiTitle => _ai['title'] as String?;
   String? get aiSummary => _ai['summary'] as String?;
+
+  /// Sections of a long item: heading and points (AI layer).
+  List<({String heading, List<String> points})> get outline => [
+    for (final o in (_ai['outline'] as List?) ?? const <Object?>[])
+      if (o is Map && o['heading'] is String)
+        (
+          heading: o['heading'] as String,
+          points: [
+            for (final p in (o['points'] as List?) ?? const <Object?>[])
+              if (p is String) p,
+          ],
+        ),
+  ];
+
   List<String> get keyPoints =>
       (_ai['keyPoints'] as List?)?.cast<String>() ?? const <String>[];
   List<String> get tags =>

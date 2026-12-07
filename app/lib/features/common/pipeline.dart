@@ -283,7 +283,10 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
       // Unexpected (e.g. the archive folder became unreadable): log and stop;
       // the next kick retries.
       log('Pipeline $step run failed', error: e, stackTrace: st);
-      if (ref.mounted && step == 'enrich') state = const PipelineIdle();
+      if (!ref.mounted) return;
+      if (step == 'enrich') state = const PipelineIdle();
+      _timers[step]?.cancel();
+      _timers[step] = Timer(offlineRetry, () => unawaited(_lane(step)));
       return;
     }
     if (!ref.mounted) return;
@@ -325,6 +328,22 @@ class PipelineNotifier extends Notifier<PipelineStatus> {
     await vault.setStep(itemId, step, 'pending');
     await ref.read(itemsProvider.notifier).reload();
     await _lane(step, force: true);
+  }
+
+  /// Summarizes [itemId] now, whatever the automatic setting and queue
+  /// say (also silent videos). Throws [ProviderError] for the UI.
+  Future<void> summarize(String itemId) async {
+    final vault = await ref.read(vaultProvider.future);
+    final entry = await vault.readEntry(itemId);
+    if (entry == null) return;
+    final ai = await EnrichStep(await ref.read(llmProvider.future)).run(entry);
+    await vault.setStep(itemId, 'enrich', 'done', changes: {'ai': ai});
+    (await ref.read(
+      counterStoreProvider.future,
+    )).write(StepQueue.retryKey('enrich', itemId), 0);
+    if (!ref.mounted) return;
+    ref.invalidate(usageTodayProvider);
+    await ref.read(itemsProvider.notifier).reload();
   }
 
   /// Downloads the video of [itemId] now, even on mobile data.

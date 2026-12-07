@@ -215,13 +215,14 @@ class StepQueue {
       } on NetworkError catch (e) {
         if (runner.marksRunning) await vault.setStep(item.id, step, 'pending');
         return QueueOffline(processed, e.message);
-      } on ProviderError catch (e) {
-        // Blocked content, a broken page, an unsupported link: this item
-        // fails, the rest go on.
+      } on Object catch (e) {
+        // Blocked content, a broken page, an unsupported link, or a bug:
+        // this item fails with a reason the user can see, the rest go on.
+        final message = e is ProviderError ? e.message : '$e';
         final key = retryKey(step, item.id);
         final attempts = retries.read(key) + 1;
         retries.write(key, attempts);
-        await vault.setStep(item.id, step, 'failed', error: e.message);
+        await vault.setStep(item.id, step, 'failed', error: message);
         if (attempts <= retryDelays.length) {
           noteRetry(now.add(retryDelays[attempts - 1]));
         }

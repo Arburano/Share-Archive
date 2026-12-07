@@ -15,4 +15,4 @@
 | [design.md](design.md) | Дизайн-система: колір, шрифт, іконки, рух, екрани, UX-тексти |
 | [signing.md](signing.md) | Власний ключ підпису APK, секрети CI, перехід з debug-збірки |
 | [roadmap.md](roadmap.md) | Етапи M0–M6 |
-| [decisions/](decisions/) | ADR 0001–0010 |
+| [decisions/](decisions/) | ADR 0001–0011 |

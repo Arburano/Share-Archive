@@ -114,19 +114,31 @@ class GroqTranscriber implements Transcriber {
     for (final s in (json['segments'] as List?) ?? const <Object?>[]) {
       if (s is! Map) continue;
       final text = (s['text'] as String?)?.trim() ?? '';
-      if (text.isEmpty) continue;
+      if (text.isEmpty || _likelyNoise(s)) continue;
       Duration at(Object? v) =>
           Duration(milliseconds: (((v as num?) ?? 0) * 1000).round());
       cues.add(Cue(at(s['start']), at(s['end']), text));
     }
     final text = (json['text'] as String?)?.trim() ?? '';
-    if (cues.isEmpty && text.isNotEmpty) {
+    final hasSegments = ((json['segments'] as List?) ?? const []).isNotEmpty;
+    if (cues.isEmpty && !hasSegments && text.isNotEmpty) {
       final sec = (json['duration'] as num?) ?? 0;
       cues.add(
         Cue(Duration.zero, Duration(milliseconds: (sec * 1000).round()), text),
       );
     }
     return Transcript(cues, language: _iso(json['language'] as String?));
+  }
+
+  /// Whisper marks segments it heard as music or silence: a high
+  /// no-speech probability with low confidence in the words.
+  static bool _likelyNoise(Map<Object?, Object?> s) {
+    final noSpeech = (s['no_speech_prob'] as num?)?.toDouble() ?? 0;
+    final logprob = (s['avg_logprob'] as num?)?.toDouble() ?? 0;
+    final compression = (s['compression_ratio'] as num?)?.toDouble() ?? 1;
+    return (noSpeech > 0.6 && logprob < -0.5) ||
+        noSpeech > 0.9 ||
+        compression > 2.6;
   }
 
   /// Whisper reports languages by name ("ukrainian"); items use ISO codes.

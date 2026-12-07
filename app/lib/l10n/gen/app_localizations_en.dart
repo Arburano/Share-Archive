@@ -930,4 +930,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloaderUnavailable => 'Video download works on Android only';
+
+  @override
+  String get alreadyInArchive => 'Already in the archive';
+
+  @override
+  String get enrichNoSpeech =>
+      'No speech and hardly any text: not summarized. Tap Summarize to do it anyway';
+
+  @override
+  String get summarize => 'Summarize';
+
+  @override
+  String get summarizeAgain => 'Summarize again';
+
+  @override
+  String get summarizing => 'Summarizing…';
+
+  @override
+  String get videoCannotPlay => 'This video cannot be played here';
+
+  @override
+  String get openInOtherApp => 'Open in another app';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get readerFailed =>
+      'Could not load the article. Shown is what the feed gave';
+
+  @override
+  String get openItem => 'Open item';
+
+  @override
+  String get topicItems => 'Items';
+
+  @override
+  String get moodboard => 'Moodboard';
+
+  @override
+  String get moodFeed => 'Feed';
+
+  @override
+  String get moodCanvas => 'Canvas';
+
+  @override
+  String get moodAll => 'All';
+
+  @override
+  String get moodPhotos => 'Photos';
+
+  @override
+  String get moodVideos => 'Videos';
+
+  @override
+  String get moodByDate => 'By date';
+
+  @override
+  String get moodByGroup => 'By group';
+
+  @override
+  String get moodGroup => 'Group';
+
+  @override
+  String get moodUngrouped => 'Not in a group';
+
+  @override
+  String get moodAddGroup => 'Group';
+
+  @override
+  String get moodRenameGroup => 'Rename group';
+
+  @override
+  String get moodDeleteGroup => 'Delete group';
+
+  @override
+  String get moodDeleteGroupNote => 'Pictures and videos stay on the canvas';
+
+  @override
+  String get moodGroupHint => 'Group name, e.g. Stage';
+
+  @override
+  String get moodCanvasHint =>
+      'Add a group, then drag pictures and videos into it. Pinch to zoom';
+
+  @override
+  String get moodEmptyTitle => 'No pictures or videos yet';
+
+  @override
+  String get moodEmptyBody =>
+      'Photos and downloaded videos of this topic\'s items appear here';
 }

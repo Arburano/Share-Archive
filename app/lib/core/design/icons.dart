@@ -19,6 +19,10 @@ abstract final class AppIcons {
     0xe094,
     fontFamily: 'PhosphorRegular',
   );
+  static const arrowsOutSimple = IconData(
+    0xe0a6,
+    fontFamily: 'PhosphorRegular',
+  );
   static const bookOpenText = IconData(0xe8f2, fontFamily: 'PhosphorRegular');
   static const bookmarkSimple = IconData(0xe0ea, fontFamily: 'PhosphorRegular');
   static const bookmarkSimpleFill = IconData(
@@ -43,6 +47,7 @@ abstract final class AppIcons {
     fontFamily: 'PhosphorLight',
   );
   static const check = IconData(0xe182, fontFamily: 'PhosphorRegular');
+  static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorRegular');
   static const checkCircleFill = IconData(0xe184, fontFamily: 'PhosphorFill');
   static const circleDashed = IconData(0xe602, fontFamily: 'PhosphorRegular');
   static const circleHalfFill = IconData(0xe18c, fontFamily: 'PhosphorFill');
@@ -53,6 +58,10 @@ abstract final class AppIcons {
   static const copy = IconData(0xe1ca, fontFamily: 'PhosphorRegular');
   static const cpu = IconData(0xe610, fontFamily: 'PhosphorRegular');
   static const devices = IconData(0xeba4, fontFamily: 'PhosphorRegular');
+  static const dotsSixVertical = IconData(
+    0xeae2,
+    fontFamily: 'PhosphorRegular',
+  );
   static const dotsThreeVertical = IconData(
     0xe208,
     fontFamily: 'PhosphorRegular',
@@ -70,6 +79,7 @@ abstract final class AppIcons {
   static const hash = IconData(0xe2a2, fontFamily: 'PhosphorRegular');
   static const hashLight = IconData(0xe2a2, fontFamily: 'PhosphorLight');
   static const image = IconData(0xe2ca, fontFamily: 'PhosphorRegular');
+  static const imagesLight = IconData(0xe836, fontFamily: 'PhosphorLight');
   static const info = IconData(0xe2ce, fontFamily: 'PhosphorRegular');
   static const instagramLogo = IconData(0xe2d0, fontFamily: 'PhosphorRegular');
   static const key = IconData(0xe2d6, fontFamily: 'PhosphorRegular');
@@ -97,17 +107,29 @@ abstract final class AppIcons {
   static const note = IconData(0xe348, fontFamily: 'PhosphorRegular');
   static const notePencil = IconData(0xe34c, fontFamily: 'PhosphorRegular');
   static const paperclip = IconData(0xe39a, fontFamily: 'PhosphorRegular');
+  static const pauseFill = IconData(0xe39e, fontFamily: 'PhosphorFill');
+  static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorRegular');
   static const pinterestLogo = IconData(0xe64e, fontFamily: 'PhosphorRegular');
   static const playFill = IconData(0xe3d0, fontFamily: 'PhosphorFill');
   static const plus = IconData(0xe3d4, fontFamily: 'PhosphorRegular');
   static const plusBold = IconData(0xe3d4, fontFamily: 'PhosphorBold');
   static const question = IconData(0xe3e8, fontFamily: 'PhosphorRegular');
   static const redditLogo = IconData(0xe59c, fontFamily: 'PhosphorRegular');
+  static const rows = IconData(0xe5a2, fontFamily: 'PhosphorRegular');
   static const rss = IconData(0xe400, fontFamily: 'PhosphorRegular');
   static const scroll = IconData(0xeb7a, fontFamily: 'PhosphorRegular');
   static const sealCheck = IconData(0xe606, fontFamily: 'PhosphorRegular');
   static const sealCheckLight = IconData(0xe606, fontFamily: 'PhosphorLight');
+  static const sortAscending = IconData(0xe444, fontFamily: 'PhosphorRegular');
   static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorRegular');
+  static const speakerSimpleHigh = IconData(
+    0xe450,
+    fontFamily: 'PhosphorRegular',
+  );
+  static const speakerSimpleSlash = IconData(
+    0xe456,
+    fontFamily: 'PhosphorRegular',
+  );
   static const squaresFour = IconData(0xe464, fontFamily: 'PhosphorRegular');
   static const squaresFourFill = IconData(0xe464, fontFamily: 'PhosphorFill');
   static const stack = IconData(0xe466, fontFamily: 'PhosphorRegular');

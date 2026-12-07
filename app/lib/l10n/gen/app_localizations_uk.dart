@@ -939,4 +939,95 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get downloaderUnavailable =>
       'Завантаження відео працює лише на Android';
+
+  @override
+  String get alreadyInArchive => 'Вже є в архіві';
+
+  @override
+  String get enrichNoSpeech =>
+      'Немає мовлення і майже немає тексту: опис не робився. «Підсумувати» — зробити все одно';
+
+  @override
+  String get summarize => 'Підсумувати';
+
+  @override
+  String get summarizeAgain => 'Підсумувати знову';
+
+  @override
+  String get summarizing => 'Підсумовую…';
+
+  @override
+  String get videoCannotPlay => 'Це відео не відтворюється тут';
+
+  @override
+  String get openInOtherApp => 'Відкрити в іншому застосунку';
+
+  @override
+  String get openInBrowser => 'Відкрити в браузері';
+
+  @override
+  String get readerFailed =>
+      'Не вдалося завантажити статтю. Показано те, що було в стрічці';
+
+  @override
+  String get openItem => 'Відкрити запис';
+
+  @override
+  String get topicItems => 'Записи';
+
+  @override
+  String get moodboard => 'Мудборд';
+
+  @override
+  String get moodFeed => 'Стрічка';
+
+  @override
+  String get moodCanvas => 'Полотно';
+
+  @override
+  String get moodAll => 'Усе';
+
+  @override
+  String get moodPhotos => 'Фото';
+
+  @override
+  String get moodVideos => 'Відео';
+
+  @override
+  String get moodByDate => 'За датою';
+
+  @override
+  String get moodByGroup => 'За групами';
+
+  @override
+  String get moodGroup => 'Група';
+
+  @override
+  String get moodUngrouped => 'Без групи';
+
+  @override
+  String get moodAddGroup => 'Група';
+
+  @override
+  String get moodRenameGroup => 'Перейменувати групу';
+
+  @override
+  String get moodDeleteGroup => 'Видалити групу';
+
+  @override
+  String get moodDeleteGroupNote => 'Фото й відео лишаються на полотні';
+
+  @override
+  String get moodGroupHint => 'Назва групи, напр. Сцена';
+
+  @override
+  String get moodCanvasHint =>
+      'Додай групу й перетягни в неї фото та відео. Щипок — масштаб';
+
+  @override
+  String get moodEmptyTitle => 'Поки немає фото чи відео';
+
+  @override
+  String get moodEmptyBody =>
+      'Тут з\'являться фото і завантажені відео записів цієї теми';
 }

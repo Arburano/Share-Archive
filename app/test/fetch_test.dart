@@ -60,8 +60,8 @@ class FakeVideos implements VideoDownloader {
     );
     File(p.join(dir.path, 'thumb.jpg')).writeAsBytesSync([1, 2, 3]);
     File(p.join(dir.path, 'subs.uk.vtt')).writeAsStringSync(
-      'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nПривіт\n\n'
-      '00:00:02.000 --> 00:00:04.000\nПривіт\nсвіт\n',
+      'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nПривіт усім\n\n'
+      '00:00:02.000 --> 00:00:04.000\nПривіт усім\nсьогодні про аукціон наосліп\n',
     );
     if (withVideo) {
       File(p.join(dir.path, 'media.mp4')).writeAsBytesSync([0, 0, 0, 1]);
@@ -107,7 +107,11 @@ class FakeTranscriber implements Transcriber {
   Future<Transcript> transcribe(File audio, {String? language}) async {
     calls++;
     return const Transcript([
-      Cue(Duration.zero, Duration(seconds: 3), 'Hello there'),
+      Cue(
+        Duration.zero,
+        Duration(seconds: 3),
+        'Hello there, today we talk about auctions',
+      ),
     ], language: 'en');
   }
 }
@@ -343,7 +347,7 @@ void main() {
       await transcribeQueue(t).run();
       entry = (await vault.readEntry(id))!;
       expect(entry.item.status['transcribe'], 'done');
-      expect(entry.transcript, 'Привіт світ');
+      expect(entry.transcript, 'Привіт усім сьогодні про аукціон наосліп');
       expect(t.calls, 0, reason: 'subtitles need no speech-to-text');
     });
 
@@ -426,7 +430,7 @@ void main() {
       item = entry.item;
       expect(item.status['transcribe'], 'done');
       expect(t.calls, 1);
-      expect(entry.transcript, 'Hello there');
+      expect(entry.transcript, 'Hello there, today we talk about auctions');
       expect(item.json['source'], containsPair('language', 'en'));
     });
 

@@ -22,8 +22,13 @@ class EnrichRunner extends StepRunner {
   @override
   StepPlan plan(ItemEntry entry) => switch (EnrichStep.readiness(entry)) {
     EnrichReadiness.ready => const RunStep(),
+    EnrichReadiness.noSpeech => const SkipStep(noSpeech),
     _ => const WaitStep(),
   };
+
+  /// `errors.enrich` of silent videos (music, sounds) with no description;
+  /// the Summarize button still runs them on request.
+  static const noSpeech = 'No speech or text to summarize';
 
   @override
   Future<void> run(ItemEntry entry) async {

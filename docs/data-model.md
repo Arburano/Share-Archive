@@ -16,6 +16,8 @@ Inbox/
   .stignore                       # що Syncthing не синхронізує (див. sync.md)
   projects/
     <project-slug>.json           # project.schema.json
+  boards/
+    <topic-id>.json               # board.schema.json — розкладка мудборду теми
   sources/
     <source-id>.json              # source.schema.json
   items/
@@ -102,6 +104,7 @@ Inbox/
 - `status.<step>`: `pending | running | done | failed | skipped | needs_review | waiting_quota | waiting_pc`.
 - Видалення — `deletedAt` + перенесення в `trash/`.
 - **Версія 2** (крок `fetch`): необов'язкові `source.title`, `source.durationSec`, `source.language` і `media[].role` (`video | audio | thumbnail | subtitles | image` — файли, які додав `fetch`; у файлів від користувача `role` нема). Файли v1 читаються без міграції: нові поля просто відсутні; при наступному записі `schemaVersion` стає 2.
+- **Версія 3**: необов'язкове `ai.outline` — розділи довгих записів (`heading`, до 4 `points`, до 6 розділів), які `enrich` робить для транскриптів і статей довших за ~1500 символів. Старі файли читаються як є.
 - `content.md` і `transcript.vtt` — похідні шари: `fetch` / `transcribe` перезаписують їх при повторі, а `enrich` після цього знову стає `pending`.
 
 ## `project.json`
@@ -199,3 +202,7 @@ CREATE TABLE api_usage (provider TEXT, day TEXT, requests INTEGER, tokens INTEGE
 
 - **Повна:** обхід `items/**/item.json`, upsert усього. Запускається при першому старті, зміні схеми індексу, з налаштувань.
 - **Інкрементальна:** watcher файлів + порівняння `file_mtime`. Після синхронізації Syncthing змінені записи підхоплюються автоматично.
+
+## `boards/<topic-id>.json`
+
+Розкладка мудборду теми ([schemas/board.schema.json](../schemas/board.schema.json)): лише групи (іменовані зони полотна: `x`, `y`, `w`, `h`) і позиції плиток (`tiles["<itemId>/<media file>"] = {x, y, w}`). Самі фото й відео лишаються в записах; видалена плитка (запис видалено) просто не показується. Група плитки визначається геометрично — група, в яку потрапляє «якір» плитки, тож окремого поля членства немає й нічого не розходиться. Пише лише `vault.writeBoard` (після перетягування, з затримкою 0,6 с). При конфлікті синхронізації виграє останній запис файлу — це лише розкладка. Нові плитки без позиції ставляться рядами під усім іншим і зберігаються з наступною зміною.

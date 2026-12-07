@@ -13,6 +13,10 @@ enum EnrichReadiness {
 
   /// Only a link or media without text, and nothing more is coming yet.
   needsContent,
+
+  /// A video without speech (music, sounds) and with hardly any
+  /// description: not worth a summary.
+  noSpeech,
 }
 
 /// `enrich` step: title, summary, key points, tags, type and language in one
@@ -57,10 +61,37 @@ class EnrichStep {
         (item.userNote?.trim().length ?? 0) +
         entry.fetched.trim().length +
         entry.transcript.trim().length;
+    if (_isVideo(item) && entry.transcript.trim().isEmpty) {
+      final words = _meaningful(
+        '$text\n${item.userNote ?? ''}\n${fetchedBody(entry.fetched)}',
+      );
+      if (words < minVideoWords) return EnrichReadiness.noSpeech;
+    }
     return own >= minChars
         ? EnrichReadiness.ready
         : EnrichReadiness.needsContent;
   }
+
+  /// A silent video needs this many words of its own description.
+  static const minVideoWords = 25;
+
+  /// Content longer than this gets an outline of sections.
+  static const outlineFrom = 1500;
+
+  static bool _isVideo(Item item) =>
+      item.kind == 'video' ||
+      item.durationSec != null ||
+      item.media.any((m) => m.isVideo);
+
+  /// Words of [text] without links, hashtags and mentions.
+  static int _meaningful(String text) => RegExp(
+    r"(?<![#@\w])[\p{L}][\p{L}\p{N}']+",
+    unicode: true,
+  ).allMatches(text.replaceAll(RegExp(r'https?://\S+'), ' ')).length;
+
+  /// `content.md` without its title line and the "site · author" line.
+  static String fetchedBody(String markdown) =>
+      markdown.split('\n').where((l) => !l.startsWith('# ')).join('\n').trim();
 
   static const system = '''
 You index a personal archive of saved content: AI chat answers, articles,
@@ -70,10 +101,15 @@ social posts, notes and files. Describe the item so it can be found later.
 - title: specific, at most 90 characters, no quotes, no trailing period.
 - summary: 2-4 sentences on what it is and why it may matter.
 - keyPoints: up to 5 short facts, ideas or steps; empty for short items.
+- outline: only when asked for it (long videos, talks, articles): 2-6
+  sections in the order of the content, each with a short heading and
+  1-4 points that say what is actually explained there. Otherwise empty.
 - tags: 3-7 lowercase topic words or short phrases, no '#'.
 - contentType: one of idea, tutorial, news, reference, prompt, tool,
   thought, discussion.
 - language: ISO 639-1 code of the content.
+Transcripts are machine speech-to-text: fix obvious recognition errors
+silently and ignore filler words.
 The user's note, if present, explains why they saved it; use it as context
 but describe the content itself. Never invent facts that are not in it.''';
 
@@ -92,6 +128,20 @@ but describe the content itself. Never invent facts that are not in it.''';
       },
       'contentType': {'type': 'STRING', 'enum': contentTypes},
       'language': {'type': 'STRING'},
+      'outline': {
+        'type': 'ARRAY',
+        'items': {
+          'type': 'OBJECT',
+          'properties': {
+            'heading': {'type': 'STRING'},
+            'points': {
+              'type': 'ARRAY',
+              'items': {'type': 'STRING'},
+            },
+          },
+          'required': ['heading', 'points'],
+        },
+      },
     },
     'required': ['title', 'summary', 'tags', 'contentType', 'language'],
     'propertyOrdering': [
@@ -101,6 +151,7 @@ but describe the content itself. Never invent facts that are not in it.''';
       'tags',
       'contentType',
       'language',
+      'outline',
     ],
   };
 
@@ -135,6 +186,14 @@ but describe the content itself. Never invent facts that are not in it.''';
     section('Content', own);
     section('Downloaded page or video description', entry.fetched);
     section('Transcript of the video or audio', entry.transcript);
+    final long =
+        entry.transcript.length + fetchedBody(entry.fetched).length >
+        outlineFrom;
+    b.writeln(
+      long
+          ? 'This is long: also give an outline.'
+          : 'Short item: leave outline empty.',
+    );
     return b.toString();
   }
 
@@ -186,6 +245,17 @@ but describe the content itself. Never invent facts that are not in it.''';
       if (contentTypes.contains(type)) 'contentType': type,
       if (lang != null && RegExp(r'^[a-z]{2,3}$').hasMatch(lang))
         'language': lang,
+      'outline': [
+        for (final o
+            in (out['outline'] is List
+                ? out['outline']! as List
+                : const <Object?>[]))
+          if (o is Map && str(o['heading'], 120) != null)
+            {
+              'heading': str(o['heading'], 120),
+              'points': list(o['points'], 4, 300),
+            },
+      ].take(6).toList(),
     };
   }
 }

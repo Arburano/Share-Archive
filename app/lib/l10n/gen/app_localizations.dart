@@ -1690,6 +1690,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video download works on Android only'**
   String get downloaderUnavailable;
+
+  /// No description provided for @alreadyInArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the archive'**
+  String get alreadyInArchive;
+
+  /// No description provided for @enrichNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech and hardly any text: not summarized. Tap Summarize to do it anyway'**
+  String get enrichNoSpeech;
+
+  /// No description provided for @summarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get summarize;
+
+  /// No description provided for @summarizeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize again'**
+  String get summarizeAgain;
+
+  /// No description provided for @summarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing…'**
+  String get summarizing;
+
+  /// No description provided for @videoCannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This video cannot be played here'**
+  String get videoCannotPlay;
+
+  /// No description provided for @openInOtherApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in another app'**
+  String get openInOtherApp;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @readerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the article. Shown is what the feed gave'**
+  String get readerFailed;
+
+  /// No description provided for @openItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Open item'**
+  String get openItem;
+
+  /// No description provided for @topicItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get topicItems;
+
+  /// No description provided for @moodboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Moodboard'**
+  String get moodboard;
+
+  /// No description provided for @moodFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get moodFeed;
+
+  /// No description provided for @moodCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas'**
+  String get moodCanvas;
+
+  /// No description provided for @moodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get moodAll;
+
+  /// No description provided for @moodPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get moodPhotos;
+
+  /// No description provided for @moodVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get moodVideos;
+
+  /// No description provided for @moodByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get moodByDate;
+
+  /// No description provided for @moodByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'By group'**
+  String get moodByGroup;
+
+  /// No description provided for @moodGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get moodGroup;
+
+  /// No description provided for @moodUngrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in a group'**
+  String get moodUngrouped;
+
+  /// No description provided for @moodAddGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get moodAddGroup;
+
+  /// No description provided for @moodRenameGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group'**
+  String get moodRenameGroup;
+
+  /// No description provided for @moodDeleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get moodDeleteGroup;
+
+  /// No description provided for @moodDeleteGroupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures and videos stay on the canvas'**
+  String get moodDeleteGroupNote;
+
+  /// No description provided for @moodGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name, e.g. Stage'**
+  String get moodGroupHint;
+
+  /// No description provided for @moodCanvasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a group, then drag pictures and videos into it. Pinch to zoom'**
+  String get moodCanvasHint;
+
+  /// No description provided for @moodEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pictures or videos yet'**
+  String get moodEmptyTitle;
+
+  /// No description provided for @moodEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and downloaded videos of this topic\'s items appear here'**
+  String get moodEmptyBody;
 }
 
 class _AppLocalizationsDelegate

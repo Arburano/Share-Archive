@@ -90,7 +90,7 @@ class TranscribeRunner extends StepRunner {
     final subs = _subtitles(item);
     if (subs != null) {
       final cues = parseVtt(await File(subs.absolutePath).readAsString());
-      if (cues.isNotEmpty) {
+      if (hasSpeech(cues.map((c) => c.text).join('\n'))) {
         await vault.saveTranscript(item.id, toVtt(cues));
         return;
       }
@@ -108,7 +108,8 @@ class TranscribeRunner extends StepRunner {
         );
       }
       final t = await transcriber.transcribe(audio);
-      if (t.isEmpty) {
+      if (t.isEmpty || !hasSpeech(t.cues.map((c) => c.text).join('\n'))) {
+        // Music, noise or silence: nothing to read or summarize.
         await vault.setStep(item.id, step, 'skipped', error: noSpeech);
         return;
       }

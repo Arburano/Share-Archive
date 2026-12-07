@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../downloaders/detect.dart';
+import 'board.dart';
 import 'item.dart';
 import 'project.dart';
 import 'source.dart';
@@ -14,7 +15,7 @@ import 'vtt.dart';
 /// `schemaVersion` written to `item.json`. v2 adds optional fields only
 /// (`source.title`, `source.durationSec`, `source.language`, `media[].role`),
 /// so v1 files are read as they are and upgraded on the next write.
-const itemSchemaVersion = 2;
+const itemSchemaVersion = 3;
 
 /// A file the `fetch` step downloaded into a staging folder.
 class FetchedFile {
@@ -118,6 +119,7 @@ class Vault {
   String get _projectsDir => p.join(root.path, 'projects');
   String get _trashDir => p.join(root.path, 'trash');
   String get _sourcesDir => p.join(root.path, 'sources');
+  String get _boardsDir => p.join(root.path, 'boards');
 
   String _now() => _clock().toUtc().toIso8601String();
 
@@ -499,6 +501,30 @@ class Vault {
       DateTime.tryParse(item.json['deletedAt'] as String? ?? '') ??
       item.createdAt;
 
+  // ---------------------------------------------------------------- boards
+
+  /// The moodboard layout of a topic; empty when none was saved yet.
+  Future<Board> readBoard(String topicId) async {
+    final f = File(p.join(_boardsDir, '${_safeName(topicId)}.json'));
+    if (!f.existsSync()) return Board(topicId: topicId);
+    try {
+      final j = jsonDecode(await f.readAsString());
+      if (j is Map<String, Object?>) return Board.fromJson(topicId, j);
+    } on FormatException {
+      // A broken file (e.g. a sync conflict): start from an empty layout.
+    }
+    return Board(topicId: topicId);
+  }
+
+  Future<void> writeBoard(Board board) async {
+    final dir = Directory(_boardsDir);
+    await dir.create(recursive: true);
+    await _writeJson(
+      File(p.join(dir.path, '${_safeName(board.topicId)}.json')),
+      board.toJson(_now()),
+    );
+  }
+
   // -------------------------------------------------------------- projects
 
   Future<List<Project>> listProjects() async {
@@ -716,11 +742,13 @@ class Vault {
     }
 
     final vtt = await read('transcript.vtt', 2 * 1024 * 1024);
+    final spoken = vtt.isEmpty ? '' : vttToText(vtt);
     return ItemEntry(
       item,
       await _readText(item),
       fetched: await read('content.md', 256 * 1024),
-      transcript: vtt.isEmpty ? '' : vttToText(vtt),
+      // Older transcripts of music ("Ah", "you") are not shown or used.
+      transcript: hasSpeech(spoken) ? spoken : '',
     );
   }
 

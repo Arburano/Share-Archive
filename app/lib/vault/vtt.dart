@@ -87,3 +87,56 @@ String toVtt(Iterable<Cue> cues) {
   }
   return b.toString();
 }
+
+/// Phrases speech-to-text invents on music, noise or silence.
+const _hallucinations = {
+  'you',
+  'thank you',
+  'thanks',
+  'thank you for watching',
+  'thanks for watching',
+  'ah',
+  'oh',
+  'uh',
+  'um',
+  'hmm',
+  'mm',
+  'music',
+  'applause',
+  'laughter',
+  'bye',
+  'so',
+  'okay',
+  'дякую',
+  'дякую за перегляд',
+  'дякуємо за перегляд',
+  'спасибо',
+  'спасибо за просмотр',
+  'продолжение следует',
+  'музыка',
+  'музика',
+  'субтитры сделал dimatorzok',
+  'редактор субтитров а.семкин',
+  'корректор а.егорова',
+};
+
+final _bracketed = RegExp(r'[\[(（*♪♫][^\])）*♪♫]{0,40}[\])）*♪♫]?');
+final _word = RegExp(r"[\p{L}\p{N}']{2,}", unicode: true);
+
+/// Whether [text] (a transcript) holds real speech: at least a few words
+/// that are not music markers or typical hallucinations.
+bool hasSpeech(String text) {
+  final cleaned = text.replaceAll(_bracketed, ' ');
+  final lines = cleaned
+      .split(RegExp(r'[\n.!?…]+'))
+      .map(
+        (l) => l
+            .toLowerCase()
+            .replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), ' ')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim(),
+      )
+      .where((l) => l.isNotEmpty && !_hallucinations.contains(l));
+  final words = lines.expand((l) => _word.allMatches(l)).length;
+  return words >= 5;
+}
