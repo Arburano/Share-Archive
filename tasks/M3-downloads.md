@@ -24,3 +24,5 @@
   Підсумок: `downloaders/instagram.dart`, `settings/instagram_login_screen.dart`, `CookieStore` у `providers/secrets.dart`, Pigeon `webCookies` / `clearWebCookies`; автоповтор записів Instagram після входу.
 - [~] **M3-13 Обробка збоїв** — зрозумілі причини в картці запису, «повторити», автооновлення завантажувачів раз на тиждень.
   Зараз: причина й «Retry» для кожного кроку в записі, автоповтор 2 хв → 24 год, автооновлення yt-dlp.
+- [x] **M3-15 Пости спільноти YouTube** — `youtube.com/post/<id>` не йде в yt-dlp (у нього немає екстрактора, падало з «[youtube:tab] … does not have a … tab»), а читається зі сторінки.
+  - Зроблено: `downloaders/youtube_post.dart` (`ytInitialData` десктоп/мобільна), текст з повними посиланнями, картинки, прикріплене відео й опитування; `kind: post`, транскрипція пропускається. Тести `test/youtube_post_test.dart`.
