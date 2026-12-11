@@ -2,20 +2,105 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Arburano/Share-Archive/schemas/queue-task.schema.json",
   "title": "QueueTask",
-  "description": "Inbox/queue/<id>.json — a task handed to another device. See docs/sync.md.",
+  "description": "Inbox/queue/<id>.json — a task for another device or for the background executor. See docs/sync.md. v2 (TS/Tauri port, Arburano/Pitch packages/vault/src/queue.ts) adds download/transcribe_upload/notify and the title/body/link/progress/attempts/notBefore/updatedAt fields; the Flutter app does not read the queue.",
   "type": "object",
-  "required": ["schemaVersion", "id", "type", "runOn", "createdAt", "state"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "runOn",
+    "createdAt",
+    "state"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "id": { "type": "string" },
-    "type": { "enum": ["transcribe", "web_search", "reembed"] },
-    "itemId": { "type": "string" },
-    "params": { "type": "object", "description": "Task-specific input, e.g. {\"query\": \"...\", \"projectId\": \"...\"} for web_search" },
-    "runOn": { "enum": ["pc", "phone", "any"] },
-    "createdAt": { "type": "string", "format": "date-time" },
-    "state": { "enum": ["pending", "claimed", "done", "failed"] },
-    "claimedBy": { "type": ["string", "null"], "description": "Device id that took the task" },
-    "error": { "type": "string" }
+    "schemaVersion": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "transcribe",
+        "web_search",
+        "reembed",
+        "download",
+        "transcribe_upload",
+        "notify"
+      ]
+    },
+    "itemId": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "description": "Task-specific input, e.g. {\"query\": \"...\", \"projectId\": \"...\"} for web_search"
+    },
+    "runOn": {
+      "enum": [
+        "pc",
+        "phone",
+        "any"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "claimed",
+        "done",
+        "failed"
+      ]
+    },
+    "claimedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Device id that took the task"
+    },
+    "error": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "v2: notification or progress title"
+    },
+    "body": {
+      "type": "string",
+      "description": "v2: notification text"
+    },
+    "link": {
+      "type": "string",
+      "description": "v2: app path opened on tap, e.g. inbox/item/<id> or sport/plan"
+    },
+    "progress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "v2: progress of a long task"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "v2: failed attempts so far"
+    },
+    "notBefore": {
+      "type": "string",
+      "format": "date-time",
+      "description": "v2: delayed retry — do not claim before this time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "v2: last change; a claimed task idle for 30 min may be taken over"
+    }
   }
 }
