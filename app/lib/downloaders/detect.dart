@@ -1,6 +1,8 @@
 /// Source detection by URL. See the table in docs/ingestion.md.
 library;
 
+import 'youtube_post.dart';
+
 /// Result of [detectSource].
 class DetectedSource {
   const DetectedSource(this.platform, this.kind);
@@ -39,6 +41,9 @@ DetectedSource detectSource(Uri url) {
   bool hostIs(String h) => host == h || host.endsWith('.$h');
 
   if (hostIs('youtube.com') || host == 'youtu.be') {
+    if (YoutubePosts.postId(url) != null) {
+      return const DetectedSource('youtube', 'post');
+    }
     return const DetectedSource('youtube', 'video');
   }
   if (hostIs('tiktok.com')) return const DetectedSource('tiktok', 'video');
@@ -100,6 +105,8 @@ const _ytDlpHosts = {
 /// Whether `fetch` should try yt-dlp first (videos, reels, posts with
 /// media); pages without a video fall back to the page fetcher.
 bool prefersYtDlp(Uri url) {
+  // yt-dlp has no extractor for community posts: they are read from the page.
+  if (YoutubePosts.postId(url) != null) return false;
   final platform = detectSource(url).platform;
   if (const {
     'youtube',

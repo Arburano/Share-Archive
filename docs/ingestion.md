@@ -28,6 +28,7 @@ Android-маніфест реєструє `MainActivity` (той самий ек
 | Платформа | Ознаки URL | Інструмент |
 | --- | --- | --- |
 | youtube | `youtube.com/watch`, `youtu.be`, `/shorts/` | yt-dlp (youtubedl-android) |
+| youtube (пост) | `youtube.com/post/<id>`, `…/community?lb=<id>` | сторінка: `ytInitialData` (`YoutubePosts`), `kind: post` |
 | tiktok | `tiktok.com/@…/video/`, `vm.tiktok.com` | yt-dlp |
 | instagram | `instagram.com/p/`, `/reel/` | yt-dlp (reels), gallery-dl (каруселі) |
 | pinterest | `pinterest.*/pin/`, `pin.it` | gallery-dl |
@@ -73,6 +74,7 @@ Android-маніфест реєструє `MainActivity` (той самий ек
 
 **`fetch`** (`app/lib/pipeline/fetch.dart`), лише для записів із посиланням (без посилання — `skipped` одразу при збереженні):
 - YouTube, TikTok, Instagram, X, Reddit (`prefersYtDlp`) → yt-dlp через youtubedl-android (Pigeon `DownloaderApi`, Kotlin `Downloader.kt`): `info.json` (обрізаний до потрібних ключів → `source.info.json`), опис → `content.md`, прев'ю (`role: thumbnail`), субтитри uk/en/ru (`role: subtitles`), відео ≤ 720p mp4, ≤ 500 МБ (`role: video`). У `source` — `title`, `author`, `publishedAt`, `durationSec`, `language`; `kind` → `video`.
+- Пости спільноти YouTube (`/post/<id>`) yt-dlp не підтримує («This channel does not have a … tab»): `prefersYtDlp` повертає `false`, `fetch` читає HTML сторінки й бере `backstagePostRenderer` з `ytInitialData` (десктоп — JSON-літерал, мобільна — JS-рядок з `\xNN`). Зберігаються текст з повними посиланнями (замість скорочених `youtube.com/redirect?q=`), автор, картинки (`role: image`), прикріплене відео посиланням, варіанти опитування; `kind` → `post`, крок `transcribe` пропускається. Та сама помилка yt-dlp для інших вкладок каналу вважається «немає відео» → читається сторінка.
 - Пост без відео (картинки, текстовий твіт) → yt-dlp каже «no video» → читаємо сторінку.
 - Інші посилання → `PageFetcher` (Dart, пакет `html`): мобільний User-Agent, ≤ 5 МБ, кодування utf-8/cp1251; метадані з og/twitter/article-тегів; основний текст — блок із найбільшою щільністю абзаців (без меню, футерів, реклами) → Markdown у `content.md`; og:image → прев'ю. Голе посилання з текстом ≥ 500 символів → `kind: article`.
 - Файли спершу пишуться в кеш (`temp/fetch/<id>`), потім `vault.saveFetched` переносить їх у `media/` (sha256, `role`). `Inbox/` змінює лише `vault/`.

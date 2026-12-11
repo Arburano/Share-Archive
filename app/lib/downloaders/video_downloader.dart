@@ -279,7 +279,9 @@ abstract final class YtDlp {
     if (m.contains('there is no video') ||
         m.contains('no video could be found') ||
         m.contains('no video formats found') ||
-        m.contains('unsupported url')) {
+        m.contains('unsupported url') ||
+        // A channel tab or page that is not a video (`[youtube:tab]`).
+        RegExp(r'does not have an? .* tab').hasMatch(m)) {
       return DownloadFailed(last, noVideo: true);
     }
     if (m.contains('unable to download webpage') &&

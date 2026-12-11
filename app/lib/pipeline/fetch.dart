@@ -6,6 +6,7 @@ import '../downloaders/detect.dart';
 import '../downloaders/instagram.dart';
 import '../downloaders/page_fetcher.dart';
 import '../downloaders/video_downloader.dart';
+import '../downloaders/youtube_post.dart';
 import '../providers/llm.dart';
 import '../vault/item.dart';
 import '../vault/vault.dart';
@@ -147,6 +148,10 @@ class FetchRunner extends StepRunner {
         ? null
         : File(p.join(staging.path, '${item.id}.cookies.txt'));
     try {
+      if (YoutubePosts.postId(url) != null) {
+        await _saveYoutubePost(item, url, dir);
+        return;
+      }
       // With the session the post itself says whether it has a video;
       // photo posts are saved without yt-dlp.
       final code = Instagram.shortcode(url);
@@ -352,25 +357,9 @@ class FetchRunner extends StepRunner {
     InstagramPost post,
     Directory dir,
   ) async {
-    final files = <FetchedFile>[];
-    for (final (i, image) in post.images.take(maxPostImages).indexed) {
-      final target = File(p.join(dir.path, 'image$i'));
-      final got = await _image(image, target);
-      if (got == null) continue;
-      final (mime, ext) = got;
-      final n = post.images.length > 1 ? '${i + 1}' : '';
-      files.add(
-        FetchedFile(
-          path: target.path,
-          name: 'image$n$ext',
-          role: 'image',
-          mime: mime,
-        ),
-      );
-    }
     await vault.saveFetched(
       item.id,
-      files: files,
+      files: await _pictures(post.images, dir),
       content: Instagram.markdown(post),
       info: {
         'url': url.toString(),
@@ -387,5 +376,58 @@ class FetchRunner extends StepRunner {
       },
       kind: 'post',
     );
+  }
+
+  /// A YouTube community post: text, pictures, attached video or poll.
+  Future<void> _saveYoutubePost(Item item, Uri url, Directory dir) async {
+    final (html, finalUrl) = await pages.fetchHtml(url);
+    final post = YoutubePosts.parse(html);
+    if (post == null) {
+      throw DownloadFailed(
+        finalUrl.host.startsWith('consent.')
+            ? 'YouTube asked for cookie consent instead of the post'
+            : 'No post at this link (removed or private)',
+      );
+    }
+    await vault.saveFetched(
+      item.id,
+      files: await _pictures(post.images, dir),
+      content: YoutubePosts.markdown(post, url),
+      info: {
+        'url': url.toString(),
+        'title': post.title,
+        'author': ?post.author,
+        'description': ?post.text,
+        'published': ?post.published,
+        'images': post.images.length,
+        'videoId': ?post.videoId,
+      },
+      source: {'title': post.title, 'author': post.author},
+      kind: 'post',
+    );
+  }
+
+  /// Downloads up to [maxPostImages] pictures of a post as `image<n>.<ext>`.
+  Future<List<FetchedFile>> _pictures(
+    List<String> images,
+    Directory dir,
+  ) async {
+    final files = <FetchedFile>[];
+    for (final (i, image) in images.take(maxPostImages).indexed) {
+      final target = File(p.join(dir.path, 'image$i'));
+      final got = await _image(image, target);
+      if (got == null) continue;
+      final (mime, ext) = got;
+      final n = images.length > 1 ? '${i + 1}' : '';
+      files.add(
+        FetchedFile(
+          path: target.path,
+          name: 'image$n$ext',
+          role: 'image',
+          mime: mime,
+        ),
+      );
+    }
+    return files;
   }
 }

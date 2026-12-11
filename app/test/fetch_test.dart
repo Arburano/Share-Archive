@@ -16,6 +16,8 @@ import 'package:share_archive/providers/transcriber.dart';
 import 'package:share_archive/vault/vault.dart';
 import 'package:share_archive/vault/vtt.dart';
 
+import 'youtube_post_test.dart' show desktopHtml, postData;
+
 /// yt-dlp stand-in: writes what yt-dlp would into the folder.
 class FakeVideos implements VideoDownloader {
   FakeVideos({this.noVideo = false, this.metered = false});
@@ -416,6 +418,30 @@ void main() {
       expect(entry.fetched, contains('## Rules'));
       expect(entry.item.author, 'Ann Writer');
     });
+
+    test(
+      'a YouTube community post is read from its page, not yt-dlp',
+      () async {
+        final r = await vault.createItem(
+          const CaptureInput(text: 'https://www.youtube.com/post/Ugkx1'),
+        );
+        expect(r.item.kind, 'post');
+        final videos = FakeVideos();
+        final pages = FakePages(embed: desktopHtml(postData()));
+        await fetchQueue(videos, pages).run();
+        final entry = (await vault.readEntry(r.item.id))!;
+        expect(entry.item.status['fetch'], 'done');
+        expect(videos.fetched, isEmpty);
+        expect(entry.item.kind, 'post');
+        expect(entry.fetched, contains('https://example.org/articles/42/'));
+        expect(entry.item.author, 'Channel "One"');
+        await transcribeQueue(FakeTranscriber()).run();
+        expect(
+          (await vault.readEntry(r.item.id))!.item.status['transcribe'],
+          isNot('failed'),
+        );
+      },
+    );
 
     test('an Instagram photo post is read from its embed view', () async {
       final r = await vault.createItem(

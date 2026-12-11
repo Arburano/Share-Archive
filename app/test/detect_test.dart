@@ -29,6 +29,18 @@ void main() {
     expect(detectSource(Uri.parse('https://instagram.com/p/1')).kind, 'post');
   });
 
+  test('youtube community posts are posts read without yt-dlp', () {
+    const post = 'https://youtube.com/post/UgkxABC?si=x';
+    expect(detectSource(Uri.parse(post)).kind, 'post');
+    expect(prefersYtDlp(Uri.parse(post)), isFalse);
+    expect(
+      prefersYtDlp(Uri.parse('https://m.youtube.com/@a/community?lb=Ugkx1')),
+      isFalse,
+    );
+    expect(prefersYtDlp(Uri.parse('https://youtu.be/1')), isTrue);
+    expect(detectSource(Uri.parse('https://youtu.be/1')).kind, 'video');
+  });
+
   test('finds the first URL inside text without trailing punctuation', () {
     expect(
       firstUrl('look: https://example.com/a?b=1). nice').toString(),
