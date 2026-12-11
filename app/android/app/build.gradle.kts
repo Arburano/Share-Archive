@@ -1,3 +1,4 @@
+import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -6,17 +7,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: android/key.properties locally, SA_* env vars in CI.
-// Without either, release falls back to the debug key (see docs/signing.md).
-val keyProps = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
-fun signingValue(prop: String, env: String): String? =
-    keyProps.getProperty(prop) ?: System.getenv(env)
+fun signingValue(envName: String, propertyName: String): String? =
+    System.getenv(envName)?.takeIf { it.isNotBlank() }
+        ?: keystoreProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
 
-val releaseStoreFile = signingValue("storeFile", "SA_KEYSTORE_PATH")
+val releaseStoreFile = signingValue("SA_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("SA_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("SA_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("SA_KEY_PASSWORD", "keyPassword")
+val hasReleaseSigning =
+    listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+        .all { !it.isNullOrBlank() }
 
 android {
     namespace = "com.arburano.share_archive"
@@ -30,27 +37,20 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.arburano.share_archive"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
-        if (releaseStoreFile != null) {
+        if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(releaseStoreFile)
-                storePassword = signingValue("storePassword", "SA_KEYSTORE_PASSWORD")
-                keyAlias = signingValue("keyAlias", "SA_KEY_ALIAS")
-                keyPassword = signingValue("keyPassword", "SA_KEY_PASSWORD")
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -65,8 +65,14 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
+            // Signed with the release key when it is available (key.properties or SA_* env vars),
+            // otherwise falls back to the debug key so local release builds still work.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            // Keep rules for yt-dlp's Java side (reflection in commons-compress).
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
