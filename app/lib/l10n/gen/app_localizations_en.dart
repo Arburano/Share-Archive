@@ -1058,7 +1058,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instagramSignInNote =>
-      'Sign in to your own account. The window closes by itself once you are in.';
+      'Sign in to your own account. When you are done, tap Done.';
 
   @override
   String get instagramSignedIn => 'Signed in';
@@ -1104,4 +1104,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signIn => 'Sign in';
+
+  @override
+  String get instagramOpen => 'Open Instagram';
+
+  @override
+  String get instagramOpenNote =>
+      'Use your account in the app: finish security checks Instagram asks for';
+
+  @override
+  String get instagramSessionSaved =>
+      'Signed in, the session is saved. Finish any checks Instagram shows, then tap Done.';
 }

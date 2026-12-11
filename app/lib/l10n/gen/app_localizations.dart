@@ -1934,7 +1934,7 @@ abstract class AppLocalizations {
   /// No description provided for @instagramSignInNote.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your own account. The window closes by itself once you are in.'**
+  /// **'Sign in to your own account. When you are done, tap Done.'**
   String get instagramSignInNote;
 
   /// No description provided for @instagramSignedIn.
@@ -2014,6 +2014,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signIn;
+
+  /// No description provided for @instagramOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Instagram'**
+  String get instagramOpen;
+
+  /// No description provided for @instagramOpenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your account in the app: finish security checks Instagram asks for'**
+  String get instagramOpenNote;
+
+  /// No description provided for @instagramSessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, the session is saved. Finish any checks Instagram shows, then tap Done.'**
+  String get instagramSessionSaved;
 }
 
 class _AppLocalizationsDelegate

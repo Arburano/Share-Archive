@@ -306,7 +306,7 @@
   "instagramNote": "Instagram показує фото-пости лише тим, хто увійшов. Увійди тут у власний акаунт: додаток зберігає лише сесію, зашифровано на цьому пристрої, і використовує її тільки для завантаження збережених посилань Instagram. Ніколи — у папці архіву чи резервних копіях.",
   "instagramSignIn": "Увійти в Instagram",
   "instagramSignInAgain": "Увійти знову",
-  "instagramSignInNote": "Увійди у власний акаунт. Вікно закриється саме, щойно вхід вдасться.",
+  "instagramSignInNote": "Увійди у власний акаунт. Коли закінчиш, натисни «Готово».",
   "instagramSignedIn": "Вхід виконано",
   "instagramSignedOut": "Не увійдено",
   "instagramPasteCookies": "Вставити cookies",
@@ -319,5 +319,8 @@
   "instagramSignedOutNote": "Вихід з Instagram виконано",
   "instagramSessionEnded": "Сесія Instagram завершилась. Увійди знову в Налаштуваннях",
   "instagramNeedsSignIn": "Instagram показує цей пост лише тим, хто увійшов",
-  "signIn": "Увійти"
+  "signIn": "Увійти",
+  "instagramOpen": "Відкрити Instagram",
+  "instagramOpenNote": "Користуйся акаунтом у додатку: пройди перевірки безпеки, які просить Instagram",
+  "instagramSessionSaved": "Вхід виконано, сесію збережено. Пройди перевірки, які показує Instagram, і натисни «Готово»."
 }

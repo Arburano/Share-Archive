@@ -765,6 +765,13 @@ class _InstagramSection extends ConsumerWidget {
             valueBright: signedIn,
             onTap: () => _signIn(context, ref),
           ),
+        if (Platform.isAndroid)
+          _Row(
+            icon: AppIcons.globe,
+            title: l10n.instagramOpen,
+            subtitle: l10n.instagramOpenNote,
+            onTap: () => _signIn(context, ref, browse: true),
+          ),
         _Row(
           icon: AppIcons.clipboardText,
           title: l10n.instagramPasteCookies,
@@ -787,9 +794,13 @@ class _InstagramSection extends ConsumerWidget {
     );
   }
 
-  Future<void> _signIn(BuildContext context, WidgetRef ref) async {
+  Future<void> _signIn(
+    BuildContext context,
+    WidgetRef ref, {
+    bool browse = false,
+  }) async {
     final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const InstagramLoginScreen()),
+      MaterialPageRoute(builder: (_) => InstagramLoginScreen(browse: browse)),
     );
     if (ok ?? false) {
       if (context.mounted) await _afterSignIn(context, ref);

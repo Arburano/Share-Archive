@@ -1067,7 +1067,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get instagramSignInNote =>
-      'Увійди у власний акаунт. Вікно закриється саме, щойно вхід вдасться.';
+      'Увійди у власний акаунт. Коли закінчиш, натисни «Готово».';
 
   @override
   String get instagramSignedIn => 'Вхід виконано';
@@ -1113,4 +1113,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get signIn => 'Увійти';
+
+  @override
+  String get instagramOpen => 'Відкрити Instagram';
+
+  @override
+  String get instagramOpenNote =>
+      'Користуйся акаунтом у додатку: пройди перевірки безпеки, які просить Instagram';
+
+  @override
+  String get instagramSessionSaved =>
+      'Вхід виконано, сесію збережено. Пройди перевірки, які показує Instagram, і натисни «Готово».';
 }

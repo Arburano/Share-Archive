@@ -563,7 +563,7 @@
   "instagramNote": "Instagram shows photo posts only to signed-in people. Sign in to your own account here: the app keeps only the session, encrypted on this device, and uses it only to download Instagram links you save. Never in the archive folder or backups.",
   "instagramSignIn": "Sign in to Instagram",
   "instagramSignInAgain": "Sign in again",
-  "instagramSignInNote": "Sign in to your own account. The window closes by itself once you are in.",
+  "instagramSignInNote": "Sign in to your own account. When you are done, tap Done.",
   "instagramSignedIn": "Signed in",
   "instagramSignedOut": "Not signed in",
   "instagramPasteCookies": "Paste cookies",
@@ -577,5 +577,8 @@
   "instagramSignedOutNote": "Signed out of Instagram",
   "instagramSessionEnded": "The Instagram session ended. Sign in again in Settings",
   "instagramNeedsSignIn": "Instagram shows this post only to signed-in people",
-  "signIn": "Sign in"
+  "signIn": "Sign in",
+  "instagramOpen": "Open Instagram",
+  "instagramOpenNote": "Use your account in the app: finish security checks Instagram asks for",
+  "instagramSessionSaved": "Signed in, the session is saved. Finish any checks Instagram shows, then tap Done."
 }
