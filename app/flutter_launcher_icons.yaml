@@ -1,0 +1,16 @@
+# Source art: ../design/app-icon/2-stack.svg, rendered to assets/icon/*.png.
+# Regenerate: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  min_sdk_android: 24
+  adaptive_icon_background: assets/icon/background.png
+  adaptive_icon_foreground: assets/icon/foreground.png
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: assets/icon/monochrome.png
+  remove_alpha_ios: true
+  windows:
+    generate: true
+    image_path: assets/icon/windows.png
+    icon_size: 256

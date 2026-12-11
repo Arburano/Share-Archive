@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arburano/Share-Archive/schemas/board.schema.json",
+  "title": "Board",
+  "description": "Inbox/boards/<topicId>.json — moodboard layout of a topic. Only positions and groups; media stay in their items. See docs/data-model.md.",
+  "type": "object",
+  "required": ["schemaVersion", "topicId", "groups", "tiles"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "topicId": { "type": "string", "description": "project id, or a built-in list: all, bookmarks, unsorted" },
+    "groups": {
+      "type": "array",
+      "description": "Named zones on the canvas; a tile belongs to the topmost group under its anchor point",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "x", "y", "w", "h"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "UUIDv7" },
+          "name": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number", "minimum": 0 },
+          "h": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "tiles": {
+      "type": "object",
+      "description": "Key: <itemId>/<media file>. Value: top-left corner and width in canvas units",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

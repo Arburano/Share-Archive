@@ -27,7 +27,8 @@ val hasReleaseSigning =
 
 android {
     namespace = "com.arburano.share_archive"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android needs API 37; flutter default is 36.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -54,6 +55,14 @@ android {
         }
     }
 
+    // youtubedl-android runs Python and ffmpeg from the native library
+    // folder, so its .so files must be extracted on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Signed with the release key when it is available (key.properties or SA_* env vars),
@@ -63,6 +72,11 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // Keep rules for yt-dlp's Java side (reflection in commons-compress).
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -75,4 +89,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Pigeon-generated Kotlin uses coroutines for @async host methods.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // yt-dlp + Python + ffmpeg for video downloads (docs/ingestion.md).
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
 }

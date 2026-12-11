@@ -14,11 +14,51 @@ dependencies:
   flutter_riverpod: ^3.0.0
   go_router: ">=16.0.0 <19.0.0"
   material_ui: ^1.0.0
+  path_provider: ^2.1.6
+  file_picker: ^13.5.0
+  flutter_animate: ^4.5.2
+  fl_chart: ^1.3.2
+  uuid: ^4.6.0
+  crypto: ^3.0.8
+  url_launcher: ^6.3.3
+  path: ^1.9.1
+  open_filex: ^5.0.0
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  package_info_plus: ^10.2.2
+  permission_handler: ^13.0.2
+  archive: ^4.7.1
+  intl: ^0.20.3
+  flutter_localizations:
+    sdk: flutter
+  xml: ^7.2.0
+  html: ^0.15.7
+  video_player: ^2.14.1
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  pigeon: ^30.0.4
 
 flutter:
+  generate: true
   uses-material-design: true
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-Variable.ttf
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf
+    - family: PhosphorLight
+      fonts:
+        - asset: assets/fonts/Phosphor-Light.ttf

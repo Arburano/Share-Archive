@@ -10,10 +10,11 @@ Debug-APK з CI повністю робочий, але кожен запуск 
 
 | Збірка | ABI | Приблизний розмір | Призначення |
 |---|---|---|---|
-| `share-archive-debug-apk` | arm64-v8a, armeabi-v7a, x86_64 | ~85 МБ | Налагодження |
-| `share-archive-release-apk` | лише arm64-v8a | ~15–25 МБ | Розповсюдження |
+| `share-archive-debug-apk` | arm64-v8a | ~125 МБ | Налагодження |
+| `share-archive-release-apk` | arm64-v8a | ~63 МБ | Встановлення на телефон |
+| `share-archive-release-apk-armv7` | armeabi-v7a | ~56 МБ | Старі 32-бітні телефони |
 
-Release-збірка вмикає R8-шрінкінг коду та ресурсів і збирається під одну архітектуру (`--target-platform android-arm64`). Якщо потрібна підтримка 32-бітних пристроїв — приберіть `--target-platform android-arm64` і використайте `--split-per-abi`.
+Більшу частину розміру займають yt-dlp, Python і ffmpeg (~50 МБ на архітектуру), тому CI збирає окремий APK на кожну архітектуру (`--split-per-abi`). Release-збірка вмикає R8 з правилами з `proguard-rules.pro` (класи, які yt-dlp-бібліотека шукає через рефлексію).
 
 ## 1. Згенерувати ключ (один раз)
 
@@ -37,6 +38,11 @@ keytool -genkeypair -v \
 ```bash
 base64 -w0 ~/share-archive-release.jks | xclip -selection clipboard   # Linux
 base64 -i ~/share-archive-release.jks | pbcopy                        # macOS
+```
+
+```powershell
+# Windows
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\share-archive-release.jks")) | Set-Clipboard
 ```
 
 ```powershell
@@ -72,7 +78,7 @@ keyPassword=<пароль ключа>
 
 ```bash
 cd app
-flutter build apk --release --target-platform android-arm64
+flutter build apk --release --split-per-abi
 ```
 
 Gradle читає ці значення в `app/android/app/build.gradle.kts`: спершу `key.properties`, потім змінні оточення `SA_KEYSTORE_PATH`, `SA_KEYSTORE_PASSWORD`, `SA_KEY_ALIAS`, `SA_KEY_PASSWORD`. Без `key.properties` і без змінних `SA_*` релізна збірка підписується debug-ключем, як раніше.

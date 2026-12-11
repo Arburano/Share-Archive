@@ -1,0 +1,584 @@
+{
+  "@@locale": "en",
+  "navInbox": "Inbox",
+  "navSearch": "Search",
+  "navTopics": "Topics",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "inboxEmptyTitle": "Nothing saved yet",
+  "inboxEmptyBody": "Share a post, video or chat answer from any app, or tap + to paste a link or attach a file.",
+  "saveALink": "Save a link",
+  "captureTooltip": "Save a link, text or file",
+  "archiveOpenError": "Could not open the archive folder: {error}",
+  "@archiveOpenError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Something went wrong",
+  "tryAgain": "Try again",
+  "calendarTooltip": "Pick a date",
+  "settingsTooltip": "Settings",
+  "showAllDays": "Show all days",
+  "dayFilterEmpty": "Nothing was saved on this day.",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@filesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveToArchive": "Save to archive",
+  "captureHint": "Paste a link or write something",
+  "paste": "Paste",
+  "attachFiles": "Attach files",
+  "addNote": "Add a note",
+  "noteHint": "Why you saved this",
+  "autoTopic": "Auto topic",
+  "save": "Save",
+  "clipboardEmpty": "Clipboard has no text.",
+  "someFilesUnreadable": "Some files could not be read.",
+  "notSaved": "Not saved: {error}",
+  "@notSaved": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remove",
+  "saved": "Saved",
+  "alreadySaved": "Already saved",
+  "open": "Open",
+  "cancel": "Cancel",
+  "find": "Find",
+  "ask": "Ask",
+  "findHint": "Words from a title, text or link",
+  "askHint": "Ask about what you saved",
+  "clear": "Clear",
+  "findEmptyTitle": "Search everything you saved",
+  "findEmptyBody": "Titles, text, notes, links and file names are searched.",
+  "noMatchesTitle": "No matches",
+  "noMatchesBody": "Nothing contains “{query}”. Try fewer or shorter words.",
+  "@noMatchesBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "askEmptyTitle": "Ask your archive",
+  "askEmptyBody": "For example: “what did I save about auctions?” You get the passages from your items that answer it best.",
+  "askNothingTitle": "Nothing in the archive covers this",
+  "askNothingBody": "No saved item mentions the words of “{question}”.",
+  "@askNothingBody": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "askPassagesNote": "Passages that match best. Written answers with citations will appear here once AI search is set up.",
+  "topicsTitle": "Topics",
+  "savedInLastDays": "saved in the last {days} days",
+  "@savedInLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarks": "Bookmarks",
+  "bookmarksSubtitle": "Items you marked to keep at hand",
+  "allItems": "All items",
+  "allItemsSubtitle": "Everything, by date",
+  "withoutTopic": "Without a topic",
+  "withoutTopicSubtitle": "Waiting to be sorted",
+  "yourTopics": "Your topics",
+  "newTopic": "New topic",
+  "topicsEmptyHint": "Create topics for your projects and interests. Items can then be sorted into them by hand, and later by AI.",
+  "noBookmarksTitle": "No bookmarks yet",
+  "noBookmarksBody": "Open an item and tap the bookmark icon to keep it here.",
+  "noTopicItemsTitle": "No items here yet",
+  "noTopicItemsBody": "Open an item and choose this topic for it.",
+  "topicNameHint": "Name",
+  "topicDescriptionHint": "What belongs here (helps AI sort items later)",
+  "createTopic": "Create topic",
+  "itemGoneTitle": "This item is gone",
+  "itemGoneBody": "It was deleted or moved to the trash.",
+  "bookmark": "Bookmark",
+  "removeBookmark": "Remove bookmark",
+  "copyText": "Copy text",
+  "copied": "Copied",
+  "delete": "Delete",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemBody": "It moves to the trash. Items in the trash are removed after 30 days.",
+  "savedAt": "{day}, {date} at {time}",
+  "@savedAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "topicsHeading": "Topics",
+  "processingQueued": "Processing: queued",
+  "processingNotStarted": "Processing: not started",
+  "processingSteps": "Processing: {done} of {total} steps done",
+  "@processingSteps": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settings": "Settings",
+  "language": "Language",
+  "languageSystem": "Same as the system",
+  "apiKeys": "API keys",
+  "apiKeysNote": "Keys stay on this device in encrypted storage. They are never written to the archive folder or synced.",
+  "keySet": "Added",
+  "keyNotSet": "Not added",
+  "keyHint": "Paste the key",
+  "keyGetAt": "Get a free key at {host}",
+  "@keyGetAt": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "keySaved": "Key saved",
+  "keyRemoved": "Key removed",
+  "keyUsedFor": "Used for: {purpose}",
+  "@keyUsedFor": {
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "keyGeminiPurpose": "summaries, topics, embeddings, answers",
+  "keyGroqPurpose": "transcribing audio and video",
+  "keyMistralPurpose": "OCR, backup transcription",
+  "keyTrawlPurpose": "searching social networks",
+  "storage": "Storage",
+  "archiveFolder": "Archive folder",
+  "archiveFolderPrivate": "Inside the app. Removed if the app is uninstalled, not visible to Syncthing.",
+  "useDocumentsFolder": "Use Documents/ShareArchive",
+  "chooseFolder": "Choose another folder",
+  "folderPermissionNeeded": "Allow access to all files so the archive can live in a shared folder.",
+  "folderNotWritable": "This folder cannot be written to. Choose another one.",
+  "folderChanged": "Archive folder changed. {count} items copied.",
+  "@folderChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sync": "Sync",
+  "syncHelp": "Devices sync the archive folder directly with Syncthing — no server. Point Syncthing at the archive folder on each device.",
+  "writeStignore": "Write .stignore",
+  "stignoreWritten": ".stignore written",
+  "backups": "Backups",
+  "createBackup": "Create backup",
+  "restoreBackup": "Restore from backup",
+  "backupCreated": "Backup saved",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDone": "{count, plural, =0{Nothing new in this backup} =1{1 item restored} other{{count} items restored}}",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Could not restore: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupHelp": "A .zip of the whole archive: items, files, topics. Restoring adds missing items and never overwrites existing ones.",
+  "trash": "Trash",
+  "trashSubtitle": "Deleted items are kept for 30 days",
+  "trashEmptyTitle": "Trash is empty",
+  "trashEmptyBody": "Deleted items stay here for 30 days before they are removed for good.",
+  "emptyTrash": "Empty trash",
+  "emptyTrashTitle": "Delete everything in the trash?",
+  "emptyTrashBody": "These items and their files are deleted for good.",
+  "restore": "Restore",
+  "restored": "Restored",
+  "deleteForever": "Delete for good",
+  "deletedOn": "Deleted {date}",
+  "@deletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "version": "Version",
+  "licenses": "Open-source licenses",
+  "sourceCode": "Source code",
+  "done": "Done",
+  "thisDevice": "This device: {kind}",
+  "@thisDevice": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "devicePhone": "phone",
+  "devicePc": "computer",
+  "aiProcessing": "AI processing",
+  "aiProcessingNote": "New items get a title, summary and tags from Gemini. Their text is sent to Google on the free tier; items in local-only topics are never sent.",
+  "aiAuto": "Process automatically",
+  "aiModel": "Model",
+  "modelFlash": "Gemini Flash",
+  "modelFlashNote": "Better summaries, 250 requests a day",
+  "modelFlashLite": "Gemini Flash-Lite",
+  "modelFlashLiteNote": "Faster, 1,000 requests a day",
+  "aiUsageToday": "Today: {used} of {limit} requests",
+  "@aiUsageToday": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "processNow": "Process now",
+  "aiStatusIdle": "Everything is processed",
+  "aiStatusRunning": "Processing…",
+  "aiStatusPaused": "Paused — new items wait",
+  "aiStatusNeedsKey": "Add a Gemini key to start",
+  "aiStatusKeyRejected": "Gemini rejected the key. Check it in API keys",
+  "aiStatusWaitingQuota": "Free limit reached. Resumes at {time}",
+  "@aiStatusWaitingQuota": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStatusOffline": "No connection. Will try again in a few minutes",
+  "keyPoints": "Key points",
+  "enrichFailed": "AI processing failed: {error}",
+  "@enrichFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "enrichWaitingContent": "AI summary will appear once the page or video is downloaded",
+  "enrichWaitingQuota": "AI summary waits for the free limit to reset",
+  "enrichSkipped": "Not sent to AI: the topic is local-only",
+  "privateTopic": "Private topic",
+  "privateTopicNote": "Items of this topic are never sent to AI: no summaries, research or fact checks",
+  "privateTopicOnNote": "Never sent to AI. Summaries made before stay as they are",
+  "research": "Research",
+  "factCheck": "Fact check",
+  "researchHint": "What to find out more about?",
+  "factCheckHint": "Type a claim to check",
+  "researchEmptyTitle": "Find what the archive is missing",
+  "researchEmptyBody": "Research looks at what you already saved on a topic, searches Wikipedia, Hacker News and Reddit and tells what is new. Nothing is saved until you tap Save.",
+  "factCheckEmptyTitle": "Check facts",
+  "factCheckEmptyBody": "Type a claim, or pick a saved item: its claims are checked against Wikipedia, Hacker News and Reddit.",
+  "pickFromArchive": "Pick from archive",
+  "pickItemTitle": "Choose an item to check",
+  "stagePlanning": "Working out what is missing…",
+  "stageSearching": "Searching Wikipedia, Hacker News and Reddit…",
+  "stageWriting": "Writing up what is new…",
+  "stageClaims": "Finding claims to check…",
+  "stageJudging": "Checking the claims…",
+  "inArchive": "Already in your archive",
+  "newFindings": "New",
+  "stillOpen": "Still open",
+  "sourcesHeading": "Sources",
+  "savedToArchive": "Saved to archive",
+  "nothingNew": "No sources found for this. Try other words.",
+  "verdictSupported": "Confirmed",
+  "verdictContradicted": "Contradicted",
+  "verdictMixed": "Partly true",
+  "verdictUnverified": "Not verified",
+  "basisModel": "No source found; from the model's own knowledge",
+  "noClaims": "No checkable claims found in this text.",
+  "checkAgain": "Check again",
+  "checkedOn": "Checked {date}",
+  "@checkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNeedsKey": "Add a Gemini key in Settings to use this.",
+  "aiKeyRejected": "Gemini rejected the key. Check it in Settings.",
+  "aiQuota": "Free limit reached. Try again at {time}.",
+  "@aiQuota": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOffline": "No connection. Try again when you are online.",
+  "aiFailed": "Something went wrong: {error}",
+  "@aiFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "privateItemNoAi": "This item is in a private topic and is never sent to AI.",
+  "researchNote": "Research: {question}",
+  "@researchNote": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "navNews": "News",
+  "newsTitle": "News",
+  "period4h": "4 h",
+  "periodDay": "Day",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "digest": "Digest",
+  "makeDigest": "Make a digest",
+  "remakeDigest": "Update digest",
+  "digestMaking": "Reading {count} entries…",
+  "@digestMaking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "digestMadeAt": "Made {time}",
+  "@digestMadeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "digestNote": "An AI summary of this period: themes, what matters, without repeats and noise.",
+  "noEntriesInPeriod": "Nothing new in this period. Pick a longer one or refresh.",
+  "newsEmptyTitle": "Your news, without the noise",
+  "newsEmptyBody": "Add sources: sites with RSS, YouTube channels, subreddits, Hacker News, public Telegram channels. Make an AI digest for 4 hours, a day, a week or a month, and save what matters to the archive.",
+  "addSource": "Add source",
+  "sources": "Sources",
+  "suggestedSources": "Popular sources",
+  "typeRss": "Site (RSS)",
+  "typeYoutube": "YouTube channel",
+  "typeSubreddit": "Subreddit",
+  "typeHackernews": "Hacker News",
+  "typeTelegram": "Telegram channel",
+  "hintRss": "Feed URL, e.g. https://site.com/feed",
+  "hintYoutube": "Channel id (UC…) or feed URL",
+  "hintSubreddit": "Subreddit name, e.g. LocalLLaMA",
+  "hintTelegram": "Public channel name, e.g. durov",
+  "sourceNameHint": "Name (optional)",
+  "sourceAboutHint": "What to look for here (optional)",
+  "add": "Add",
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "researchThis": "Research this",
+  "openLink": "Open",
+  "fromSource": "From {name}",
+  "@fromSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSource": "Delete source",
+  "refresh": "Refresh",
+  "sourcesFailed": "Could not read: {names}",
+  "@sourcesFailed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesHelp": "Sources are kept in the archive folder (sources/) and sync with it. Turned-off sources stay but are not read.",
+  "enrichWaitingTranscript": "AI summary will appear after the transcript",
+  "enrichNeedsContent": "Nothing to summarize yet",
+  "fetchRunning": "Downloading…{percent}",
+  "@fetchRunning": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "fetchQueued": "Download: queued",
+  "fetchWaitingWifi": "The video waits for Wi-Fi",
+  "downloadNow": "Download now",
+  "fetchFailed": "Download failed: {error}",
+  "@fetchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeRunning": "Transcribing…{percent}",
+  "@transcribeRunning": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeWaitingQuota": "Transcript waits for the free Groq limit to reset",
+  "transcribeFailed": "Transcription failed: {error}",
+  "@transcribeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transcribeNoKey": "Add a free Groq key in Settings to get a transcript",
+  "transcribeNoSpeech": "No speech found",
+  "videoDescription": "Video description",
+  "downloadedText": "Downloaded text",
+  "transcript": "Transcript",
+  "showAll": "Show all",
+  "showLess": "Show less",
+  "videos": "Videos",
+  "videosNote": "Links to YouTube, TikTok, Instagram, X and Reddit are downloaded with yt-dlp: description, subtitles, preview and the video itself (up to 720p). Speech without subtitles is transcribed by Groq Whisper (free key).",
+  "videoDownload": "Download videos",
+  "videoModeOff": "Never (text only)",
+  "videoModeWifi": "On Wi-Fi only",
+  "videoModeAlways": "Always",
+  "videoModeOffNote": "Description, subtitles and preview are still saved",
+  "videoModeWifiNote": "On mobile data videos wait; tap Download now on an item to override",
+  "videoModeAlwaysNote": "Also on mobile data",
+  "downloaderVersion": "Downloader (yt-dlp)",
+  "downloaderUpdate": "Update downloader",
+  "downloaderUpdated": "Downloader: {version}",
+  "@downloaderUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderUpdateFailed": "Could not update: {error}",
+  "@downloaderUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderUnavailable": "Video download works on Android only",
+  "alreadyInArchive": "Already in the archive",
+  "enrichNoSpeech": "No speech and hardly any text: not summarized. Tap Summarize to do it anyway",
+  "summarize": "Summarize",
+  "summarizeAgain": "Summarize again",
+  "summarizing": "Summarizing…",
+  "videoCannotPlay": "This video cannot be played here",
+  "openInOtherApp": "Open in another app",
+  "openInBrowser": "Open in browser",
+  "readerFailed": "Could not load the article. Shown is what the feed gave",
+  "openItem": "Open item",
+  "topicItems": "Items",
+  "moodboard": "Moodboard",
+  "moodFeed": "Feed",
+  "moodCanvas": "Canvas",
+  "moodAll": "All",
+  "moodPhotos": "Photos",
+  "moodVideos": "Videos",
+  "moodByDate": "By date",
+  "moodByGroup": "By group",
+  "moodGroup": "Group",
+  "moodUngrouped": "Not in a group",
+  "moodAddGroup": "Group",
+  "moodRenameGroup": "Rename group",
+  "moodDeleteGroup": "Delete group",
+  "moodDeleteGroupNote": "Pictures and videos stay on the canvas",
+  "moodGroupHint": "Group name, e.g. Stage",
+  "moodCanvasHint": "Add a group, then drag pictures and videos into it. Pinch to zoom",
+  "moodEmptyTitle": "No pictures or videos yet",
+  "moodEmptyBody": "Photos and downloaded videos of this topic's items appear here",
+  "videoNotDownloaded": "The video is not downloaded",
+  "downloadVideo": "Download video",
+  "nothingDownloaded": "Nothing was downloaded from the link",
+  "downloadAgain": "Download again",
+  "dontDownloadVideo": "Don't download video",
+  "dontDownloadVideoHint": "Keep only the preview and description",
+  "playbackSpeed": "Playback speed",
+  "instagram": "Instagram",
+  "instagramNote": "Instagram shows photo posts only to signed-in people. Sign in to your own account here: the app keeps only the session, encrypted on this device, and uses it only to download Instagram links you save. Never in the archive folder or backups.",
+  "instagramSignIn": "Sign in to Instagram",
+  "instagramSignInAgain": "Sign in again",
+  "instagramSignInNote": "Sign in to your own account. When you are done, tap Done.",
+  "instagramSignedIn": "Signed in",
+  "instagramSignedOut": "Not signed in",
+  "instagramPasteCookies": "Paste cookies",
+  "instagramPasteCookiesNote": "From your browser where you are signed in: a Cookie header, cookies.txt or a JSON export",
+  "instagramCookiesHint": "sessionid=…; csrftoken=…",
+  "instagramNoSession": "No Instagram session (sessionid) in what you pasted",
+  "instagramSignedInNote": "Signed in to Instagram",
+  "instagramRetrying": "Signed in. Downloading again: {count}",
+  "@instagramRetrying": {"placeholders": {"count": {"type": "int"}}},
+  "instagramSignOut": "Sign out of Instagram",
+  "instagramSignedOutNote": "Signed out of Instagram",
+  "instagramSessionEnded": "The Instagram session ended. Sign in again in Settings",
+  "instagramNeedsSignIn": "Instagram shows this post only to signed-in people",
+  "signIn": "Sign in",
+  "instagramOpen": "Open Instagram",
+  "instagramOpenNote": "Use your account in the app: finish security checks Instagram asks for",
+  "instagramSessionSaved": "Signed in, the session is saved. Finish any checks Instagram shows, then tap Done."
+}

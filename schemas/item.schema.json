@@ -7,7 +7,7 @@
   "required": ["schemaVersion", "id", "createdAt", "createdOn", "kind", "status", "fields"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "enum": [1, 2, 3, 4], "description": "2 adds source.title/durationSec/language and media[].role; 3 adds ai.outline; 4 adds skipVideo; older files are read as is" },
     "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "UUIDv7" },
     "createdAt": { "type": "string", "format": "date-time" },
     "createdOn": { "enum": ["phone", "pc"] },
@@ -21,7 +21,10 @@
         "canonicalUrl": { "type": "string", "format": "uri" },
         "author": { "type": "string" },
         "publishedAt": { "type": "string", "format": "date-time" },
-        "sourceId": { "type": "string", "description": "id from Inbox/sources/ if the item came from a known source" }
+        "sourceId": { "type": "string", "description": "id from Inbox/sources/ if the item came from a known source" },
+        "title": { "type": "string", "description": "page or video title found by fetch (v2)" },
+        "durationSec": { "type": "number", "description": "length of the video or audio (v2)" },
+        "language": { "type": "string", "description": "ISO 639-1 language of the speech or page (v2)" }
       }
     },
     "userNote": { "type": "string" },
@@ -54,7 +57,21 @@
         "tags": { "type": "array", "items": { "type": "string" } },
         "contentType": { "enum": ["idea", "tutorial", "news", "reference", "prompt", "tool", "thought", "discussion"] },
         "language": { "type": "string" },
-        "value": { "type": "number", "minimum": 0, "maximum": 3 }
+        "value": { "type": "number", "minimum": 0, "maximum": 3 },
+        "outline": {
+          "type": "array",
+          "description": "Sections of long items (v3): heading and points, in content order",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["heading", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "heading": { "type": "string" },
+              "points": { "type": "array", "maxItems": 4, "items": { "type": "string" } }
+            }
+          }
+        }
       }
     },
     "projects": {
@@ -91,7 +108,8 @@
           "sha256": { "type": "string" },
           "mime": { "type": "string" },
           "bytes": { "type": "integer" },
-          "durationSec": { "type": "number" }
+          "durationSec": { "type": "number" },
+          "role": { "enum": ["video", "audio", "thumbnail", "subtitles", "image"], "description": "set for files saved by fetch (v2); absent for files the user shared" }
         }
       }
     },
@@ -110,6 +128,7 @@
       }
     },
     "pinned": { "type": "boolean" },
+    "skipVideo": { "type": "boolean", "description": "Saved with \"Don't download\": fetch keeps the preview, description and subtitles of a video link but not the video file, until the user asks to download it" },
     "fields": {
       "type": "object",
       "description": "Last-modified timestamp per mutable top-level field, used for sync conflict merge",
