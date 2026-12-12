@@ -605,6 +605,7 @@ void main() {
       expect(hasFetchedText('# Instagram\n\nInstagram'), isFalse);
       expect(hasFetchedText(''), isFalse);
       expect(hasFetchedText('# Post\n\nA blind auction explained.'), isTrue);
+      expect(hasFetchedText('# Пост\n\nСліпий аукціон пояснено.'), isTrue);
     });
 
     test('video mode off still saves the description', () async {

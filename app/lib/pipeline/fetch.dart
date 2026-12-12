@@ -29,7 +29,8 @@ bool hasFetchedText(String markdown) {
       .where((l) => l.trim() != title)
       .join(' ')
       .split(RegExp(r'\s+'))
-      .where((w) => RegExp(r'\w', unicode: true).hasMatch(w));
+      // Any letter or digit: Dart's \w is ASCII-only even in unicode mode.
+      .where((w) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(w));
   return words.length >= 3;
 }
 
